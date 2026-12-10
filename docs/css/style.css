@@ -592,3 +592,15 @@ body{background:transparent}
   .ht-dice{grid-template-columns:1fr;padding:1.2rem}.howto .dice{grid-template-columns:repeat(2,1fr);gap:.5rem}
 }
 @media (min-width:901px){.ht-steps{height:100%}.promos .cards-grid{gap:1.4vw}}
+
+/* ================= GALERIA ================= */
+.g-tools{padding-bottom:1rem}
+.g-bar{display:flex;gap:1rem;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.g-bar input{flex:1 1 280px;max-width:520px;font:500 1.1rem var(--body);background:transparent;color:#fff;border:1.5px solid var(--line);border-radius:999px;padding:.7rem 1.2rem}
+.g-bar input:focus{border-color:var(--red);box-shadow:var(--glow);outline:0}
+.g-jump{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}
+.g-jump .chip small{opacity:.7;margin-left:.3rem}
+.g-exp{padding-top:2.5rem;padding-bottom:1rem}
+.g-exp[hidden],.g-card[hidden]{display:none}
+.g-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(150px,11.5vw,240px),1fr));gap:clamp(.8rem,1.2vw,1.6rem)}
+.g-card .card-thumb{width:100%}

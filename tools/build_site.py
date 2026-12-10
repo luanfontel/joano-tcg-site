@@ -13,12 +13,19 @@ SHOW = ['carta-ryzu-v2', 'joano-carta-v2', 'andria-carta-v2', 'carta-andrey-v2',
         'carta-gregory-v2', 'gora-carta-v2', 'celena-carta-v2', 'esquilograma-carta-v2',
         'cao-bola-marrom-carta-v2', 'viola-v2', 'espada-de-cristal-v2', 'carta-grande-cristal-v2',
         'banir-forca-v2', 'a-maldita-caixa-v2', 'joano-e-kynos', 'carta-apodrecido-full-v2']
-need = list(dict.fromkeys(NATAL + PROMO + SHOW))
+SECTIONS = json.load(open('/private/tmp/claude-501/s/229844728276/scratchpad/sections.json'))
+need = list(dict.fromkeys(NATAL + PROMO + SHOW + list(SECTIONS)))
 os.makedirs(S + '/assets/cards', exist_ok=True)
 os.makedirs(S + '/css', exist_ok=True)
 os.makedirs(S + '/js', exist_ok=True)
 for a in need:
-    shutil.copy(f'{IMG}/{a}.jpg', f'{S}/assets/cards/{a}.jpg')
+    dst = f'{S}/assets/cards/{a}.jpg'
+    if not os.path.exists(dst):
+        try:
+            from PIL import Image
+            Image.open(f'{IMG}/{a}.jpg').convert('RGB').save(dst, quality=84, optimize=True)
+        except ImportError:
+            shutil.copy(f'{IMG}/{a}.jpg', dst)
 
 PROD = '/private/tmp/claude-501/s/229844728276/scratchpad/prodimg'
 os.makedirs(S + '/assets/produtos', exist_ok=True)
@@ -29,9 +36,10 @@ keep = ['id', 'nome', 'tipo', 'categoria', 'raca', 'valor', 'FOR', 'RES', 'AGI',
         'habilidade', 'efeito', 'duracao', 'frase', 'requisito', 'codigo', 'versao', 'raridade',
         'ilustrador', 'obs', 'arquivo']
 data = [{k: by[a][k] for k in keep} for a in need]
-open(S + '/js/cards.js', 'w').write('window.CARDS = ' + json.dumps(data, ensure_ascii=False) + ';\n')
+open(S + '/js/cards.js', 'w').write('window.CARDS = ' + json.dumps(data, ensure_ascii=False) + ';\nwindow.SHOW = ' + json.dumps(SHOW) + ';\n')
 
 NAV = [('expansao.html', 'Expansões', None),
+       ('galeria.html', 'Galeria de cartas', None),
        ('index.html#como-jogar', 'Como jogar', None),
        ('loja.html', 'Loja', None),
        ('onde-jogar.html', 'Onde jogar', None),
@@ -262,6 +270,42 @@ home = f'''
     <a class="btn btn-ghost" href="representante.html">Seja um representante</a>
   </div>
 </section>
+'''
+
+
+# ------------------------------------------------------------- GALERIA
+EXP_TITLES = {'Natal 2026': ('Joano Especial de Natal', 'Natal 2026'),
+              'Ver. 1.0 - O Emblema Do Rei Solitário': ('Ver. 1.0 — O Emblema do Rei Solitário', 'Versão 1.0'),
+              'Ver. 1.1 - O Caixa Dos Desejos Preguiçosos': ('Ver. 1.1 — O Caixa dos Desejos Preguiçosos', 'Versão 1.1'),
+              'Ver. 1.2 - Exterminador De Humanos': ('Ver. 1.2 — Exterminador de Humanos', 'Versão 1.2'),
+              'Ver. 1.3 - O Fim Da Jornada': ('Ver. 1.3 — O Fim da Jornada', 'Versão 1.3'),
+              'Promocional': ('Cartas promocionais', 'Promocional')}
+groups = []
+for arq, (ver, rar) in SECTIONS.items():
+    if not groups or groups[-1][0] != ver:
+        groups.append((ver, []))
+    groups[-1][1].append(arq)
+jump = ''.join(f'<a class="chip" href="#g{i}">{EXP_TITLES[v][0].split(" — ")[0]} <small>{len(c)}</small></a>' for i, (v, c) in enumerate(groups))
+gsec = ''
+for i, (v, arqs) in enumerate(groups):
+    t, tag = EXP_TITLES[v]
+    lis = ''.join(f'<li class="g-card" data-tipo="{html.escape(by[a]["tipo"])}" data-q="{html.escape((by[a]["nome"] + " " + str(by[a]["categoria"] or "") + " " + str(by[a]["raca"] or "")).lower())}">{card_btn(a)}</li>' for a in arqs)
+    gsec += f'<section class="section g-exp" id="g{i}">{sec_head(t, f"{tag} · {len(arqs)} cartas")}<ul class="g-grid">{lis}</ul></section>\n'
+galeria = f'''
+<section class="page-hero compact">
+  <div class="ink ink-a"></div>
+  <h1>GALERIA DE CARTAS</h1>
+  <p class="tagline big">Todas as {len(SECTIONS)} cartas, por expansão</p>
+</section>
+<section class="section g-tools">
+  <div class="g-bar">
+    <input id="g-search" type="search" placeholder="Buscar carta, raça ou categoria…" aria-label="Buscar carta">
+    <div class="filters" role="group" aria-label="Filtrar por tipo"><button class="chip on" data-t="all">Todas</button><button class="chip" data-t="Personagem">Guerreiros</button><button class="chip" data-t="Efeito">Armas e efeitos</button></div>
+  </div>
+  <nav class="g-jump" aria-label="Ir para expansão">{jump}</nav>
+  <p class="meta" id="g-count"></p>
+</section>
+{gsec}
 '''
 
 # ------------------------------------------------------------- EXPANSÃO
@@ -528,6 +572,7 @@ pages = {
     'expansao.html': ('Joano Especial de Natal', expansao, 'Expansão atual do Joano TCG: Joano Especial de Natal.'),
     'loja.html': ('Loja', loja, 'Loja do Joano TCG.'),
     'onde-jogar.html': ('Onde Jogar', onde, 'Onde jogar Joano TCG.'),
+    'galeria.html': ('Galeria de cartas', galeria, 'Todas as cartas de Joano TCG, por expansão.'),
     'carrinho.html': ('Meu pedido', carrinho, 'Seu pedido Joano TCG.'),
     'checkout.html': ('Finalizar pedido', checkout, 'Finalizar pedido Joano TCG.'),
     'entrar.html': ('Entrar', entrar, 'Entrar ou criar conta.'),

@@ -25,7 +25,7 @@
   function esc(s) { return String(s).replace(/[&<>"]/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]; }); }
   function paint(f) {
     var list = CARDS.filter(function (c) {
-      return c.versao !== 'Natal 2026' && c.versao !== 'Promocional' && (f === 'all' || c.tipo === f);
+      return (!window.SHOW || window.SHOW.indexOf(c.arquivo) >= 0) && c.versao !== 'Natal 2026' && c.versao !== 'Promocional' && (f === 'all' || c.tipo === f);
     });
     gal.innerHTML = list.map(function (c) {
       return '<button class="card-thumb" data-card="' + c.arquivo + '" aria-label="Ver detalhes: ' + esc(c.nome) + '">' +
@@ -150,4 +150,20 @@
   var m = String(v).match(/(?:v=|youtu\.be\/|embed\/)([\w-]{11})/), id = m ? m[1] : (/^[\w-]{11}$/.test(v) ? v : '');
   if (!id) return;
   box.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + id + '" title="Como jogar Joano" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
+})();
+
+/* Galeria de cartas: busca e filtro */
+(function () {
+  var box = document.getElementById('g-search'); if (!box) return;
+  var cards = [].slice.call(document.querySelectorAll('.g-card')), secs = [].slice.call(document.querySelectorAll('.g-exp')), t = 'all', cnt = document.getElementById('g-count');
+  function run() {
+    var q = box.value.trim().toLowerCase(), n = 0;
+    cards.forEach(function (li) { var ok = (t === 'all' || li.dataset.tipo === t) && (!q || li.dataset.q.indexOf(q) >= 0); li.hidden = !ok; if (ok) n++; });
+    secs.forEach(function (s) { s.hidden = !s.querySelector('.g-card:not([hidden])'); });
+    cnt.textContent = n + (n === 1 ? ' carta' : ' cartas');
+  }
+  box.addEventListener('input', run);
+  document.querySelectorAll('[data-t]').forEach(function (b) { b.addEventListener('click', function () {
+    document.querySelectorAll('[data-t]').forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); t = b.dataset.t; run(); }); });
+  run();
 })();
