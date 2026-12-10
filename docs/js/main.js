@@ -119,3 +119,26 @@
     t.style.removeProperty('--rx'); t.style.removeProperty('--ry');
   });
 })();
+
+/* Fundo de ilustrações: troca com a rolagem */
+(function () {
+  var layers = [].slice.call(document.querySelectorAll('.bg-art i'));
+  if (!layers.length) return;
+  var n = layers.length, off = 0, name = document.body.dataset.page || '';
+  for (var k = 0; k < name.length; k++) off = (off + name.charCodeAt(k)) % n;
+  var ticking = false, MAX = .72;
+  function update() {
+    ticking = false;
+    var h = document.documentElement.scrollHeight - innerHeight, p = h > 0 ? scrollY / h : 0;
+    var pos = p * (n - 1) + off;
+    layers.forEach(function (el, i) {
+      var d = Math.abs(((pos - i + n / 2) % n + n) % n - n / 2);
+      var o = Math.max(0, 1 - d) * MAX;
+      el.style.opacity = o;
+      el.style.transform = 'translateY(' + ((p * 4) - 2) + '%) scale(1.04)';
+    });
+  }
+  function req() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
+  addEventListener('scroll', req, { passive: true }); addEventListener('resize', req);
+  update();
+})();

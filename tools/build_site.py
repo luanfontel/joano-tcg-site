@@ -65,11 +65,12 @@ def page(fname, title, body, desc):
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body data-page="{fname[:-5]}">
+<div class="bg-art" aria-hidden="true"><i style="background-image:url(assets/fundo/cidade-noturna.webp)"></i><i style="background-image:url(assets/fundo/castelo-feno.webp)"></i><i style="background-image:url(assets/fundo/carroca.webp)"></i><i style="background-image:url(assets/fundo/arena-verme.webp)"></i><i style="background-image:url(assets/fundo/estatuas.webp)"></i><i style="background-image:url(assets/fundo/telhados-neblina.webp)"></i><i style="background-image:url(assets/fundo/portal-cristal.webp)"></i><i style="background-image:url(assets/fundo/pixel-art.webp)"></i><i style="background-image:url(assets/fundo/arte-lua.webp)"></i></div>
 <a class="skip" href="#main">Pular para o conteúdo</a>
 <a class="topbar" href="expansao.html">❄ Nova coleção: <b>Joano Especial de Natal</b> já disponível — conheça as 7 cartas →</a>
 <header class="site-header">
   <a class="brand" href="index.html" aria-label="Joano TCG — início">
-    <span class="brand-mark" aria-hidden="true">◆</span><span class="brand-name">JOANO</span><span class="brand-tag">TCG</span>
+    <img src="assets/logo-joano.png" alt="Joano — Estampas Ilustradas" width="802" height="294">
   </a>
   <nav aria-label="Principal"><ul id="menu" class="menu">{nav}</ul></nav>
   <div class="hdr-tools">
@@ -84,13 +85,13 @@ def page(fname, title, body, desc):
 <footer class="site-footer">
   <div class="foot-grid">
     <div>
-      <a class="brand" href="index.html"><span class="brand-mark">◆</span><span class="brand-name">JOANO</span><span class="brand-tag">TCG</span></a>
+      <a class="brand" href="index.html"><img src="assets/logo-joano.png" alt="Joano — Estampas Ilustradas" width="802" height="294"></a>
       <p class="serif">Um card game de duelos, valores e atributos.</p>
     </div>
     <ul>
       {''.join(f'<li><a href="{f}">{l}</a></li>' for f, l, s in [('index.html', 'Início', None)] + NAV)}
     </ul>
-    <p class="fine">Personagens e artes © 2024 Joano / Edme Neto.<br>Site criado como protótipo a partir do wireframe do ÉtherTCG.</p>
+    <p class="fine">Personagens e artes © Joano / Edme Neto.<br>Siga no Instagram: <a href="https://www.instagram.com/joanotcg/" target="_blank" rel="noopener">@joanotcg</a></p>
   </div>
 </footer>
 <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-label="Detalhes da carta">
@@ -155,12 +156,13 @@ art_html = ''.join(f'<li class="art"><button class="art-btn tilt-wrap" data-card
 side_groups = [[0, 3, 6], [1, 4], [2, 5]]
 side_html = ''
 for gi, grp in enumerate(side_groups):
-    sl = ''.join(f'<div class="hs-slide{" on" if i == 0 else ""}">{card_btn(NATAL[k])}<p>{html.escape(by[NATAL[k]]["nome"])}<br><small>Carta nova de Natal</small></p></div>' for i, k in enumerate(grp))
+    sl = ''.join(f'<div class="hs-slide{" on" if i == 0 else ""}">{card_btn(NATAL[k])}</div>' for i, k in enumerate(grp))
     side_html += f'<div class="hslider side-slider" data-interval="{4200 + gi * 700}" aria-label="Cartas novas de Natal">{sl}</div>'
-tourneys = [('Hey! Hero Geek Store', 'Carta promocional exclusiva de Ryzu'),
-            ('Supra Cards', 'Carta promocional exclusiva do Cão Bola Marrom'),
-            ('Hit Legends', 'Carta promocional exclusiva de Joano')]
-tn_html = ''.join(f'<li class="tn"><div class="label-bar">{n}</div><h2>CAMPEONATOS SEMANAIS DAS LOJAS</h2><p>{d}.</p><p class="todo">Dia e horário: a preencher</p><a class="btn btn-ghost" href="onde-jogar.html">Saiba mais</a></li>' for n, d in tourneys)
+def ig(h): return f'<a class="ig" href="https://www.instagram.com/{h}/" target="_blank" rel="noopener">@{h}</a>'
+EVENTS = [('Sáb 19/12 · 23h', '3º Corujão Geek — Edição de Natal', 'Campeonato de Joano', 'Pérola Recepções, Belém. Evento das 22h às 6h, com ingresso pela Sympla (link no perfil).', 'corujao.geek'),
+          ('Seg 21/12', 'Hit Legends · Golden Shopping, loja 6', 'Desafio final de Joano', 'Formato MD3 multideck: três decks de 20 cartas. O vencedor enfrenta o atual campeão pelo título de 2026.', 'hitlegendsbelem'),
+          ('Toda quarta · 19h', 'Hey! Hero Geek Store', 'Quarta é dia de Joano', 'Travessa Mauriti, 1426. Partidas e campeonatos toda semana, com calendário no perfil da loja.', 'heyheropokestore')]
+tn_html = ''.join(f'<li class="tn"><div class="label-bar">{l}</div><p class="tn-date">{d}</p><h3>{t}</h3><p>{i}</p>{ig(h)}</li>' for d, l, t, i, h in EVENTS)
 
 home = f'''
 <section class="home-top" aria-label="Destaques">
@@ -201,7 +203,9 @@ home = f'''
 </section>
 
 <section class="section tourneys" id="campeonatos">
+  {sec_head('Campeonatos semanais das lojas', 'Próximos eventos de Joano')}
   <ul class="tn-grid">{tn_html}</ul>
+  <div class="cta-row center"><a class="btn btn-ghost" href="onde-jogar.html">Ver todas as lojas</a></div>
 </section>
 
 <section class="section arts" id="itens">
@@ -441,10 +445,14 @@ pedido = '''
 '''
 
 # ------------------------------------------------------------- ONDE JOGAR
-stores = [('Hey! Hero Geek Store', 'Eventos com carta promocional exclusiva de Ryzu.'),
-          ('Supra Cards', 'Eventos com carta promocional exclusiva do Cão Bola Marrom.'),
-          ('Hit Legends', 'Eventos com carta promocional exclusiva de Joano.')]
-st_html = ''.join(f'<li class="store reveal"><div class="label-bar">Loja parceira</div><h3>{n}</h3><p>{d}</p><p class="todo">Endereço e agenda: a preencher</p></li>' for n, d in stores)
+STORES = [('Hey! Hero Geek Store', 'heyheropokestore', 'Travessa Mauriti, 1426, entre Av. Marquês de Herval e Av. Pedro Miranda · Belém', 'Joano toda quarta, às 19h. Boosters à venda na loja e no site da loja.'),
+          ('Hit Legends TCG', 'hitlegendsbelem', 'Golden Shopping, loja 6 · Av. Brás de Aguiar, 492 · Belém', 'Seg a sex, 10h às 20h; sáb, 10h às 18h. Sedia o desafio final de Joano em 21/12. WhatsApp (91) 92008-4439.'),
+          ('Ver-O-Brick', 'verobrick', 'Shopping São Brás · Belém', 'Torneios semanais de Joano, com “learn to play” 1 hora antes. Confira o dia no perfil da loja.'),
+          ('Supra Cards', 'supracards_', 'Marambaia · Belém', 'Campeonatos de Joano na loja. Toda segunda tem Liga Pokémon; veja o dia dos torneios de Joano no perfil.'),
+          ('Imperium Card Games', 'imperiumcard.games', 'Ed. Village Office, sala 1307 · Rua Antônio Barreto, 130 · Belém', 'Joano à venda: Super Pack com 10 cartas. Envio para todo o Brasil.'),
+          ('Corujão Geek', 'corujao.geek', 'Pérola Recepções · Belém', '3º Corujão Geek — Edição de Natal, de 19/12 às 22h a 20/12 às 6h, com campeonato de Joano às 23h.')]
+st_html = ''.join(f'<li class="store reveal"><div class="label-bar">Belém · PA</div><h3>{n}</h3><p class="addr">{a}</p><p>{d}</p>{ig(h)}</li>' for n, h, a, d in STORES)
+ev_html = ''.join(f'<li class="tn"><div class="label-bar">{l}</div><p class="tn-date">{d}</p><h3>{t}</h3><p>{i}</p>{ig(h)}</li>' for d, l, t, i, h in EVENTS)
 onde = f'''
 <section class="page-hero">
   <div class="ink ink-c"></div>
@@ -452,7 +460,11 @@ onde = f'''
   <p class="tagline big">Encontre uma mesa</p>
 </section>
 <section class="section">
-  {sec_head('Lojas com eventos', 'Parceiros')}
+  {sec_head('Próximos campeonatos', 'Agenda de Joano')}
+  <ul class="tn-grid">{ev_html}</ul>
+</section>
+<section class="section">
+  {sec_head('Lojas com Joano', 'Onde jogar em Belém')}
   <ul class="store-grid">{st_html}</ul>
 </section>
 <section class="section">
