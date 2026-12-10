@@ -103,3 +103,19 @@
     start();
   });
 })();
+
+/* Cartas: inclinação 3D e brilho que seguem o mouse */
+(function () {
+  if (!window.matchMedia || !matchMedia('(hover:hover)').matches) return;
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.addEventListener('pointermove', function (e) {
+    var t = e.target.closest && e.target.closest('.card-thumb'); if (!t) return;
+    var r = t.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+    t.style.setProperty('--mx', (x * 100) + '%'); t.style.setProperty('--my', (y * 100) + '%');
+    if (!reduce) { t.style.setProperty('--ry', ((x - .5) * 24) + 'deg'); t.style.setProperty('--rx', ((.5 - y) * 24) + 'deg'); }
+  });
+  document.addEventListener('pointerout', function (e) {
+    var t = e.target.closest && e.target.closest('.card-thumb'); if (!t || t.contains(e.relatedTarget)) return;
+    t.style.removeProperty('--rx'); t.style.removeProperty('--ry');
+  });
+})();

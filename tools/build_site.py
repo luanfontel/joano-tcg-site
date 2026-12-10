@@ -1,4 +1,4 @@
-import json, shutil, os, html
+import json, shutil, os, html, re
 W = '/Users/teste/Library/Application Support/Claude/scratch-workspaces/5d3aefd7-258e-4ba9-aa73-b03a18304658/f85b169c-a569-4549-ad4e-c6dc7d4c15df/scratch-2026-12-10-8ba8da'
 S = W + '/docs'
 IMG = '/private/tmp/claude-501/s/229844728276/scratchpad/imgs'
@@ -38,7 +38,14 @@ NAV = [('expansao.html', 'Expansões', None),
        ('representante.html', 'Revenda na sua loja', None)]
 
 
+DECO = {'expansao.html': ('viola', 'grande-cristal'), 'loja.html': ('maldita-caixa', 'viola'),
+        'onde-jogar.html': ('grande-cristal', 'maldita-caixa'), 'representante.html': ('viola', 'maldita-caixa')}
+
+
 def page(fname, title, body, desc):
+    if fname in DECO:
+        l, r = DECO[fname]
+        body = re.sub(r'(<section class="page-hero[^"]*">)', r'\1<img class="deco deco-l" src="assets/arte/' + l + '.webp" alt="" aria-hidden="true"><img class="deco deco-r" src="assets/arte/' + r + '.webp" alt="" aria-hidden="true">', body, count=1)
     nav = ''
     for f, label, sub in NAV:
         cur = ' aria-current="page"' if f == fname else ''
@@ -140,6 +147,11 @@ news_html = ''.join(f'<a class="news reveal" href="{h}"><time>{d}</time><h3>{t}<
 natal_strip = ''.join(f'<li>{card_btn(a)}<span>{html.escape(by[a]["nome"])}</span></li>' for a in NATAL)
 
 
+art_items = [('viola', 'viola-v2', 'Viola', 'O Banjo. Alteração de status: CAR+3 / INT+2 / ALM+2 para Humanos e Étheris.'),
+             ('grande-cristal', 'carta-grande-cristal-v2', 'Grande Cristal', 'Um dos fragmentos de poder que mudam o rumo do duelo.'),
+             ('maldita-caixa', 'a-maldita-caixa-v2', 'A Maldita Caixa', 'Regra temporária: “Tudo é possível!” Role o dado e mude o atributo da rodada.')]
+art_html = ''.join(f'<li class="art"><button class="art-btn tilt-wrap" data-card="{c}" aria-label="Ver a carta {n}"><span class="art-img"><img src="assets/arte/{a}.webp" alt="Ilustração da carta {n}" loading="lazy"></span><span class="art-cap"><b>{n}</b><i>{d}</i></span></button></li>' for a, c, n, d in art_items)
+
 side_groups = [[0, 3, 6], [1, 4], [2, 5]]
 side_html = ''
 for gi, grp in enumerate(side_groups):
@@ -190,6 +202,11 @@ home = f'''
 
 <section class="section tourneys" id="campeonatos">
   <ul class="tn-grid">{tn_html}</ul>
+</section>
+
+<section class="section arts" id="itens">
+  {sec_head('Muito além dos guerreiros', 'Armas, tesouros e regras temporárias')}
+  <ul class="art-grid">{art_html}</ul>
 </section>
 
 <section id="conheca" class="section">
