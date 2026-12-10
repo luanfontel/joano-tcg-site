@@ -177,7 +177,10 @@ def ig(h): return f'<a class="ig" href="https://www.instagram.com/{h}/" target="
 EVENTS = [('Sáb 19/12 · 23h', '3º Corujão Geek — Edição de Natal', 'Campeonato de Joano', 'Pérola Recepções, Belém. Evento das 22h às 6h, com ingresso pela Sympla (link no perfil).', 'corujao.geek'),
           ('Seg 21/12', 'Hit Legends · Golden Shopping, loja 6', 'Desafio final de Joano', 'Formato MD3 multideck: três decks de 20 cartas. O vencedor enfrenta o atual campeão pelo título de 2026.', 'hitlegendsbelem'),
           ('Toda quarta · 19h', 'Hey! Hero Geek Store', 'Quarta é dia de Joano', 'Travessa Mauriti, 1426. Partidas e campeonatos toda semana, com calendário no perfil da loja.', 'heyheropokestore')]
-tn_home = ''.join(f'<li class="tn tn-home"><h2>CAMPEONATOS SEMANAIS DAS LOJAS</h2><div class="label-bar">{l}</div><p class="tn-date">{d} · {t}</p><p>{i}</p>{ig(h)}</li>' for d, l, t, i, h in EVENTS)
+POSTS = {'corujao.geek': ('corujao', 'https://www.instagram.com/p/DgYPWmusMAX/'),
+         'hitlegendsbelem': ('hit', 'https://www.instagram.com/p/DggVm9yltbC/'),
+         'heyheropokestore': ('hey', 'https://www.instagram.com/p/DfFDHmUIed-/')}
+tn_home = ''.join(f'<li class="tn tn-home" style="--bg:url(../assets/eventos/{POSTS[h][0]}.jpg)"><div class="tn-body"><div class="label-bar">{l}</div><p class="tn-date">{d} · {t}</p><p>{i}</p><div class="tn-actions">{ig(h)}<a class="btn btn-red btn-sm" href="{POSTS[h][1]}" target="_blank" rel="noopener">Participar</a></div></div></li>' for d, l, t, i, h in EVENTS)
 tn_html = ''.join(f'<li class="tn"><div class="label-bar">{l}</div><p class="tn-date">{d}</p><h3>{t}</h3><p>{i}</p>{ig(h)}</li>' for d, l, t, i, h in EVENTS)
 
 home = f'''

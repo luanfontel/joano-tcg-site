@@ -604,3 +604,17 @@ body{background:transparent}
 .g-exp[hidden],.g-card[hidden]{display:none}
 .g-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(150px,11.5vw,240px),1fr));gap:clamp(.8rem,1.2vw,1.6rem)}
 .g-card .card-thumb{width:100%}
+
+/* blocos de campeonato com o cartaz do post de fundo */
+.tn-home{position:relative;background-size:cover;background-position:center 18%;background-repeat:no-repeat;padding:0!important;display:flex!important;align-items:flex-end;isolation:isolate}
+.tn-home::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,#07070bf5 0,#07070bf0 34%,#07070bb0 54%,#07070b22 78%,transparent 100%)}
+.tn-body{display:grid;gap:.45vw;padding:1.4vw 1.7vw;width:100%}
+.tn-home .tn-date{text-shadow:0 2px 12px #000}
+.tn-home p{text-shadow:0 1px 8px #000}
+.tn-actions{display:flex;align-items:center;gap:1vw;flex-wrap:wrap;margin-top:.2vw}
+.tn-home .ig{margin:0}
+.btn-sm{padding:.4rem 1.1rem;font-size:clamp(.85rem,.95vw,1.15rem)}
+@media (max-width:900px){.tn-home{min-height:360px}.tn-body{padding:1rem;gap:.4rem}}
+.tn-home{background-image:var(--bg)!important;background-color:transparent!important}
+.tn-home .label-bar{justify-self:start}
+.tn-home{background-size:cover!important;background-position:center 18%!important;background-repeat:no-repeat!important}
