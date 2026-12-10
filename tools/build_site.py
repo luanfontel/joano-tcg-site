@@ -1,4 +1,5 @@
-import json, shutil, os, html, re
+import json, shutil, os, html, re, time
+VER = str(int(time.time()))
 W = '/Users/teste/Library/Application Support/Claude/scratch-workspaces/5d3aefd7-258e-4ba9-aa73-b03a18304658/f85b169c-a569-4549-ad4e-c6dc7d4c15df/scratch-2026-12-10-8ba8da'
 S = W + '/docs'
 IMG = '/private/tmp/claude-501/s/229844728276/scratchpad/imgs'
@@ -70,7 +71,7 @@ def page(fname, title, body, desc):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;500;600;700&family=Lora:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v={VER}">
 </head>
 <body data-page="{fname[:-5]}">
 <div class="bg-art" aria-hidden="true"><i style="background-image:url(assets/fundo/cidade-noturna.webp)"></i><i style="background-image:url(assets/fundo/castelo-feno.webp)"></i><i style="background-image:url(assets/fundo/carroca.webp)"></i><i style="background-image:url(assets/fundo/arena-verme.webp)"></i><i style="background-image:url(assets/fundo/estatuas.webp)"></i><i style="background-image:url(assets/fundo/telhados-neblina.webp)"></i><i style="background-image:url(assets/fundo/portal-cristal.webp)"></i><i style="background-image:url(assets/fundo/pixel-art.webp)"></i><i style="background-image:url(assets/fundo/arte-lua.webp)"></i></div>
@@ -105,11 +106,11 @@ def page(fname, title, body, desc):
 <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-label="Detalhes da carta">
   <div class="modal-box"><button class="modal-x" aria-label="Fechar">×</button><div id="modal-body"></div></div>
 </div>
-<script src="js/config.js"></script>
-<script src="js/products.js"></script>
-<script src="js/cards.js"></script>
-<script src="js/main.js"></script>
-<script src="js/shop.js"></script>
+<script src="js/config.js?v={VER}"></script>
+<script src="js/products.js?v={VER}"></script>
+<script src="js/cards.js?v={VER}"></script>
+<script src="js/main.js?v={VER}"></script>
+<script src="js/shop.js?v={VER}"></script>
 </body>
 </html>'''
 
