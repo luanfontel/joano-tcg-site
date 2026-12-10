@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entrar · Joano TCG</title>
+<meta name="description" content="Entrar ou criar conta.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;500;600;700&family=Lora:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="entrar">
+<a class="skip" href="#main">Pular para o conteúdo</a>
+<a class="topbar" href="expansao.html">❄ Nova coleção: <b>Joano Especial de Natal</b> já disponível — conheça as 7 cartas →</a>
+<header class="site-header">
+  <a class="brand" href="index.html" aria-label="Joano TCG — início">
+    <span class="brand-mark" aria-hidden="true">◆</span><span class="brand-name">JOANO</span><span class="brand-tag">TCG</span>
+  </a>
+  <nav aria-label="Principal"><ul id="menu" class="menu"><li class="nav-special"><a href="expansao.html"><span>Expansão atual</span><small>Joano Especial de Natal</small></a></li><li><a href="index.html"><span>Início</span></a></li><li><a href="loja.html"><span>Loja</span></a></li><li><a href="onde-jogar.html"><span>Onde Jogar</span></a></li><li class="nav-cta"><a href="representante.html"><span>Seja um representante Joano!</span></a></li></ul></nav>
+  <div class="hdr-tools">
+    <a class="tool" id="tool-conta" href="conta.html" aria-label="Minha conta"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><span class="t-label">Entrar</span></a>
+    <a class="tool" href="carrinho.html" aria-label="Meu pedido"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14l-1.2 12H6.2z"/><path d="M9 7a3 3 0 016 0"/></svg><b class="cart-count" hidden>0</b></a>
+  </div>
+  <button class="menu-btn" aria-expanded="false" aria-controls="menu" aria-label="Abrir menu"><i></i><i></i><i></i></button>
+</header>
+<main id="main">
+
+<section class="section auth">
+  <div class="auth-box">
+    <div class="auth-side">
+      <h1>ENTRE.<br><em>SUA COLEÇÃO<br>ESPERA.</em></h1>
+      <ul class="benefits">
+        <li><i>▦</i><div><b>Pedidos num lugar só</b><span>Acompanhe cada compra, do pedido ao rastreio.</span></div></li>
+        <li><i>➤</i><div><b>Endereços salvos</b><span>Compre de novo em dois cliques.</span></div></li>
+        <li><i>✉</i><div><b>Reserva de 24 horas</b><span>A compra fica reservada enquanto se fecha no WhatsApp.</span></div></li>
+        <li><i>❄</i><div><b>Novas coleções</b><span>Veja primeiro o que chega, como o Joano Especial de Natal.</span></div></li>
+      </ul>
+    </div>
+    <div class="auth-main">
+      <div id="panel-login">
+        <h2>ACESSAR MINHA CONTA</h2>
+        <form class="form" id="form-login" novalidate>
+          <label>E-mail<input name="email" type="email" required autocomplete="email"></label>
+          <label>Senha<input name="senha" type="password" required autocomplete="current-password"></label>
+          <p class="err" id="login-msg" role="alert"></p>
+          <button class="btn btn-red wide" type="submit">Entrar</button>
+        </form>
+        <p class="or"><span>ou</span></p>
+        <button class="btn btn-ghost wide" data-show="criar" type="button">Criar uma conta</button>
+      </div>
+      <div id="panel-criar" hidden>
+        <h2>CRIAR MINHA CONTA</h2>
+        <form class="form" id="form-criar" novalidate>
+          <label>E-mail<input name="email" type="email" required autocomplete="email"></label>
+          <label>Senha<input name="senha" type="password" required autocomplete="new-password"><small>Ao menos 8 caracteres.</small></label>
+          <label>Repita a senha<input name="senha2" type="password" required autocomplete="new-password"></label>
+          <label>Nome e sobrenome<input name="nome" placeholder="Ana Lima" required autocomplete="name"></label>
+          <label>Telefone com DDD<input name="tel" data-mask="tel" inputmode="tel" placeholder="(11) 91234-5678" required autocomplete="tel"><small>É por ele que a loja confirma os seus pedidos.</small></label>
+          <label>CPF<input name="cpf" data-mask="cpf" inputmode="numeric" placeholder="000.000.000-00" required><small>Vai na etiqueta de envio e no pagamento. É pedido uma vez só.</small></label>
+          <button class="btn btn-red wide" type="submit">Criar conta</button>
+        </form>
+        <p class="or"><span>ou</span></p>
+        <button class="btn btn-ghost wide" data-show="login" type="button">Já tenho conta</button>
+      </div>
+      <p class="fine center-t">Seus dados ficam salvos apenas neste navegador e não são compartilhados.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer class="site-footer">
+  <div class="foot-grid">
+    <div>
+      <a class="brand" href="index.html"><span class="brand-mark">◆</span><span class="brand-name">JOANO</span><span class="brand-tag">TCG</span></a>
+      <p class="serif">Um card game de duelos, valores e atributos.</p>
+    </div>
+    <ul>
+      <li><a href="expansao.html">Expansão atual</a></li><li><a href="index.html">Início</a></li><li><a href="loja.html">Loja</a></li><li><a href="onde-jogar.html">Onde Jogar</a></li><li><a href="representante.html">Seja um representante Joano!</a></li>
+    </ul>
+    <p class="fine">Personagens e artes © 2024 Joano / Edme Neto.<br>Site criado como protótipo a partir do wireframe do ÉtherTCG.</p>
+  </div>
+</footer>
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-label="Detalhes da carta">
+  <div class="modal-box"><button class="modal-x" aria-label="Fechar">×</button><div id="modal-body"></div></div>
+</div>
+<script src="js/config.js"></script>
+<script src="js/products.js"></script>
+<script src="js/cards.js"></script>
+<script src="js/main.js"></script>
+<script src="js/shop.js"></script>
+</body>
+</html>

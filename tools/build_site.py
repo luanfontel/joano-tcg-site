@@ -57,15 +57,19 @@ def page(fname, title, body, desc):
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;500;600;700&family=Lora:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body data-page="{fname[:-5]}">
 <a class="skip" href="#main">Pular para o conteúdo</a>
 <a class="topbar" href="expansao.html">❄ Nova coleção: <b>Joano Especial de Natal</b> já disponível — conheça as 7 cartas →</a>
 <header class="site-header">
   <a class="brand" href="index.html" aria-label="Joano TCG — início">
     <span class="brand-mark" aria-hidden="true">◆</span><span class="brand-name">JOANO</span><span class="brand-tag">TCG</span>
   </a>
-  <button class="menu-btn" aria-expanded="false" aria-controls="menu" aria-label="Abrir menu"><i></i><i></i><i></i></button>
   <nav aria-label="Principal"><ul id="menu" class="menu">{nav}</ul></nav>
+  <div class="hdr-tools">
+    <a class="tool" id="tool-conta" href="conta.html" aria-label="Minha conta"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><span class="t-label">Entrar</span></a>
+    <a class="tool" href="carrinho.html" aria-label="Meu pedido"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14l-1.2 12H6.2z"/><path d="M9 7a3 3 0 016 0"/></svg><b class="cart-count" hidden>0</b></a>
+  </div>
+  <button class="menu-btn" aria-expanded="false" aria-controls="menu" aria-label="Abrir menu"><i></i><i></i><i></i></button>
 </header>
 <main id="main">
 {body}
@@ -85,8 +89,11 @@ def page(fname, title, body, desc):
 <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-label="Detalhes da carta">
   <div class="modal-box"><button class="modal-x" aria-label="Fechar">×</button><div id="modal-body"></div></div>
 </div>
+<script src="js/config.js"></script>
+<script src="js/products.js"></script>
 <script src="js/cards.js"></script>
 <script src="js/main.js"></script>
+<script src="js/shop.js"></script>
 </body>
 </html>'''
 
@@ -256,18 +263,13 @@ def promo_note(a):
 
 promo_html = ''.join(f'<li class="reveal">{card_btn(a)}<h3>{html.escape(by[a]["nome"])}</h3><p class="meta">{promo_note(a)}</p></li>'
                      for a in PROMO)
-products = [
-    ('booster-padrao', 'Booster Padrão', 'Pacote com 5 cards sortidos.', 'R$ 5,90', 'https://verobrick.com.br/produtos/booster-padrao-joano-tcg-1m3im/'),
-    ('super-pack', 'Super Pack', 'Pacote com 10 cards sortidos.', 'R$ 11,90', 'https://verobrick.com.br/produtos/super-pack-joano-tcg-uyif6/'),
-    ('pack-box', 'Pack Box', 'A caixa completa de Joano TCG para quem quer colecionar e jogar.', 'R$ 199,90', 'https://verobrick.com.br/produtos/pack-box-joano-tcg-1q52g/'),
-    ('joano-party', 'Joano Party by Edme Neto', 'Não quer colecionar cartas? Joano Party é um jogo completo e bem caótico para 2 a 8 jogadores. Jogue com amigos e família.', 'R$ 84,90', 'https://verobrick.com.br/produtos/joano-party-by-edme-neto-juisv/'),
+PRODUCTS = [
+    dict(id='booster-padrao', nome='Booster Padrão', cat='Booster', desc='Pacote com 5 cards sortidos.', preco=5.90, img='assets/produtos/booster-padrao.webp'),
+    dict(id='super-pack', nome='Super Pack', cat='Booster', desc='Pacote com 10 cards sortidos.', preco=11.90, img='assets/produtos/super-pack.webp'),
+    dict(id='pack-box', nome='Pack Box', cat='Caixa', desc='A caixa completa de Joano TCG para quem quer colecionar e jogar.', preco=199.90, img='assets/produtos/pack-box.webp'),
+    dict(id='joano-party', nome='Joano Party by Edme Neto', cat='Jogo', desc='Jogo completo e bem caótico para 2 a 8 jogadores. Jogue com amigos e família.', preco=84.90, img='assets/produtos/joano-party.webp'),
 ]
-prod_html = ''.join(f'''<li class="product reveal">
-  <a class="p-img" href="{u}" target="_blank" rel="noopener"><img src="assets/produtos/{f}.webp" alt="{n}" loading="lazy" width="1000" height="1000"></a>
-  <div class="label-bar">Joano TCG</div>
-  <h3>{n}</h3><p>{d}</p>
-  <div class="p-foot"><b>{pr}</b><a class="btn btn-red" href="{u}" target="_blank" rel="noopener">Comprar</a></div>
-</li>''' for f, n, d, pr, u in products)
+open(S + '/js/products.js', 'w').write('window.PRODUCTS = ' + json.dumps(PRODUCTS, ensure_ascii=False) + ';\n')
 
 loja = f'''
 <section class="page-hero">
@@ -276,13 +278,128 @@ loja = f'''
   <p class="tagline big">Cartas, caixas e o Joano Party</p>
 </section>
 <section class="section">
-  {sec_head('Produtos de Joano', 'Vendidos na loja parceira Ver o Brick')}
-  <ul class="product-grid">{prod_html}</ul>
-  <p class="fine note">Os botões levam à loja Ver o Brick. Preços e estoque são da loja e podem mudar.</p>
+  {sec_head('Produtos de Joano', 'Compre direto pelo site')}
+  <ul class="product-grid" id="shop-grid"></ul>
+  <p class="fine note">Valores sujeitos a alteração; o pedido é confirmado pelo WhatsApp, onde combinamos pagamento e frete.</p>
+  <div class="cta-row"><a class="btn btn-red" href="carrinho.html">Ver meu pedido</a></div>
 </section>
 <section class="section dark">
   {sec_head('Cartas promocionais', 'Edições limitadas')}
   <ul class="cards-grid">{promo_html}</ul>
+</section>
+'''
+
+# ---------- páginas da loja
+def ecom_hero(t, tag=None):
+    tg = f'<p class="tagline big">{tag}</p>' if tag else ''
+    return f'<section class="page-hero compact"><div class="ink ink-b"></div><h1>{t}</h1>{tg}</section>'
+
+carrinho = ecom_hero('SEU PEDIDO') + '''
+<section class="section cart">
+  <p class="meta" id="cart-sub"></p>
+  <button class="coupon-bar" id="coupon-toggle" aria-expanded="false" aria-controls="coupon-box"><span>🏷 CUPOM E CRÉDITO DA CONTA</span><i>›</i></button>
+  <div id="coupon-box" hidden><form id="coupon-form" class="inline-form"><input name="cupom" placeholder="Código do cupom" aria-label="Código do cupom"><button class="btn btn-ghost" type="submit">Aplicar</button></form><p class="meta" id="coupon-msg" role="status"></p></div>
+  <ul class="cart-list" id="cart-items"></ul>
+  <h2 class="sub">Quer adicionar mais alguma coisa?</h2>
+  <ul class="strip" id="upsell"></ul>
+  <p class="fine">Valores sujeitos a alteração; confirme a disponibilidade pelo WhatsApp.</p>
+</section>
+<div class="cart-bar">
+  <div class="cb-in">
+    <div class="co-sum" id="cart-lines"></div>
+    <div class="cb-total"><span>Total</span><b id="cart-total">R$ 0,00</b></div>
+    <div class="cb-btns"><a class="btn btn-ghost" href="loja.html">Adicionar mais itens</a><a class="btn btn-red" id="cart-next" href="checkout.html">Próximo</a></div>
+  </div>
+</div>
+'''
+
+checkout = ecom_hero('FINALIZAR PEDIDO') + '''
+<section class="section checkout">
+  <div class="co-grid">
+    <div>
+      <h2 class="sub">Endereço de entrega</h2>
+      <ul class="addr-pick" id="co-addr"></ul>
+      <button class="btn btn-ghost" id="co-new" type="button">+ Novo endereço</button>
+      <h2 class="sub">Pagamento e frete</h2>
+      <p class="lead small">O pagamento e o frete são combinados pelo WhatsApp depois de finalizar. Seu pedido fica reservado por 24 horas.</p>
+    </div>
+    <aside class="ped-side">
+      <h3>Resumo</h3>
+      <ul class="ped-items" id="co-items"></ul>
+      <div class="co-sum" id="co-sum"></div>
+      <button class="btn btn-red wide" id="co-go" type="button">Finalizar pedido</button>
+      <a class="fine" href="carrinho.html">← Voltar ao pedido</a>
+    </aside>
+  </div>
+</section>
+'''
+
+entrar = '''
+<section class="section auth">
+  <div class="auth-box">
+    <div class="auth-side">
+      <h1>ENTRE.<br><em>SUA COLEÇÃO<br>ESPERA.</em></h1>
+      <ul class="benefits">
+        <li><i>▦</i><div><b>Pedidos num lugar só</b><span>Acompanhe cada compra, do pedido ao rastreio.</span></div></li>
+        <li><i>➤</i><div><b>Endereços salvos</b><span>Compre de novo em dois cliques.</span></div></li>
+        <li><i>✉</i><div><b>Reserva de 24 horas</b><span>A compra fica reservada enquanto se fecha no WhatsApp.</span></div></li>
+        <li><i>❄</i><div><b>Novas coleções</b><span>Veja primeiro o que chega, como o Joano Especial de Natal.</span></div></li>
+      </ul>
+    </div>
+    <div class="auth-main">
+      <div id="panel-login">
+        <h2>ACESSAR MINHA CONTA</h2>
+        <form class="form" id="form-login" novalidate>
+          <label>E-mail<input name="email" type="email" required autocomplete="email"></label>
+          <label>Senha<input name="senha" type="password" required autocomplete="current-password"></label>
+          <p class="err" id="login-msg" role="alert"></p>
+          <button class="btn btn-red wide" type="submit">Entrar</button>
+        </form>
+        <p class="or"><span>ou</span></p>
+        <button class="btn btn-ghost wide" data-show="criar" type="button">Criar uma conta</button>
+      </div>
+      <div id="panel-criar" hidden>
+        <h2>CRIAR MINHA CONTA</h2>
+        <form class="form" id="form-criar" novalidate>
+          <label>E-mail<input name="email" type="email" required autocomplete="email"></label>
+          <label>Senha<input name="senha" type="password" required autocomplete="new-password"><small>Ao menos 8 caracteres.</small></label>
+          <label>Repita a senha<input name="senha2" type="password" required autocomplete="new-password"></label>
+          <label>Nome e sobrenome<input name="nome" placeholder="Ana Lima" required autocomplete="name"></label>
+          <label>Telefone com DDD<input name="tel" data-mask="tel" inputmode="tel" placeholder="(11) 91234-5678" required autocomplete="tel"><small>É por ele que a loja confirma os seus pedidos.</small></label>
+          <label>CPF<input name="cpf" data-mask="cpf" inputmode="numeric" placeholder="000.000.000-00" required><small>Vai na etiqueta de envio e no pagamento. É pedido uma vez só.</small></label>
+          <button class="btn btn-red wide" type="submit">Criar conta</button>
+        </form>
+        <p class="or"><span>ou</span></p>
+        <button class="btn btn-ghost wide" data-show="login" type="button">Já tenho conta</button>
+      </div>
+      <p class="fine center-t">Seus dados ficam salvos apenas neste navegador e não são compartilhados.</p>
+    </div>
+  </div>
+</section>
+'''
+
+conta = ecom_hero('MINHA CONTA') + '''
+<section class="section account">
+  <div class="acc-grid">
+    <div>
+      <div class="acc-head"><h2 class="sub">Meus dados</h2><button class="link" id="edit-dados" type="button">EDITAR</button></div>
+      <ul class="acc-list" id="acc-dados"></ul>
+      <div class="acc-head"><h2 class="sub">Meus endereços</h2><button class="link" id="add-addr" type="button">ADICIONAR</button></div>
+      <ul class="acc-list" id="acc-end"></ul>
+      <button class="btn btn-ghost" id="logout" type="button">Sair da conta</button>
+    </div>
+    <div>
+      <h2 class="sub">Minhas compras</h2>
+      <ul class="orders" id="acc-orders"></ul>
+    </div>
+  </div>
+</section>
+'''
+
+pedido = '''
+<section class="section pedido">
+  <p class="meta"><a href="conta.html">← Minha conta</a></p>
+  <div id="ped-root"></div>
 </section>
 '''
 
@@ -303,7 +420,7 @@ onde = f'''
 </section>
 <section class="section">
   {sec_head('Compre online', 'Loja parceira')}
-  <p class="lead">Os produtos de Joano estão à venda na Ver o Brick.</p>
+  <p class="lead">Os produtos de Joano estão à venda aqui mesmo, na nossa loja.</p>
   <a class="btn btn-red" href="loja.html">Ver produtos</a>
 </section>
 <section class="section dark">
@@ -357,6 +474,11 @@ pages = {
     'expansao.html': ('Joano Especial de Natal', expansao, 'Expansão atual do Joano TCG: Joano Especial de Natal.'),
     'loja.html': ('Loja', loja, 'Loja do Joano TCG.'),
     'onde-jogar.html': ('Onde Jogar', onde, 'Onde jogar Joano TCG.'),
+    'carrinho.html': ('Meu pedido', carrinho, 'Seu pedido Joano TCG.'),
+    'checkout.html': ('Finalizar pedido', checkout, 'Finalizar pedido Joano TCG.'),
+    'entrar.html': ('Entrar', entrar, 'Entrar ou criar conta.'),
+    'conta.html': ('Minha conta', conta, 'Minha conta Joano TCG.'),
+    'pedido.html': ('Acompanhar pedido', pedido, 'Acompanhe seu pedido.'),
     'representante.html': ('Seja um representante Joano!', rep, 'Seja um representante do Joano TCG.'),
 }
 for f, (t, b, d) in pages.items():
