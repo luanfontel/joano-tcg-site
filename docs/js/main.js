@@ -142,3 +142,12 @@
   addEventListener('scroll', req, { passive: true }); addEventListener('resize', req);
   update();
 })();
+
+/* Vídeo tutorial (config.js -> youtube) */
+(function () {
+  var box = document.getElementById('ht-video'), v = (window.JOANO_CONFIG || {}).youtube;
+  if (!box || !v) return;
+  var m = String(v).match(/(?:v=|youtu\.be\/|embed\/)([\w-]{11})/), id = m ? m[1] : (/^[\w-]{11}$/.test(v) ? v : '');
+  if (!id) return;
+  box.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + id + '" title="Como jogar Joano" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
+})();

@@ -127,6 +127,13 @@ steps = [('1', 'Rolagem de dados', 'Role 1d6. O resultado define o atributo que 
 steps_html = ''.join(f'''<article class="turn-card reveal"><div class="turn-num"><b>{n}</b><span>PASSO</span></div>
 <h3>{t}</h3><div class="label-bar">{t}</div><p>{d}</p></article>''' for n, t, d in steps)
 
+steps2 = [('1', 'Rolagem de dados', 'Role 1d6: o resultado define o atributo do duelo.'),
+          ('2', 'Compra de cartas', '7 cartas no primeiro turno, depois 1 por turno.'),
+          ('3', 'Armas e efeitos', 'Revele uma arma ou efeito por turno.'),
+          ('4', 'Escolha do guerreiro', 'Coloque um guerreiro virado para baixo.'),
+          ('5', 'Duelo', 'Revele junto, aplique os modificadores e compare o atributo: o maior vence.')]
+steps_html2 = ''.join(f'<li class="ht-step s{n}"><span class="ht-n">{n}</span><div><h3>{t}</h3><p>{d}</p></div></li>' for n, t, d in steps2)
+
 dice = [('1', 'FOR', 'Força'), ('2', 'AGI', 'Agilidade'), ('3', 'INT', 'Inteligência'),
         ('4', 'RES', 'Resistência'), ('5', 'CAR', 'Carisma'), ('6', 'ALM', 'Alma')]
 dice_html = ''.join(f'<li><span class="die">{n}</span><b>{s}</b><em>{l}</em></li>' for n, s, l in dice)
@@ -207,30 +214,27 @@ home = f'''
   <ul class="tn-grid">{tn_home}</ul>
 </section>
 
-<section class="section arts" id="itens">
-  {sec_head('Muito além dos guerreiros', 'Armas, tesouros e regras temporárias')}
-  <ul class="art-grid">{art_html}</ul>
-</section>
-
-<section id="conheca" class="section">
-  {sec_head('Conheça o jogo', 'Sobre o Joano')}
-  <p class="lead">Joano é um card game em que dois jogadores escolhem guerreiros, revelam armas e efeitos e duelam em um atributo sorteado pelo dado. Jogabilidade acessível, estratégia de baralho e artes marcantes.</p>
-  <ul class="feat-grid">{feat_html}</ul>
-</section>
-
-<section id="como-jogar" class="section dark">
-  {sec_head('Como jogar', 'Cinco passos por turno')}
-  <div class="turns">{steps_html}</div>
-  <div class="dice-box reveal">
-    <h3>O dado decide</h3>
-    <p>Cada resultado do 1d6 corresponde a um atributo da carta.</p>
+<section id="como-jogar" class="section howto">
+  <div class="ht-top">
+    <div class="ht-video" id="ht-video">
+      <div class="ht-ph"><b>Vídeo tutorial</b><span>Aprenda a jogar Joano em 3 minutos. Em breve aqui.</span></div>
+    </div>
+    <ol class="ht-steps">{steps_html2}</ol>
+  </div>
+  <div class="ht-dice">
+    <div class="ht-dice-text"><h3>O dado decide</h3><p>Cada resultado do 1d6 corresponde a um atributo da carta.</p></div>
     <ul class="dice">{dice_html}</ul>
   </div>
-  <div class="win-row reveal">
+  <div class="win-row">
     <div><b>10</b><span>pontos para vencer<br>partida rápida · deck de 20</span></div>
     <div><b>20</b><span>pontos para vencer<br>partida longa · deck de 50</span></div>
     <div><b>0</b><span>guerreiros na mão do oponente<br>e você vence na hora</span></div>
   </div>
+</section>
+
+<section class="section promos" id="promocionais">
+  {sec_head('Cartas promocionais', 'Edições limitadas de eventos e lojas parceiras')}
+  <ul class="cards-grid">@@PROMO@@</ul>
 </section>
 
 <section id="cartas" class="section">
@@ -516,6 +520,8 @@ rep = f'''
   </form>
 </section>
 '''
+
+home = home.replace('@@PROMO@@', promo_html)
 
 pages = {
     'index.html': ('Início', home, 'Joano TCG — card game de duelos entre guerreiros.'),

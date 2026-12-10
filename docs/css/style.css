@@ -563,3 +563,32 @@ body{background:transparent}
   .tn-home p:not(.tn-date){font-size:clamp(.85rem,.9vw,1.15rem);line-height:1.3}
   .tn-home .label-bar{font-size:clamp(.8rem,.85vw,1.05rem)}
 }
+
+/* ================= AJUSTE 5: seção "Como jogar" no wireframe ================= */
+.howto{display:grid;gap:1.4vw;padding-top:3vw}
+.howto>*{max-width:none;width:100%}
+.ht-top{display:grid;grid-template-columns:66.4% 1fr;gap:2.9%;align-items:stretch}
+.ht-video{position:relative;border:1.5px solid var(--line);border-radius:var(--r);overflow:hidden;background:#0008;aspect-ratio:1124/530;display:grid;place-items:center;transition:border-color .25s,box-shadow .25s}
+.ht-video:hover{border-color:var(--red);box-shadow:var(--glow)}
+.ht-video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.ht-ph{display:grid;gap:.4rem;text-align:center;padding:1rem}
+.ht-ph b{font:400 clamp(2rem,3.4vw,4.2rem)/1 var(--display);color:var(--red)}
+.ht-ph span{font:italic 400 1.1rem var(--serif);color:var(--mute)}
+.ht-steps{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr 1fr;gap:1.2vw}
+.ht-step{display:flex;gap:.8vw;align-items:center;border:1.5px solid var(--line);border-radius:18px;padding:.8vw 1vw;transition:border-color .25s,box-shadow .25s;min-height:0;overflow:hidden}
+.ht-step:hover{border-color:var(--red);box-shadow:var(--glow)}
+.ht-step.s5{grid-column:1/-1}
+.ht-n{font:400 clamp(2.4rem,3.6vw,4.6rem)/1 var(--display);color:var(--red);flex:none}
+.ht-step h3{font:400 clamp(1.1rem,1.35vw,1.8rem)/1.05 var(--display);letter-spacing:.02em}
+.ht-step p{font-size:clamp(.8rem,.85vw,1.1rem);line-height:1.25;color:#dcdcea}
+.ht-dice{display:grid;grid-template-columns:1fr 1.7fr;gap:2vw;align-items:center;border:1.5px solid var(--line);border-radius:var(--r);padding:1.6vw 2.4vw}
+.ht-dice h3{font:400 clamp(1.8rem,2.4vw,3.2rem)/1 var(--display)}
+.ht-dice p{color:#dcdcea;font-size:clamp(.95rem,1.05vw,1.35rem)}
+.howto .dice{display:grid;grid-template-columns:repeat(3,1fr);gap:.7vw}
+.howto .dice li{justify-content:flex-start;background:transparent!important}
+.howto .win-row{margin:0}
+@media (max-width:900px){
+  .ht-top{grid-template-columns:1fr;gap:1rem}.ht-steps{grid-template-columns:1fr 1fr;grid-template-rows:auto;gap:.7rem}.ht-step{padding:.8rem}
+  .ht-dice{grid-template-columns:1fr;padding:1.2rem}.howto .dice{grid-template-columns:repeat(2,1fr);gap:.5rem}
+}
+@media (min-width:901px){.ht-steps{height:100%}.promos .cards-grid{gap:1.4vw}}
