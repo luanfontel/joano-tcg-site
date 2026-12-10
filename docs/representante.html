@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seja um representante Joano! · Joano TCG</title>
+<meta name="description" content="Seja um representante do Joano TCG.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;500;600;700&family=Lora:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Pular para o conteúdo</a>
+<a class="topbar" href="expansao.html">❄ Nova coleção: <b>Joano Especial de Natal</b> já disponível — conheça as 7 cartas →</a>
+<header class="site-header">
+  <a class="brand" href="index.html" aria-label="Joano TCG — início">
+    <span class="brand-mark" aria-hidden="true">◆</span><span class="brand-name">JOANO</span><span class="brand-tag">TCG</span>
+  </a>
+  <button class="menu-btn" aria-expanded="false" aria-controls="menu" aria-label="Abrir menu"><i></i><i></i><i></i></button>
+  <nav aria-label="Principal"><ul id="menu" class="menu"><li class="nav-special"><a href="expansao.html"><span>Expansão atual</span><small>Joano Especial de Natal</small></a></li><li><a href="index.html"><span>Início</span></a></li><li><a href="loja.html"><span>Loja</span></a></li><li><a href="onde-jogar.html"><span>Onde Jogar</span></a></li><li class="nav-cta"><a href="representante.html" aria-current="page"><span>Seja um representante Joano!</span></a></li></ul></nav>
+</header>
+<main id="main">
+
+<section class="page-hero">
+  <div class="ink ink-a"></div>
+  <h1>SEJA UM REPRESENTANTE JOANO!</h1>
+  <p class="tagline big">Leve o jogo para a sua cidade</p>
+</section>
+<section class="section">
+  <div class="sec-head"><h2>O que faz um representante</h2><p class="tagline">Papel</p></div>
+  <ul class="feat-grid">
+    <li class="feat reveal"><h3>Organiza partidas</h3><p>Reúne jogadores da região e apresenta o jogo a quem nunca jogou.</p></li>
+    <li class="feat reveal"><h3>Realiza eventos</h3><p>Monta torneios e encontros em lojas, escolas e clubes.</p></li>
+    <li class="feat reveal"><h3>Ensina as regras</h3><p>Usa o tutorial oficial e os decks de 20 cartas para começar rápido.</p></li>
+  </ul>
+</section>
+<section class="section dark">
+  <div class="sec-head"><h2>Quero ser representante</h2><p class="tagline">Preencha o formulário</p></div>
+  <form class="form reveal" id="rep-form" novalidate>
+    <label>Nome<input name="nome" required autocomplete="name"></label>
+    <label>Cidade / Estado<input name="cidade" required autocomplete="address-level2"></label>
+    <label>E-mail ou WhatsApp<input name="contato" required autocomplete="email"></label>
+    <label>Como você pretende divulgar o Joano?<textarea name="msg" rows="4"></textarea></label>
+    <button class="btn btn-red" type="submit">Enviar candidatura</button>
+    <p class="form-msg" id="form-msg" role="status"></p>
+  </form>
+</section>
+
+</main>
+<footer class="site-footer">
+  <div class="foot-grid">
+    <div>
+      <a class="brand" href="index.html"><span class="brand-mark">◆</span><span class="brand-name">JOANO</span><span class="brand-tag">TCG</span></a>
+      <p class="serif">Um card game de duelos, valores e atributos.</p>
+    </div>
+    <ul>
+      <li><a href="expansao.html">Expansão atual</a></li><li><a href="index.html">Início</a></li><li><a href="loja.html">Loja</a></li><li><a href="onde-jogar.html">Onde Jogar</a></li><li><a href="representante.html">Seja um representante Joano!</a></li>
+    </ul>
+    <p class="fine">Personagens e artes © 2024 Joano / Edme Neto.<br>Site criado como protótipo a partir do wireframe do ÉtherTCG.</p>
+  </div>
+</footer>
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-label="Detalhes da carta">
+  <div class="modal-box"><button class="modal-x" aria-label="Fechar">×</button><div id="modal-body"></div></div>
+</div>
+<script src="js/cards.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

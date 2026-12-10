@@ -1,0 +1,364 @@
+import json, shutil, os, html
+W = '/Users/teste/Library/Application Support/Claude/scratch-workspaces/5d3aefd7-258e-4ba9-aa73-b03a18304658/f85b169c-a569-4549-ad4e-c6dc7d4c15df/scratch-2026-12-10-8ba8da'
+S = W + '/docs'
+IMG = '/private/tmp/claude-501/s/229844728276/scratchpad/imgs'
+cards = json.load(open(W + '/data/cards_db.json'))
+by = {c['arquivo']: c for c in cards}
+
+NATAL = ['aprendiz', 'andria-e-andrey', 'bhanda-bhenda-bhinda-bhonda-e-januario', 'ryzu-e-gora',
+         'floriano-e-cao-bola', 'convite', 'fofura-extrema-esquilograma']
+PROMO = ['joano-promo', 'toon-ryzu-copia', 'toon-cao-bola-teste', 'toon-joano-teste-copia',
+         'carta-esquilograma-da-copa-v2', 'fuga-promo', 'fofura-extrema-v2']
+SHOW = ['carta-ryzu-v2', 'joano-carta-v2', 'andria-carta-v2', 'carta-andrey-v2', 'carta-emma-v2',
+        'carta-gregory-v2', 'gora-carta-v2', 'celena-carta-v2', 'esquilograma-carta-v2',
+        'cao-bola-marrom-carta-v2', 'viola-v2', 'espada-de-cristal-v2', 'carta-grande-cristal-v2',
+        'banir-forca-v2', 'a-maldita-caixa-v2', 'joano-e-kynos', 'carta-apodrecido-full-v2']
+need = list(dict.fromkeys(NATAL + PROMO + SHOW))
+os.makedirs(S + '/assets/cards', exist_ok=True)
+os.makedirs(S + '/css', exist_ok=True)
+os.makedirs(S + '/js', exist_ok=True)
+for a in need:
+    shutil.copy(f'{IMG}/{a}.jpg', f'{S}/assets/cards/{a}.jpg')
+
+PROD = '/private/tmp/claude-501/s/229844728276/scratchpad/prodimg'
+os.makedirs(S + '/assets/produtos', exist_ok=True)
+for f in os.listdir(PROD):
+    shutil.copy(f'{PROD}/{f}', f'{S}/assets/produtos/{f}')
+
+keep = ['id', 'nome', 'tipo', 'categoria', 'raca', 'valor', 'FOR', 'RES', 'AGI', 'CAR', 'INT', 'ALM',
+        'habilidade', 'efeito', 'duracao', 'frase', 'requisito', 'codigo', 'versao', 'raridade',
+        'ilustrador', 'obs', 'arquivo']
+data = [{k: by[a][k] for k in keep} for a in need]
+open(S + '/js/cards.js', 'w').write('window.CARDS = ' + json.dumps(data, ensure_ascii=False) + ';\n')
+
+NAV = [('expansao.html', 'Expansão atual', 'Joano Especial de Natal'),
+       ('index.html', 'Início', None),
+       ('loja.html', 'Loja', None),
+       ('onde-jogar.html', 'Onde Jogar', None),
+       ('representante.html', 'Seja um representante Joano!', None)]
+
+
+def page(fname, title, body, desc):
+    nav = ''
+    for f, label, sub in NAV:
+        cur = ' aria-current="page"' if f == fname else ''
+        extra = f'<small>{sub}</small>' if sub else ''
+        cls = ' class="nav-special"' if sub else (' class="nav-cta"' if 'representante' in f else '')
+        nav += f'<li{cls}><a href="{f}"{cur}><span>{label}</span>{extra}</a></li>'
+    return f'''<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title} · Joano TCG</title>
+<meta name="description" content="{desc}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;500;600;700&family=Lora:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Pular para o conteúdo</a>
+<a class="topbar" href="expansao.html">❄ Nova coleção: <b>Joano Especial de Natal</b> já disponível — conheça as 7 cartas →</a>
+<header class="site-header">
+  <a class="brand" href="index.html" aria-label="Joano TCG — início">
+    <span class="brand-mark" aria-hidden="true">◆</span><span class="brand-name">JOANO</span><span class="brand-tag">TCG</span>
+  </a>
+  <button class="menu-btn" aria-expanded="false" aria-controls="menu" aria-label="Abrir menu"><i></i><i></i><i></i></button>
+  <nav aria-label="Principal"><ul id="menu" class="menu">{nav}</ul></nav>
+</header>
+<main id="main">
+{body}
+</main>
+<footer class="site-footer">
+  <div class="foot-grid">
+    <div>
+      <a class="brand" href="index.html"><span class="brand-mark">◆</span><span class="brand-name">JOANO</span><span class="brand-tag">TCG</span></a>
+      <p class="serif">Um card game de duelos, valores e atributos.</p>
+    </div>
+    <ul>
+      {''.join(f'<li><a href="{f}">{l}</a></li>' for f, l, s in NAV)}
+    </ul>
+    <p class="fine">Personagens e artes © 2024 Joano / Edme Neto.<br>Site criado como protótipo a partir do wireframe do ÉtherTCG.</p>
+  </div>
+</footer>
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-label="Detalhes da carta">
+  <div class="modal-box"><button class="modal-x" aria-label="Fechar">×</button><div id="modal-body"></div></div>
+</div>
+<script src="js/cards.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>'''
+
+
+def sec_head(title, tag=None, center=False):
+    t = f'<p class="tagline">{tag}</p>' if tag else ''
+    return f'<div class="sec-head{" center" if center else ""}"><h2>{title}</h2>{t}</div>'
+
+
+def card_btn(a, label=None):
+    c = by[a]
+    return (f'<button class="card-thumb" data-card="{a}" aria-label="Ver detalhes: {html.escape(c["nome"])}">'
+            f'<img src="assets/cards/{a}.jpg" alt="Carta {html.escape(c["nome"])}" loading="lazy" width="638" height="1134">'
+            f'</button>')
+
+
+# ------------------------------------------------------------- HOME
+steps = [('1', 'Rolagem de dados', 'Role 1d6. O resultado define o atributo que decide o duelo da rodada.'),
+         ('2', 'Compra de cartas', 'Sete cartas no primeiro turno; depois, uma por turno — a não ser que um efeito diga o contrário.'),
+         ('3', 'Armas e efeitos', 'Cada jogador pode revelar uma carta de arma ou efeito por turno. Elas ficam ativas pelo número de turnos impresso.'),
+         ('4', 'Escolha do guerreiro', 'Escolha um guerreiro da mão e coloque-o virado para baixo no campo.'),
+         ('5', 'Duelo', 'Revele ao mesmo tempo, aplique os modificadores e compare o atributo sorteado. O maior vence.')]
+steps_html = ''.join(f'''<article class="turn-card reveal"><div class="turn-num"><b>{n}</b><span>PASSO</span></div>
+<h3>{t}</h3><div class="label-bar">{t}</div><p>{d}</p></article>''' for n, t, d in steps)
+
+dice = [('1', 'FOR', 'Força'), ('2', 'AGI', 'Agilidade'), ('3', 'INT', 'Inteligência'),
+        ('4', 'RES', 'Resistência'), ('5', 'CAR', 'Carisma'), ('6', 'ALM', 'Alma')]
+dice_html = ''.join(f'<li><span class="die">{n}</span><b>{s}</b><em>{l}</em></li>' for n, s, l in dice)
+
+feat = [('Fácil de aprender', 'Cinco passos por turno e regras que cabem em um vídeo de três minutos.'),
+        ('Duelos rápidos', 'Partida rápida com deck de 20 cartas, ou partida longa com 50.'),
+        ('Guerreiros e armas', 'Humanos, Étheris, Animais e Corpo-Vazios, com classes e habilidades próprias.'),
+        ('Colecionável', 'Cartas comuns, raras, full art, pixel art e promocionais de lojas parceiras.'),
+        ('Valor e risco', 'Quem vence leva pontos iguais ao valor do guerreiro derrotado — mas o vencedor também sai do campo.'),
+        ('Universo literário', 'As cartas nasceram junto da literatura de Joano. Acompanhe também nos livros.')]
+feat_html = ''.join(f'<li class="feat reveal"><h3>{t}</h3><p>{d}</p></li>' for t, d in feat)
+
+news = [('Dez 2026', 'Joano Especial de Natal', 'A expansão atual chega com sete cartas especiais, de Aprendiz a Floristas.', 'expansao.html'),
+        ('2026', 'Joano Party e boosters', 'Booster Padrão, Super Pack, Pack Box e o jogo Joano Party já estão na loja.', 'loja.html'),
+        ('2026', 'Cartas promocionais', 'Versões exclusivas para eventos de lojas parceiras, como Hey! Hero Geek Store, Supra Cards e Hit Legends.', 'loja.html'),
+        ('2026', 'Ver. 1.3 — O Fim da Jornada', 'A versão mais recente do catálogo traz Athos, Aramis, Porthos, Cerco dos Safados e mais.', 'index.html#cartas')]
+news_html = ''.join(f'<a class="news reveal" href="{h}"><time>{d}</time><h3>{t}</h3><p>{p}</p><span>Saiba mais →</span></a>' for d, t, p, h in news)
+
+natal_strip = ''.join(f'<li>{card_btn(a)}<span>{html.escape(by[a]["nome"])}</span></li>' for a in NATAL)
+
+home = f'''
+<section class="hero">
+  <div class="ink ink-a"></div><div class="ink ink-b"></div>
+  <div class="hero-copy">
+    <a class="badge" href="expansao.html">Expansão atual · Joano Especial de Natal</a>
+    <h1>BEM-VINDOS AO <em>JOANO</em></h1>
+    <p class="serif">Um card game de duelos entre guerreiros. Role o dado, escolha seu campeão e vença no atributo certo.</p>
+    <div class="cta-row">
+      <a class="btn btn-red" href="expansao.html">Ver a expansão</a>
+      <a class="btn btn-ghost" href="#como-jogar">Como jogar</a>
+      <a class="btn btn-ghost" href="loja.html">Loja oficial</a>
+    </div>
+  </div>
+  <div class="hero-fan" aria-hidden="true">
+    <img class="f1" src="assets/cards/ryzu-e-gora.jpg" alt="">
+    <img class="f2" src="assets/cards/andria-e-andrey.jpg" alt="">
+    <img class="f3" src="assets/cards/floriano-e-cao-bola.jpg" alt="">
+  </div>
+  <a class="scroll" href="#conheca" aria-label="Rolar para baixo">⌄</a>
+</section>
+
+
+<section class="section natal-feature" id="natal">
+  <div class="ink ink-c"></div>
+  <div class="nf-head">
+    <p class="badge static">Expansão atual · Natal 2026</p>
+    <h2>JOANO ESPECIAL DE NATAL</h2>
+    <p class="serif">Sete cartas novas para fechar o ano: irmãos caçadores, sequestradores, floristas e um aprendiz de valor zero.</p>
+  </div>
+  <ul class="nf-strip">{natal_strip}</ul>
+  <div class="cta-row center"><a class="btn btn-red" href="expansao.html">Ver a coleção completa</a><a class="btn btn-ghost" href="loja.html">Onde conseguir</a></div>
+</section>
+
+<section id="conheca" class="section">
+  {sec_head('Conheça o jogo', 'Sobre o Joano')}
+  <p class="lead">Joano é um card game em que dois jogadores escolhem guerreiros, revelam armas e efeitos e duelam em um atributo sorteado pelo dado. Jogabilidade acessível, estratégia de baralho e artes marcantes.</p>
+  <ul class="feat-grid">{feat_html}</ul>
+</section>
+
+<section id="como-jogar" class="section dark">
+  {sec_head('Como jogar', 'Cinco passos por turno')}
+  <div class="turns">{steps_html}</div>
+  <div class="dice-box reveal">
+    <h3>O dado decide</h3>
+    <p>Cada resultado do 1d6 corresponde a um atributo da carta.</p>
+    <ul class="dice">{dice_html}</ul>
+  </div>
+  <div class="win-row reveal">
+    <div><b>10</b><span>pontos para vencer<br>partida rápida · deck de 20</span></div>
+    <div><b>20</b><span>pontos para vencer<br>partida longa · deck de 50</span></div>
+    <div><b>0</b><span>guerreiros na mão do oponente<br>e você vence na hora</span></div>
+  </div>
+</section>
+
+<section id="cartas" class="section">
+  {sec_head('Galeria de cartas', 'Toque numa carta para ver os detalhes')}
+  <div class="filters" role="group" aria-label="Filtrar cartas">
+    <button class="chip on" data-f="all">Todas</button>
+    <button class="chip" data-f="Personagem">Guerreiros</button>
+    <button class="chip" data-f="Efeito">Armas e efeitos</button>
+  </div>
+  <div class="gallery" id="gallery"></div>
+</section>
+
+
+
+<section class="section">
+  {sec_head('Fique por dentro', 'Novidades')}
+  <div class="news-grid">{news_html}</div>
+</section>
+
+<section class="section community">
+  {sec_head('Faça parte', 'Comunidade', True)}
+  <p class="lead center">Entre em contato, encontre outros jogadores e acompanhe lançamentos, eventos e cartas promocionais.</p>
+  <div class="cta-row center">
+    <a class="btn btn-red" href="onde-jogar.html">Onde jogar</a>
+    <a class="btn btn-ghost" href="representante.html">Seja um representante</a>
+  </div>
+</section>
+'''
+
+# ------------------------------------------------------------- EXPANSÃO
+nat_html = ''.join(f'<li class="reveal">{card_btn(a)}<h3>{html.escape(by[a]["nome"])}</h3>'
+                   f'<p class="meta">{html.escape(str(by[a]["categoria"] or by[a]["raca"] or ""))}'
+                   f'{" · valor " + str(by[a]["valor"]) if by[a]["tipo"] == "Personagem" and by[a]["valor"] is not None else ""}</p></li>'
+                   for a in NATAL)
+expansao = f'''
+<section class="page-hero">
+  <div class="ink ink-a"></div>
+  <p class="badge static">Expansão atual</p>
+  <h1>JOANO ESPECIAL DE NATAL</h1>
+  <p class="tagline big">Natal · 2026</p>
+</section>
+<section class="section">
+  {sec_head('As cartas da expansão', 'Clique para ver atributos, habilidade e requisitos')}
+  <ul class="cards-grid">{nat_html}</ul>
+</section>
+<section class="section dark">
+  {sec_head('O que muda no baralho', 'Destaques')}
+  <ul class="feat-grid">
+    <li class="feat reveal"><h3>Cartas de grupo</h3><p>Ândria e Andrey, B. B. B. B. e J., Ryzu e Gora e Floristas reúnem personagens em uma única carta — algumas exigem outras cartas no descarte.</p></li>
+    <li class="feat reveal"><h3>Aprendiz</h3><p>Valor 0, todos os atributos 0 e quatro classes ao mesmo tempo. Se vencer o duelo, busca um Humano do descarte.</p></li>
+    <li class="feat reveal"><h3>Efeitos de resgate</h3><p>Convite resgata uma carta com “Joano” no nome; Fofura Extrema fortalece Animais e enfraquece Humanos adversários.</p></li>
+  </ul>
+</section>
+<section class="section center">
+  <a class="btn btn-red" href="loja.html">Ver na loja</a>
+</section>
+'''
+
+# ------------------------------------------------------------- LOJA
+def promo_note(a):
+    n = {'toon-ryzu-copia': 'Exclusiva para eventos da Hey! Hero Geek Store',
+         'toon-cao-bola-teste': 'Exclusiva para eventos da Supra Cards',
+         'toon-joano-teste-copia': 'Exclusiva para eventos da Hit Legends',
+         'joano-promo': 'Esgotada · set/out 2026',
+         'fuga-promo': 'Set 2026',
+         'carta-esquilograma-da-copa-v2': 'Esgotada · jun 2026',
+         'fofura-extrema-v2': 'Esgotada · fev/out 2026'}
+    return n[a]
+
+
+promo_html = ''.join(f'<li class="reveal">{card_btn(a)}<h3>{html.escape(by[a]["nome"])}</h3><p class="meta">{promo_note(a)}</p></li>'
+                     for a in PROMO)
+products = [
+    ('booster-padrao', 'Booster Padrão', 'Pacote com 5 cards sortidos.', 'R$ 5,90', 'https://verobrick.com.br/produtos/booster-padrao-joano-tcg-1m3im/'),
+    ('super-pack', 'Super Pack', 'Pacote com 10 cards sortidos.', 'R$ 11,90', 'https://verobrick.com.br/produtos/super-pack-joano-tcg-uyif6/'),
+    ('pack-box', 'Pack Box', 'A caixa completa de Joano TCG para quem quer colecionar e jogar.', 'R$ 199,90', 'https://verobrick.com.br/produtos/pack-box-joano-tcg-1q52g/'),
+    ('joano-party', 'Joano Party by Edme Neto', 'Não quer colecionar cartas? Joano Party é um jogo completo e bem caótico para 2 a 8 jogadores. Jogue com amigos e família.', 'R$ 84,90', 'https://verobrick.com.br/produtos/joano-party-by-edme-neto-juisv/'),
+]
+prod_html = ''.join(f'''<li class="product reveal">
+  <a class="p-img" href="{u}" target="_blank" rel="noopener"><img src="assets/produtos/{f}.webp" alt="{n}" loading="lazy" width="1000" height="1000"></a>
+  <div class="label-bar">Joano TCG</div>
+  <h3>{n}</h3><p>{d}</p>
+  <div class="p-foot"><b>{pr}</b><a class="btn btn-red" href="{u}" target="_blank" rel="noopener">Comprar</a></div>
+</li>''' for f, n, d, pr, u in products)
+
+loja = f'''
+<section class="page-hero">
+  <div class="ink ink-b"></div>
+  <h1>LOJA</h1>
+  <p class="tagline big">Cartas, caixas e o Joano Party</p>
+</section>
+<section class="section">
+  {sec_head('Produtos de Joano', 'Vendidos na loja parceira Ver o Brick')}
+  <ul class="product-grid">{prod_html}</ul>
+  <p class="fine note">Os botões levam à loja Ver o Brick. Preços e estoque são da loja e podem mudar.</p>
+</section>
+<section class="section dark">
+  {sec_head('Cartas promocionais', 'Edições limitadas')}
+  <ul class="cards-grid">{promo_html}</ul>
+</section>
+'''
+
+# ------------------------------------------------------------- ONDE JOGAR
+stores = [('Hey! Hero Geek Store', 'Eventos com carta promocional exclusiva de Ryzu.'),
+          ('Supra Cards', 'Eventos com carta promocional exclusiva do Cão Bola Marrom.'),
+          ('Hit Legends', 'Eventos com carta promocional exclusiva de Joano.')]
+st_html = ''.join(f'<li class="store reveal"><div class="label-bar">Loja parceira</div><h3>{n}</h3><p>{d}</p><p class="todo">Endereço e agenda: a preencher</p></li>' for n, d in stores)
+onde = f'''
+<section class="page-hero">
+  <div class="ink ink-c"></div>
+  <h1>ONDE JOGAR</h1>
+  <p class="tagline big">Encontre uma mesa</p>
+</section>
+<section class="section">
+  {sec_head('Lojas com eventos', 'Parceiros')}
+  <ul class="store-grid">{st_html}</ul>
+</section>
+<section class="section">
+  {sec_head('Compre online', 'Loja parceira')}
+  <p class="lead">Os produtos de Joano estão à venda na Ver o Brick.</p>
+  <a class="btn btn-red" href="loja.html">Ver produtos</a>
+</section>
+<section class="section dark">
+  {sec_head('Jogue em casa', 'Tudo o que precisa')}
+  <div class="home-play">
+    <ol class="reveal">
+      <li><b>Monte o deck.</b> 20 cartas para partida rápida, 50 para partida longa.</li>
+      <li><b>Compre 7 cartas</b> e role o dado no primeiro turno.</li>
+      <li><b>Duele</b> até chegar a 10 pontos (rápida) ou 20 (longa) — ou até o oponente ficar sem guerreiros.</li>
+    </ol>
+    <a class="btn btn-red" href="index.html#como-jogar">Ver as regras completas</a>
+  </div>
+</section>
+<section class="section">
+  {sec_head('Sua loja não está aqui?', 'Vamos mudar isso')}
+  <p class="lead">Leve o Joano para a sua loja, clube ou grupo de jogo.</p>
+  <a class="btn btn-red" href="representante.html">Seja um representante</a>
+</section>
+'''
+
+# ------------------------------------------------------------- REPRESENTANTE
+rep = f'''
+<section class="page-hero">
+  <div class="ink ink-a"></div>
+  <h1>SEJA UM REPRESENTANTE JOANO!</h1>
+  <p class="tagline big">Leve o jogo para a sua cidade</p>
+</section>
+<section class="section">
+  {sec_head('O que faz um representante', 'Papel')}
+  <ul class="feat-grid">
+    <li class="feat reveal"><h3>Organiza partidas</h3><p>Reúne jogadores da região e apresenta o jogo a quem nunca jogou.</p></li>
+    <li class="feat reveal"><h3>Realiza eventos</h3><p>Monta torneios e encontros em lojas, escolas e clubes.</p></li>
+    <li class="feat reveal"><h3>Ensina as regras</h3><p>Usa o tutorial oficial e os decks de 20 cartas para começar rápido.</p></li>
+  </ul>
+</section>
+<section class="section dark">
+  {sec_head('Quero ser representante', 'Preencha o formulário')}
+  <form class="form reveal" id="rep-form" novalidate>
+    <label>Nome<input name="nome" required autocomplete="name"></label>
+    <label>Cidade / Estado<input name="cidade" required autocomplete="address-level2"></label>
+    <label>E-mail ou WhatsApp<input name="contato" required autocomplete="email"></label>
+    <label>Como você pretende divulgar o Joano?<textarea name="msg" rows="4"></textarea></label>
+    <button class="btn btn-red" type="submit">Enviar candidatura</button>
+    <p class="form-msg" id="form-msg" role="status"></p>
+  </form>
+</section>
+'''
+
+pages = {
+    'index.html': ('Início', home, 'Joano TCG — card game de duelos entre guerreiros.'),
+    'expansao.html': ('Joano Especial de Natal', expansao, 'Expansão atual do Joano TCG: Joano Especial de Natal.'),
+    'loja.html': ('Loja', loja, 'Loja do Joano TCG.'),
+    'onde-jogar.html': ('Onde Jogar', onde, 'Onde jogar Joano TCG.'),
+    'representante.html': ('Seja um representante Joano!', rep, 'Seja um representante do Joano TCG.'),
+}
+for f, (t, b, d) in pages.items():
+    open(f'{S}/{f}', 'w').write(page(f, t, b, d))
+print('ok', len(need))

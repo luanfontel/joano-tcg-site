@@ -1,0 +1,85 @@
+(function () {
+  'use strict';
+  var CARDS = window.CARDS || [];
+  var byFile = {};
+  CARDS.forEach(function (c) { byFile[c.arquivo] = c; });
+
+  /* menu mobile */
+  var btn = document.querySelector('.menu-btn'), menu = document.getElementById('menu');
+  if (btn) btn.addEventListener('click', function () {
+    var open = menu.classList.toggle('open');
+    btn.setAttribute('aria-expanded', open);
+  });
+
+  /* revelar ao rolar */
+  var els = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { threshold: 0.12 });
+    els.forEach(function (el) { io.observe(el); });
+  } else els.forEach(function (el) { el.classList.add('in'); });
+
+  /* galeria da home */
+  var gal = document.getElementById('gallery');
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]; }); }
+  function paint(f) {
+    var list = CARDS.filter(function (c) {
+      return c.versao !== 'Natal 2026' && c.versao !== 'Promocional' && (f === 'all' || c.tipo === f);
+    });
+    gal.innerHTML = list.map(function (c) {
+      return '<button class="card-thumb" data-card="' + c.arquivo + '" aria-label="Ver detalhes: ' + esc(c.nome) + '">' +
+        '<img src="assets/cards/' + c.arquivo + '.jpg" alt="Carta ' + esc(c.nome) + '" loading="lazy" width="638" height="1134"></button>';
+    }).join('');
+  }
+  if (gal) {
+    paint('all');
+    document.querySelectorAll('.chip').forEach(function (ch) {
+      ch.addEventListener('click', function () {
+        document.querySelectorAll('.chip').forEach(function (x) { x.classList.remove('on'); });
+        ch.classList.add('on'); paint(ch.dataset.f);
+      });
+    });
+  }
+
+  /* modal de carta */
+  var modal = document.getElementById('modal'), body = document.getElementById('modal-body'), lastFocus;
+  function row(k, v) { return v ? '<dt>' + k + '</dt><dd>' + esc(v) + '</dd>' : ''; }
+  function open(file) {
+    var c = byFile[file]; if (!c) return;
+    lastFocus = document.activeElement;
+    var stats = '';
+    if (c.tipo === 'Personagem') {
+      stats = '<ul class="stats">' + ['FOR', 'RES', 'AGI', 'CAR', 'INT', 'ALM'].map(function (k) {
+        return '<li><b>' + c[k] + '</b><span>' + k + '</span></li>';
+      }).join('') + '</ul>';
+    }
+    var meta = c.tipo === 'Personagem'
+      ? [c.raca, c.categoria].filter(Boolean).join(' / ') + (c.valor != null ? ' · valor ' + c.valor : '')
+      : (c.categoria || '') + (c.duracao ? ' · ' + c.duracao : '');
+    body.innerHTML = '<div class="mc"><img src="assets/cards/' + c.arquivo + '.jpg" alt="Carta ' + esc(c.nome) + '">' +
+      '<div><h3>' + esc(c.nome) + '</h3><p class="meta">' + esc(meta) + '</p>' + stats +
+      '<dl>' + row('Frase', c.frase) + row('Efeito', c.efeito) + row('Habilidade', c.habilidade) +
+      row('Requisito', c.requisito) + row('Código', c.codigo) + row('Ilustração', c.ilustrador) + '</dl></div></div>';
+    modal.hidden = false; document.body.style.overflow = 'hidden';
+    modal.querySelector('.modal-x').focus();
+  }
+  function close() { modal.hidden = true; document.body.style.overflow = ''; if (lastFocus) lastFocus.focus(); }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-card]');
+    if (t) return open(t.dataset.card);
+    if (e.target === modal || e.target.closest('.modal-x')) close();
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !modal.hidden) close(); });
+
+  /* formulário de representante (front-end apenas) */
+  var form = document.getElementById('rep-form');
+  if (form) form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var msg = document.getElementById('form-msg');
+    var ok = ['nome', 'cidade', 'contato'].every(function (n) { return form.elements[n].value.trim(); });
+    msg.textContent = ok
+      ? 'Obrigado! (Protótipo: o envio ainda não está conectado a um e-mail ou WhatsApp.)'
+      : 'Preencha nome, cidade e contato.';
+  });
+})();
