@@ -31,11 +31,11 @@ keep = ['id', 'nome', 'tipo', 'categoria', 'raca', 'valor', 'FOR', 'RES', 'AGI',
 data = [{k: by[a][k] for k in keep} for a in need]
 open(S + '/js/cards.js', 'w').write('window.CARDS = ' + json.dumps(data, ensure_ascii=False) + ';\n')
 
-NAV = [('expansao.html', 'Expansão atual', 'Joano Especial de Natal'),
-       ('index.html', 'Início', None),
+NAV = [('expansao.html', 'Expansões', None),
+       ('index.html#como-jogar', 'Como jogar', None),
        ('loja.html', 'Loja', None),
-       ('onde-jogar.html', 'Onde Jogar', None),
-       ('representante.html', 'Seja um representante Joano!', None)]
+       ('onde-jogar.html', 'Onde jogar', None),
+       ('representante.html', 'Revenda na sua loja', None)]
 
 
 def page(fname, title, body, desc):
@@ -81,7 +81,7 @@ def page(fname, title, body, desc):
       <p class="serif">Um card game de duelos, valores e atributos.</p>
     </div>
     <ul>
-      {''.join(f'<li><a href="{f}">{l}</a></li>' for f, l, s in NAV)}
+      {''.join(f'<li><a href="{f}">{l}</a></li>' for f, l, s in [('index.html', 'Início', None)] + NAV)}
     </ul>
     <p class="fine">Personagens e artes © 2024 Joano / Edme Neto.<br>Site criado como protótipo a partir do wireframe do ÉtherTCG.</p>
   </div>
@@ -139,37 +139,57 @@ news_html = ''.join(f'<a class="news reveal" href="{h}"><time>{d}</time><h3>{t}<
 
 natal_strip = ''.join(f'<li>{card_btn(a)}<span>{html.escape(by[a]["nome"])}</span></li>' for a in NATAL)
 
+
+side_groups = [[0, 3, 6], [1, 4], [2, 5]]
+side_html = ''
+for gi, grp in enumerate(side_groups):
+    sl = ''.join(f'<div class="hs-slide{" on" if i == 0 else ""}">{card_btn(NATAL[k])}<p>{html.escape(by[NATAL[k]]["nome"])}<br><small>Carta nova de Natal</small></p></div>' for i, k in enumerate(grp))
+    side_html += f'<div class="hslider side-slider" data-interval="{4200 + gi * 700}" aria-label="Cartas novas de Natal">{sl}</div>'
+tourneys = [('Hey! Hero Geek Store', 'Carta promocional exclusiva de Ryzu'),
+            ('Supra Cards', 'Carta promocional exclusiva do Cão Bola Marrom'),
+            ('Hit Legends', 'Carta promocional exclusiva de Joano')]
+tn_html = ''.join(f'<li class="tn"><div class="label-bar">{n}</div><h2>CAMPEONATOS SEMANAIS DAS LOJAS</h2><p>{d}.</p><p class="todo">Dia e horário: a preencher</p><a class="btn btn-ghost" href="onde-jogar.html">Saiba mais</a></li>' for n, d in tourneys)
+
 home = f'''
-<section class="hero">
-  <div class="ink ink-a"></div><div class="ink ink-b"></div>
-  <div class="hero-copy">
-    <a class="badge" href="expansao.html">Expansão atual · Joano Especial de Natal</a>
-    <h1>BEM-VINDOS AO <em>JOANO</em></h1>
-    <p class="serif">Um card game de duelos entre guerreiros. Role o dado, escolha seu campeão e vença no atributo certo.</p>
-    <div class="cta-row">
-      <a class="btn btn-red" href="expansao.html">Ver a expansão</a>
-      <a class="btn btn-ghost" href="#como-jogar">Como jogar</a>
-      <a class="btn btn-ghost" href="loja.html">Loja oficial</a>
+<section class="home-top" aria-label="Destaques">
+  <div class="hslider main-slider" data-interval="6000" aria-roledescription="carrossel">
+    <div class="hs-slide on">
+      <div class="ink ink-a"></div>
+      <div class="hs-copy">
+        <p class="badge static">Expansão atual</p>
+        <h1>A EXPANSÃO DE NATAL <em>JÁ ESTÁ DISPONÍVEL</em> COM 7 CARTAS NOVAS</h1>
+        <p class="serif">Joano Especial de Natal: irmãos caçadores, sequestradores, floristas e um aprendiz de valor zero.</p>
+        <div class="cta-row"><a class="btn btn-red" href="expansao.html">Ver as cartas</a><a class="btn btn-ghost" href="loja.html">Comprar</a></div>
+      </div>
+      <div class="hero-fan" aria-hidden="true"><img class="f1" src="assets/cards/ryzu-e-gora.jpg" alt=""><img class="f2" src="assets/cards/andria-e-andrey.jpg" alt=""><img class="f3" src="assets/cards/floriano-e-cao-bola.jpg" alt=""></div>
     </div>
+    <div class="hs-slide">
+      <div class="ink ink-b"></div>
+      <div class="hs-copy">
+        <p class="badge static">Loja oficial</p>
+        <h1>BOOSTERS, PACK BOX E <em>JOANO PARTY</em> NA NOSSA LOJA</h1>
+        <p class="serif">Monte seu baralho e jogue com a família e os amigos. Compre direto pelo site.</p>
+        <div class="cta-row"><a class="btn btn-red" href="loja.html">Ir para a loja</a></div>
+      </div>
+      <div class="hs-prods" aria-hidden="true"><img src="assets/produtos/super-pack.webp" alt=""><img src="assets/produtos/joano-party.webp" alt=""></div>
+    </div>
+    <div class="hs-slide">
+      <div class="ink ink-a"></div>
+      <div class="hs-copy">
+        <p class="badge static">Comunidade</p>
+        <h1>JOGUE NAS <em>LOJAS PARCEIRAS</em> E GANHE CARTAS PROMOCIONAIS</h1>
+        <p class="serif">Campeonatos semanais com cartas exclusivas de Ryzu, Cão Bola Marrom e Joano.</p>
+        <div class="cta-row"><a class="btn btn-red" href="onde-jogar.html">Onde jogar</a><a class="btn btn-ghost" href="#como-jogar">Como jogar</a></div>
+      </div>
+      <div class="hs-prods" aria-hidden="true"><img src="assets/cards/toon-ryzu-copia.jpg" alt=""><img src="assets/cards/toon-joano-teste-copia.jpg" alt=""></div>
+    </div>
+    <div class="hs-dots" role="tablist" aria-label="Escolher slide"><button role="tab" class="on" aria-label="Slide 1"></button><button role="tab" aria-label="Slide 2"></button><button role="tab" aria-label="Slide 3"></button></div>
   </div>
-  <div class="hero-fan" aria-hidden="true">
-    <img class="f1" src="assets/cards/ryzu-e-gora.jpg" alt="">
-    <img class="f2" src="assets/cards/andria-e-andrey.jpg" alt="">
-    <img class="f3" src="assets/cards/floriano-e-cao-bola.jpg" alt="">
-  </div>
-  <a class="scroll" href="#conheca" aria-label="Rolar para baixo">⌄</a>
+  {side_html}
 </section>
 
-
-<section class="section natal-feature" id="natal">
-  <div class="ink ink-c"></div>
-  <div class="nf-head">
-    <p class="badge static">Expansão atual · Natal 2026</p>
-    <h2>JOANO ESPECIAL DE NATAL</h2>
-    <p class="serif">Sete cartas novas para fechar o ano: irmãos caçadores, sequestradores, floristas e um aprendiz de valor zero.</p>
-  </div>
-  <ul class="nf-strip">{natal_strip}</ul>
-  <div class="cta-row center"><a class="btn btn-red" href="expansao.html">Ver a coleção completa</a><a class="btn btn-ghost" href="loja.html">Onde conseguir</a></div>
+<section class="section tourneys" id="campeonatos">
+  <ul class="tn-grid">{tn_html}</ul>
 </section>
 
 <section id="conheca" class="section">

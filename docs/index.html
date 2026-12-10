@@ -17,7 +17,7 @@
   <a class="brand" href="index.html" aria-label="Joano TCG — início">
     <span class="brand-mark" aria-hidden="true">◆</span><span class="brand-name">JOANO</span><span class="brand-tag">TCG</span>
   </a>
-  <nav aria-label="Principal"><ul id="menu" class="menu"><li class="nav-special"><a href="expansao.html"><span>Expansão atual</span><small>Joano Especial de Natal</small></a></li><li><a href="index.html" aria-current="page"><span>Início</span></a></li><li><a href="loja.html"><span>Loja</span></a></li><li><a href="onde-jogar.html"><span>Onde Jogar</span></a></li><li class="nav-cta"><a href="representante.html"><span>Seja um representante Joano!</span></a></li></ul></nav>
+  <nav aria-label="Principal"><ul id="menu" class="menu"><li><a href="expansao.html"><span>Expansões</span></a></li><li><a href="index.html#como-jogar"><span>Como jogar</span></a></li><li><a href="loja.html"><span>Loja</span></a></li><li><a href="onde-jogar.html"><span>Onde jogar</span></a></li><li class="nav-cta"><a href="representante.html"><span>Revenda na sua loja</span></a></li></ul></nav>
   <div class="hdr-tools">
     <a class="tool" id="tool-conta" href="conta.html" aria-label="Minha conta"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><span class="t-label">Entrar</span></a>
     <a class="tool" href="carrinho.html" aria-label="Meu pedido"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14l-1.2 12H6.2z"/><path d="M9 7a3 3 0 016 0"/></svg><b class="cart-count" hidden>0</b></a>
@@ -26,36 +26,45 @@
 </header>
 <main id="main">
 
-<section class="hero">
-  <div class="ink ink-a"></div><div class="ink ink-b"></div>
-  <div class="hero-copy">
-    <a class="badge" href="expansao.html">Expansão atual · Joano Especial de Natal</a>
-    <h1>BEM-VINDOS AO <em>JOANO</em></h1>
-    <p class="serif">Um card game de duelos entre guerreiros. Role o dado, escolha seu campeão e vença no atributo certo.</p>
-    <div class="cta-row">
-      <a class="btn btn-red" href="expansao.html">Ver a expansão</a>
-      <a class="btn btn-ghost" href="#como-jogar">Como jogar</a>
-      <a class="btn btn-ghost" href="loja.html">Loja oficial</a>
+<section class="home-top" aria-label="Destaques">
+  <div class="hslider main-slider" data-interval="6000" aria-roledescription="carrossel">
+    <div class="hs-slide on">
+      <div class="ink ink-a"></div>
+      <div class="hs-copy">
+        <p class="badge static">Expansão atual</p>
+        <h1>A EXPANSÃO DE NATAL <em>JÁ ESTÁ DISPONÍVEL</em> COM 7 CARTAS NOVAS</h1>
+        <p class="serif">Joano Especial de Natal: irmãos caçadores, sequestradores, floristas e um aprendiz de valor zero.</p>
+        <div class="cta-row"><a class="btn btn-red" href="expansao.html">Ver as cartas</a><a class="btn btn-ghost" href="loja.html">Comprar</a></div>
+      </div>
+      <div class="hero-fan" aria-hidden="true"><img class="f1" src="assets/cards/ryzu-e-gora.jpg" alt=""><img class="f2" src="assets/cards/andria-e-andrey.jpg" alt=""><img class="f3" src="assets/cards/floriano-e-cao-bola.jpg" alt=""></div>
     </div>
+    <div class="hs-slide">
+      <div class="ink ink-b"></div>
+      <div class="hs-copy">
+        <p class="badge static">Loja oficial</p>
+        <h1>BOOSTERS, PACK BOX E <em>JOANO PARTY</em> NA NOSSA LOJA</h1>
+        <p class="serif">Monte seu baralho e jogue com a família e os amigos. Compre direto pelo site.</p>
+        <div class="cta-row"><a class="btn btn-red" href="loja.html">Ir para a loja</a></div>
+      </div>
+      <div class="hs-prods" aria-hidden="true"><img src="assets/produtos/super-pack.webp" alt=""><img src="assets/produtos/joano-party.webp" alt=""></div>
+    </div>
+    <div class="hs-slide">
+      <div class="ink ink-a"></div>
+      <div class="hs-copy">
+        <p class="badge static">Comunidade</p>
+        <h1>JOGUE NAS <em>LOJAS PARCEIRAS</em> E GANHE CARTAS PROMOCIONAIS</h1>
+        <p class="serif">Campeonatos semanais com cartas exclusivas de Ryzu, Cão Bola Marrom e Joano.</p>
+        <div class="cta-row"><a class="btn btn-red" href="onde-jogar.html">Onde jogar</a><a class="btn btn-ghost" href="#como-jogar">Como jogar</a></div>
+      </div>
+      <div class="hs-prods" aria-hidden="true"><img src="assets/cards/toon-ryzu-copia.jpg" alt=""><img src="assets/cards/toon-joano-teste-copia.jpg" alt=""></div>
+    </div>
+    <div class="hs-dots" role="tablist" aria-label="Escolher slide"><button role="tab" class="on" aria-label="Slide 1"></button><button role="tab" aria-label="Slide 2"></button><button role="tab" aria-label="Slide 3"></button></div>
   </div>
-  <div class="hero-fan" aria-hidden="true">
-    <img class="f1" src="assets/cards/ryzu-e-gora.jpg" alt="">
-    <img class="f2" src="assets/cards/andria-e-andrey.jpg" alt="">
-    <img class="f3" src="assets/cards/floriano-e-cao-bola.jpg" alt="">
-  </div>
-  <a class="scroll" href="#conheca" aria-label="Rolar para baixo">⌄</a>
+  <div class="hslider side-slider" data-interval="4200" aria-label="Cartas novas de Natal"><div class="hs-slide on"><button class="card-thumb" data-card="aprendiz" aria-label="Ver detalhes: Aprendiz (Escola de Ancab)"><img src="assets/cards/aprendiz.jpg" alt="Carta Aprendiz (Escola de Ancab)" loading="lazy" width="638" height="1134"></button><p>Aprendiz (Escola de Ancab)<br><small>Carta nova de Natal</small></p></div><div class="hs-slide"><button class="card-thumb" data-card="ryzu-e-gora" aria-label="Ver detalhes: Ryzu e Gora (Sequestradores)"><img src="assets/cards/ryzu-e-gora.jpg" alt="Carta Ryzu e Gora (Sequestradores)" loading="lazy" width="638" height="1134"></button><p>Ryzu e Gora (Sequestradores)<br><small>Carta nova de Natal</small></p></div><div class="hs-slide"><button class="card-thumb" data-card="fofura-extrema-esquilograma" aria-label="Ver detalhes: Fofura Extrema (arte Esquilograma)"><img src="assets/cards/fofura-extrema-esquilograma.jpg" alt="Carta Fofura Extrema (arte Esquilograma)" loading="lazy" width="638" height="1134"></button><p>Fofura Extrema (arte Esquilograma)<br><small>Carta nova de Natal</small></p></div></div><div class="hslider side-slider" data-interval="4900" aria-label="Cartas novas de Natal"><div class="hs-slide on"><button class="card-thumb" data-card="andria-e-andrey" aria-label="Ver detalhes: Ândria e Andrey (filhos do rei)"><img src="assets/cards/andria-e-andrey.jpg" alt="Carta Ândria e Andrey (filhos do rei)" loading="lazy" width="638" height="1134"></button><p>Ândria e Andrey (filhos do rei)<br><small>Carta nova de Natal</small></p></div><div class="hs-slide"><button class="card-thumb" data-card="floriano-e-cao-bola" aria-label="Ver detalhes: Floristas (Floriano e Cão Bola Marrom)"><img src="assets/cards/floriano-e-cao-bola.jpg" alt="Carta Floristas (Floriano e Cão Bola Marrom)" loading="lazy" width="638" height="1134"></button><p>Floristas (Floriano e Cão Bola Marrom)<br><small>Carta nova de Natal</small></p></div></div><div class="hslider side-slider" data-interval="5600" aria-label="Cartas novas de Natal"><div class="hs-slide on"><button class="card-thumb" data-card="bhanda-bhenda-bhinda-bhonda-e-januario" aria-label="Ver detalhes: B. B. B. B. e J. (Irmãos Caçadores)"><img src="assets/cards/bhanda-bhenda-bhinda-bhonda-e-januario.jpg" alt="Carta B. B. B. B. e J. (Irmãos Caçadores)" loading="lazy" width="638" height="1134"></button><p>B. B. B. B. e J. (Irmãos Caçadores)<br><small>Carta nova de Natal</small></p></div><div class="hs-slide"><button class="card-thumb" data-card="convite" aria-label="Ver detalhes: Convite"><img src="assets/cards/convite.jpg" alt="Carta Convite" loading="lazy" width="638" height="1134"></button><p>Convite<br><small>Carta nova de Natal</small></p></div></div>
 </section>
 
-
-<section class="section natal-feature" id="natal">
-  <div class="ink ink-c"></div>
-  <div class="nf-head">
-    <p class="badge static">Expansão atual · Natal 2026</p>
-    <h2>JOANO ESPECIAL DE NATAL</h2>
-    <p class="serif">Sete cartas novas para fechar o ano: irmãos caçadores, sequestradores, floristas e um aprendiz de valor zero.</p>
-  </div>
-  <ul class="nf-strip"><li><button class="card-thumb" data-card="aprendiz" aria-label="Ver detalhes: Aprendiz (Escola de Ancab)"><img src="assets/cards/aprendiz.jpg" alt="Carta Aprendiz (Escola de Ancab)" loading="lazy" width="638" height="1134"></button><span>Aprendiz (Escola de Ancab)</span></li><li><button class="card-thumb" data-card="andria-e-andrey" aria-label="Ver detalhes: Ândria e Andrey (filhos do rei)"><img src="assets/cards/andria-e-andrey.jpg" alt="Carta Ândria e Andrey (filhos do rei)" loading="lazy" width="638" height="1134"></button><span>Ândria e Andrey (filhos do rei)</span></li><li><button class="card-thumb" data-card="bhanda-bhenda-bhinda-bhonda-e-januario" aria-label="Ver detalhes: B. B. B. B. e J. (Irmãos Caçadores)"><img src="assets/cards/bhanda-bhenda-bhinda-bhonda-e-januario.jpg" alt="Carta B. B. B. B. e J. (Irmãos Caçadores)" loading="lazy" width="638" height="1134"></button><span>B. B. B. B. e J. (Irmãos Caçadores)</span></li><li><button class="card-thumb" data-card="ryzu-e-gora" aria-label="Ver detalhes: Ryzu e Gora (Sequestradores)"><img src="assets/cards/ryzu-e-gora.jpg" alt="Carta Ryzu e Gora (Sequestradores)" loading="lazy" width="638" height="1134"></button><span>Ryzu e Gora (Sequestradores)</span></li><li><button class="card-thumb" data-card="floriano-e-cao-bola" aria-label="Ver detalhes: Floristas (Floriano e Cão Bola Marrom)"><img src="assets/cards/floriano-e-cao-bola.jpg" alt="Carta Floristas (Floriano e Cão Bola Marrom)" loading="lazy" width="638" height="1134"></button><span>Floristas (Floriano e Cão Bola Marrom)</span></li><li><button class="card-thumb" data-card="convite" aria-label="Ver detalhes: Convite"><img src="assets/cards/convite.jpg" alt="Carta Convite" loading="lazy" width="638" height="1134"></button><span>Convite</span></li><li><button class="card-thumb" data-card="fofura-extrema-esquilograma" aria-label="Ver detalhes: Fofura Extrema (arte Esquilograma)"><img src="assets/cards/fofura-extrema-esquilograma.jpg" alt="Carta Fofura Extrema (arte Esquilograma)" loading="lazy" width="638" height="1134"></button><span>Fofura Extrema (arte Esquilograma)</span></li></ul>
-  <div class="cta-row center"><a class="btn btn-red" href="expansao.html">Ver a coleção completa</a><a class="btn btn-ghost" href="loja.html">Onde conseguir</a></div>
+<section class="section tourneys" id="campeonatos">
+  <ul class="tn-grid"><li class="tn"><div class="label-bar">Hey! Hero Geek Store</div><h2>CAMPEONATOS SEMANAIS DAS LOJAS</h2><p>Carta promocional exclusiva de Ryzu.</p><p class="todo">Dia e horário: a preencher</p><a class="btn btn-ghost" href="onde-jogar.html">Saiba mais</a></li><li class="tn"><div class="label-bar">Supra Cards</div><h2>CAMPEONATOS SEMANAIS DAS LOJAS</h2><p>Carta promocional exclusiva do Cão Bola Marrom.</p><p class="todo">Dia e horário: a preencher</p><a class="btn btn-ghost" href="onde-jogar.html">Saiba mais</a></li><li class="tn"><div class="label-bar">Hit Legends</div><h2>CAMPEONATOS SEMANAIS DAS LOJAS</h2><p>Carta promocional exclusiva de Joano.</p><p class="todo">Dia e horário: a preencher</p><a class="btn btn-ghost" href="onde-jogar.html">Saiba mais</a></li></ul>
 </section>
 
 <section id="conheca" class="section">
@@ -118,7 +127,7 @@
       <p class="serif">Um card game de duelos, valores e atributos.</p>
     </div>
     <ul>
-      <li><a href="expansao.html">Expansão atual</a></li><li><a href="index.html">Início</a></li><li><a href="loja.html">Loja</a></li><li><a href="onde-jogar.html">Onde Jogar</a></li><li><a href="representante.html">Seja um representante Joano!</a></li>
+      <li><a href="index.html">Início</a></li><li><a href="expansao.html">Expansões</a></li><li><a href="index.html#como-jogar">Como jogar</a></li><li><a href="loja.html">Loja</a></li><li><a href="onde-jogar.html">Onde jogar</a></li><li><a href="representante.html">Revenda na sua loja</a></li>
     </ul>
     <p class="fine">Personagens e artes © 2024 Joano / Edme Neto.<br>Site criado como protótipo a partir do wireframe do ÉtherTCG.</p>
   </div>

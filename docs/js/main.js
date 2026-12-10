@@ -83,3 +83,23 @@
       : 'Preencha nome, cidade e contato.';
   });
 })();
+
+/* Sliders da home */
+(function () {
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('.hslider').forEach(function (sl) {
+    var slides = [].slice.call(sl.querySelectorAll('.hs-slide')), dots = [].slice.call(sl.querySelectorAll('.hs-dots button')), i = 0, t, paused = false;
+    function show(n) {
+      i = (n + slides.length) % slides.length;
+      slides.forEach(function (s, k) { s.classList.toggle('on', k === i); });
+      dots.forEach(function (d, k) { d.classList.toggle('on', k === i); d.setAttribute('aria-selected', k === i); });
+    }
+    function start() { if (reduce || slides.length < 2) return; clearInterval(t); t = setInterval(function () { if (!paused) show(i + 1); }, +sl.dataset.interval || 5000); }
+    dots.forEach(function (d, k) { d.addEventListener('click', function () { show(k); start(); }); });
+    sl.addEventListener('mouseenter', function () { paused = true; });
+    sl.addEventListener('mouseleave', function () { paused = false; });
+    sl.addEventListener('focusin', function () { paused = true; });
+    sl.addEventListener('focusout', function () { paused = false; });
+    start();
+  });
+})();
