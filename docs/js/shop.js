@@ -268,6 +268,20 @@
   function openAddressDialog(index, done) {
     var u = Auth.current(), a = index != null ? u.enderecos[index] : null;
     dialog(addressForm(a), function (m, close) {
+      var cepIn = $('#addr-form', m).elements.cep, last = '';
+      function lookup() {
+        var d = onlyDigits(cepIn.value); if (d.length !== 8 || d === last) return; last = d;
+        var f = cepIn.form; setErr(f, 'cep', ''); cepIn.classList.add('loading');
+        fetch('https://viacep.com.br/ws/' + d + '/json/').then(function (r) { return r.json(); }).then(function (j) {
+          cepIn.classList.remove('loading');
+          if (j.erro) { setErr(f, 'cep', 'CEP não encontrado. Preencha o endereço manualmente.'); return; }
+          if (j.logradouro) f.elements.rua.value = j.logradouro + (/\d/.test(f.elements.rua.value) ? '' : ', ');
+          f.elements.bairro.value = j.bairro || f.elements.bairro.value;
+          f.elements.cidade.value = j.localidade || ''; f.elements.estado.value = j.uf || '';
+          f.elements.rua.focus();
+        }).catch(function () { cepIn.classList.remove('loading'); last = ''; setErr(f, 'cep', 'Não foi possível buscar o CEP agora. Preencha manualmente.'); });
+      }
+      cepIn.addEventListener('input', lookup); cepIn.addEventListener('blur', lookup); lookup();
       $('#addr-form', m).addEventListener('submit', function (e) {
         e.preventDefault(); var o = readAddress(this); if (!o) return;
         Auth.update(function (x) { if (index != null) x.enderecos[index] = o; else x.enderecos.push(o); });

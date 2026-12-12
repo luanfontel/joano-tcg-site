@@ -618,3 +618,12 @@ body{background:transparent}
 .tn-home{background-image:var(--bg)!important;background-color:transparent!important}
 .tn-home .label-bar{justify-self:start}
 .tn-home{background-size:cover!important;background-position:center 18%!important;background-repeat:no-repeat!important}
+
+/* mapa das lojas */
+.store-map{height:clamp(320px,38vw,620px);border:1.5px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:.6rem;background:#111;z-index:0}
+.store-map .leaflet-tile-pane{filter:invert(.92) hue-rotate(180deg) brightness(.95) contrast(.9) saturate(.6)}
+.map-note{margin-bottom:1.5rem}
+.pin span{display:block;width:26px;height:26px;background:var(--red);border:2px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 0 14px #e8505b99}
+.leaflet-popup-content{font:500 .95rem var(--body);color:#111}.leaflet-popup-content a{color:#c2323d}
+#addr-form input.loading{background:linear-gradient(90deg,transparent,#e8505b33,transparent) 0 0/200% 100%;animation:ld 1s linear infinite}
+@keyframes ld{to{background-position:-200% 0}}

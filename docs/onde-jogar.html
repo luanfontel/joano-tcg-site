@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;500;600;700&family=Lora:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=1796944062">
+<link rel="stylesheet" href="css/style.css?v=1797092977">
 </head>
 <body data-page="onde-jogar">
 <div class="bg-art" aria-hidden="true"><i style="background-image:url(assets/fundo/cidade-noturna.webp)"></i><i style="background-image:url(assets/fundo/castelo-feno.webp)"></i><i style="background-image:url(assets/fundo/carroca.webp)"></i><i style="background-image:url(assets/fundo/arena-verme.webp)"></i><i style="background-image:url(assets/fundo/estatuas.webp)"></i><i style="background-image:url(assets/fundo/telhados-neblina.webp)"></i><i style="background-image:url(assets/fundo/portal-cristal.webp)"></i><i style="background-image:url(assets/fundo/pixel-art.webp)"></i><i style="background-image:url(assets/fundo/arte-lua.webp)"></i></div>
@@ -38,6 +38,17 @@
 </section>
 <section class="section">
   <div class="sec-head"><h2>Lojas com Joano</h2><p class="tagline">Onde jogar em Belém</p></div>
+  <div id="map" class="store-map" role="region" aria-label="Mapa das lojas em Belém"></div>
+  <p class="meta map-note">Toque num pin para ver a loja. A posição da Supra Cards (Marambaia) é aproximada.</p>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+  (function(){ var D=[{"n": "Hey! Hero Geek Store", "a": "Travessa Mauriti, 1426, entre Av. Marquês de Herval e Av. Pedro Miranda · Belém", "ig": "heyheropokestore", "p": [-1.4291032, -48.4707157]}, {"n": "Hit Legends TCG", "a": "Golden Shopping, loja 6 · Av. Brás de Aguiar, 492 · Belém", "ig": "hitlegendsbelem", "p": [-1.4549349, -48.4873763]}, {"n": "Ver-O-Brick", "a": "Shopping São Brás · Belém", "ig": "verobrick", "p": [-1.4475285, -48.4662336]}, {"n": "Supra Cards", "a": "Marambaia · Belém", "ig": "supracards_", "p": [-1.4022386, -48.4493434]}, {"n": "Imperium Card Games", "a": "Ed. Village Office, sala 1307 · Rua Antônio Barreto, 130 · Belém", "ig": "imperiumcard.games", "p": [-1.4461525, -48.4870308]}, {"n": "Corujão Geek", "a": "Pérola Recepções · Belém", "ig": "corujao.geek", "p": [-1.4581865, -48.489231]}]; function go(){ if(!window.L) return setTimeout(go,100);
+    var map=L.map('map',{scrollWheelZoom:false}); L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map);
+    var ic=L.divIcon({className:'pin',html:'<span></span>',iconSize:[26,34],iconAnchor:[13,34],popupAnchor:[0,-30]}), b=[];
+    D.forEach(function(s){ b.push(s.p); L.marker(s.p,{icon:ic}).addTo(map).bindPopup('<b>'+s.n+'</b><br>'+s.a+'<br><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+s.p[0]+','+s.p[1]+'">Como chegar</a> · <a target="_blank" rel="noopener" href="https://www.instagram.com/'+s.ig+'/">@'+s.ig+'</a>'); });
+    map.fitBounds(b,{padding:[40,40]}); map.on('focus',function(){map.scrollWheelZoom.enable()}); } go(); })();
+  </script>
   <ul class="store-grid"><li class="store reveal"><div class="label-bar">Belém · PA</div><h3>Hey! Hero Geek Store</h3><p class="addr">Travessa Mauriti, 1426, entre Av. Marquês de Herval e Av. Pedro Miranda · Belém</p><p>Joano toda quarta, às 19h. Boosters à venda na loja e no site da loja.</p><a class="ig" href="https://www.instagram.com/heyheropokestore/" target="_blank" rel="noopener">@heyheropokestore</a></li><li class="store reveal"><div class="label-bar">Belém · PA</div><h3>Hit Legends TCG</h3><p class="addr">Golden Shopping, loja 6 · Av. Brás de Aguiar, 492 · Belém</p><p>Seg a sex, 10h às 20h; sáb, 10h às 18h. Sedia o desafio final de Joano em 21/12. WhatsApp (91) 92008-4439.</p><a class="ig" href="https://www.instagram.com/hitlegendsbelem/" target="_blank" rel="noopener">@hitlegendsbelem</a></li><li class="store reveal"><div class="label-bar">Belém · PA</div><h3>Ver-O-Brick</h3><p class="addr">Shopping São Brás · Belém</p><p>Torneios semanais de Joano, com “learn to play” 1 hora antes. Confira o dia no perfil da loja.</p><a class="ig" href="https://www.instagram.com/verobrick/" target="_blank" rel="noopener">@verobrick</a></li><li class="store reveal"><div class="label-bar">Belém · PA</div><h3>Supra Cards</h3><p class="addr">Marambaia · Belém</p><p>Campeonatos de Joano na loja. Toda segunda tem Liga Pokémon; veja o dia dos torneios de Joano no perfil.</p><a class="ig" href="https://www.instagram.com/supracards_/" target="_blank" rel="noopener">@supracards_</a></li><li class="store reveal"><div class="label-bar">Belém · PA</div><h3>Imperium Card Games</h3><p class="addr">Ed. Village Office, sala 1307 · Rua Antônio Barreto, 130 · Belém</p><p>Joano à venda: Super Pack com 10 cartas. Envio para todo o Brasil.</p><a class="ig" href="https://www.instagram.com/imperiumcard.games/" target="_blank" rel="noopener">@imperiumcard.games</a></li><li class="store reveal"><div class="label-bar">Belém · PA</div><h3>Corujão Geek</h3><p class="addr">Pérola Recepções · Belém</p><p>3º Corujão Geek — Edição de Natal, de 19/12 às 22h a 20/12 às 6h, com campeonato de Joano às 23h.</p><a class="ig" href="https://www.instagram.com/corujao.geek/" target="_blank" rel="noopener">@corujao.geek</a></li></ul>
 </section>
 <section class="section">
@@ -78,10 +89,10 @@
 <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-label="Detalhes da carta">
   <div class="modal-box"><button class="modal-x" aria-label="Fechar">×</button><div id="modal-body"></div></div>
 </div>
-<script src="js/config.js?v=1796944062"></script>
-<script src="js/products.js?v=1796944062"></script>
-<script src="js/cards.js?v=1796944062"></script>
-<script src="js/main.js?v=1796944062"></script>
-<script src="js/shop.js?v=1796944062"></script>
+<script src="js/config.js?v=1797092977"></script>
+<script src="js/products.js?v=1797092977"></script>
+<script src="js/cards.js?v=1797092977"></script>
+<script src="js/main.js?v=1797092977"></script>
+<script src="js/shop.js?v=1797092977"></script>
 </body>
 </html>

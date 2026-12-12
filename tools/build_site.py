@@ -14,14 +14,14 @@ SHOW = ['carta-ryzu-v2', 'joano-carta-v2', 'andria-carta-v2', 'carta-andrey-v2',
         'carta-gregory-v2', 'gora-carta-v2', 'celena-carta-v2', 'esquilograma-carta-v2',
         'cao-bola-marrom-carta-v2', 'viola-v2', 'espada-de-cristal-v2', 'carta-grande-cristal-v2',
         'banir-forca-v2', 'a-maldita-caixa-v2', 'joano-e-kynos', 'carta-apodrecido-full-v2']
-SECTIONS = json.load(open('/private/tmp/claude-501/s/229844728276/scratchpad/sections.json'))
+SECTIONS = json.load(open(W + '/data/sections.json'))
 need = list(dict.fromkeys(NATAL + PROMO + SHOW + list(SECTIONS)))
 os.makedirs(S + '/assets/cards', exist_ok=True)
 os.makedirs(S + '/css', exist_ok=True)
 os.makedirs(S + '/js', exist_ok=True)
 for a in need:
     dst = f'{S}/assets/cards/{a}.jpg'
-    if not os.path.exists(dst):
+    if not os.path.exists(dst) and os.path.exists(f'{IMG}/{a}.jpg'):
         try:
             from PIL import Image
             Image.open(f'{IMG}/{a}.jpg').convert('RGB').save(dst, quality=84, optimize=True)
@@ -30,7 +30,7 @@ for a in need:
 
 PROD = '/private/tmp/claude-501/s/229844728276/scratchpad/prodimg'
 os.makedirs(S + '/assets/produtos', exist_ok=True)
-for f in os.listdir(PROD):
+for f in (os.listdir(PROD) if os.path.isdir(PROD) else []):
     shutil.copy(f'{PROD}/{f}', f'{S}/assets/produtos/{f}')
 
 keep = ['id', 'nome', 'tipo', 'categoria', 'raca', 'valor', 'FOR', 'RES', 'AGI', 'CAR', 'INT', 'ALM',
@@ -158,7 +158,7 @@ feat_html = ''.join(f'<li class="feat reveal"><h3>{t}</h3><p>{d}</p></li>' for t
 news = [('Dez 2026', 'Joano Especial de Natal', 'A expansão atual chega com sete cartas especiais, de Aprendiz a Floristas.', 'expansao.html'),
         ('2026', 'Joano Party e boosters', 'Booster Padrão, Super Pack, Pack Box e o jogo Joano Party já estão na loja.', 'loja.html'),
         ('2026', 'Cartas promocionais', 'Versões exclusivas para eventos de lojas parceiras, como Hey! Hero Geek Store, Supra Cards e Hit Legends.', 'loja.html'),
-        ('2026', 'Ver. 1.3 — O Fim da Jornada', 'A versão mais recente do catálogo traz Athos, Aramis, Porthos, Cerco dos Safados e mais.', 'index.html#cartas')]
+        ('2026', 'Ver. 1.3 — O Fim da Jornada', 'A versão mais recente do catálogo traz Athos, Aramis, Porthos, Cerco dos Safados e mais.', 'galeria.html')]
 news_html = ''.join(f'<a class="news reveal" href="{h}"><time>{d}</time><h3>{t}</h3><p>{p}</p><span>Saiba mais →</span></a>' for d, t, p, h in news)
 
 natal_strip = ''.join(f'<li>{card_btn(a)}<span>{html.escape(by[a]["nome"])}</span></li>' for a in NATAL)
@@ -249,15 +249,7 @@ home = f'''
   <ul class="cards-grid">@@PROMO@@</ul>
 </section>
 
-<section id="cartas" class="section">
-  {sec_head('Galeria de cartas', 'Toque numa carta para ver os detalhes')}
-  <div class="filters" role="group" aria-label="Filtrar cartas">
-    <button class="chip on" data-f="all">Todas</button>
-    <button class="chip" data-f="Personagem">Guerreiros</button>
-    <button class="chip" data-f="Efeito">Armas e efeitos</button>
-  </div>
-  <div class="gallery" id="gallery"></div>
-</section>
+
 
 
 
@@ -502,6 +494,9 @@ STORES = [('Hey! Hero Geek Store', 'heyheropokestore', 'Travessa Mauriti, 1426, 
           ('Supra Cards', 'supracards_', 'Marambaia · Belém', 'Campeonatos de Joano na loja. Toda segunda tem Liga Pokémon; veja o dia dos torneios de Joano no perfil.'),
           ('Imperium Card Games', 'imperiumcard.games', 'Ed. Village Office, sala 1307 · Rua Antônio Barreto, 130 · Belém', 'Joano à venda: Super Pack com 10 cartas. Envio para todo o Brasil.'),
           ('Corujão Geek', 'corujao.geek', 'Pérola Recepções · Belém', '3º Corujão Geek — Edição de Natal, de 19/12 às 22h a 20/12 às 6h, com campeonato de Joano às 23h.')]
+COORDS = {'heyheropokestore': (-1.4291032, -48.4707157), 'hitlegendsbelem': (-1.4549349, -48.4873763), 'verobrick': (-1.4475285, -48.4662336),
+          'supracards_': (-1.4022386, -48.4493434), 'imperiumcard.games': (-1.4461525, -48.4870308), 'corujao.geek': (-1.4581865, -48.489231)}
+MAP_DATA = json.dumps([{'n': n, 'a': a, 'ig': h, 'p': COORDS[h]} for n, h, a, d in STORES], ensure_ascii=False)
 st_html = ''.join(f'<li class="store reveal"><div class="label-bar">Belém · PA</div><h3>{n}</h3><p class="addr">{a}</p><p>{d}</p>{ig(h)}</li>' for n, h, a, d in STORES)
 ev_html = ''.join(f'<li class="tn"><div class="label-bar">{l}</div><p class="tn-date">{d}</p><h3>{t}</h3><p>{i}</p>{ig(h)}</li>' for d, l, t, i, h in EVENTS)
 onde = f'''
@@ -516,6 +511,17 @@ onde = f'''
 </section>
 <section class="section">
   {sec_head('Lojas com Joano', 'Onde jogar em Belém')}
+  <div id="map" class="store-map" role="region" aria-label="Mapa das lojas em Belém"></div>
+  <p class="meta map-note">Toque num pin para ver a loja. A posição da Supra Cards (Marambaia) é aproximada.</p>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+  (function(){{ var D={MAP_DATA}; function go(){{ if(!window.L) return setTimeout(go,100);
+    var map=L.map('map',{{scrollWheelZoom:false}}); L.tileLayer('https://tile.openstreetmap.org/{{z}}/{{x}}/{{y}}.png',{{maxZoom:19,attribution:'&copy; OpenStreetMap'}}).addTo(map);
+    var ic=L.divIcon({{className:'pin',html:'<span></span>',iconSize:[26,34],iconAnchor:[13,34],popupAnchor:[0,-30]}}), b=[];
+    D.forEach(function(s){{ b.push(s.p); L.marker(s.p,{{icon:ic}}).addTo(map).bindPopup('<b>'+s.n+'</b><br>'+s.a+'<br><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+s.p[0]+','+s.p[1]+'">Como chegar</a> · <a target="_blank" rel="noopener" href="https://www.instagram.com/'+s.ig+'/">@'+s.ig+'</a>'); }});
+    map.fitBounds(b,{{padding:[40,40]}}); map.on('focus',function(){{map.scrollWheelZoom.enable()}}); }} go(); }})();
+  </script>
   <ul class="store-grid">{st_html}</ul>
 </section>
 <section class="section">
