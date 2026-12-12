@@ -497,17 +497,12 @@ STORES = [('Hey! Hero Geek Store', 'heyheropokestore', 'Travessa Mauriti, 1426, 
 COORDS = {'heyheropokestore': (-1.4291032, -48.4707157), 'hitlegendsbelem': (-1.4549349, -48.4873763), 'verobrick': (-1.4475285, -48.4662336),
           'supracards_': (-1.4022386, -48.4493434), 'imperiumcard.games': (-1.4461525, -48.4870308), 'corujao.geek': (-1.4581865, -48.489231)}
 MAP_DATA = json.dumps([{'n': n, 'a': a, 'ig': h, 'p': COORDS[h]} for n, h, a, d in STORES], ensure_ascii=False)
-st_html = ''.join(f'<li class="store reveal"><div class="label-bar">Belém · PA</div><h3>{n}</h3><p class="addr">{a}</p><p>{d}</p>{ig(h)}</li>' for n, h, a, d in STORES)
-ev_html = ''.join(f'<li class="tn"><div class="label-bar">{l}</div><p class="tn-date">{d}</p><h3>{t}</h3><p>{i}</p>{ig(h)}</li>' for d, l, t, i, h in EVENTS)
+st_html = ''.join(f'<li class="gc store"><img class="gc-logo" src="assets/lojas/{h}.jpg" alt="Logo {html.escape(n)}" width="52" height="52" loading="lazy"><p class="gc-eyebrow">Belém · PA</p><h3 class="gc-title">{n}</h3><p class="gc-text">{a}</p><p class="gc-text gc-sub">{d}</p><a class="gc-link" href="https://www.instagram.com/{h}/" target="_blank" rel="noopener">@{h} <span>→</span></a></li>' for n, h, a, d in STORES)
+ev_html = ''.join(f'<li class="gc ev"><img class="gc-logo" src="assets/lojas/{h}.jpg" alt="Logo {html.escape(l)}" width="52" height="52" loading="lazy"><p class="gc-eyebrow">{d}</p><h3 class="gc-title">{t}</h3><p class="gc-text">{l}</p><p class="gc-text gc-sub">{i}</p><a class="gc-link" href="{POSTS[h][1]}" target="_blank" rel="noopener">Participar <span>→</span></a></li>' for d, l, t, i, h in EVENTS)
 onde = f'''
-<section class="page-hero">
-  <div class="ink ink-c"></div>
-  <h1>ONDE JOGAR</h1>
-  <p class="tagline big">Encontre uma mesa</p>
-</section>
-<section class="section">
+<section class="section first">
   {sec_head('Próximos campeonatos', 'Agenda de Joano')}
-  <ul class="tn-grid">{ev_html}</ul>
+  <ul class="gc-grid">{ev_html}</ul>
 </section>
 <section class="section">
   {sec_head('Lojas com Joano', 'Onde jogar em Belém')}
@@ -522,7 +517,7 @@ onde = f'''
     D.forEach(function(s){{ b.push(s.p); L.marker(s.p,{{icon:ic}}).addTo(map).bindPopup('<b>'+s.n+'</b><br>'+s.a+'<br><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+s.p[0]+','+s.p[1]+'">Como chegar</a> · <a target="_blank" rel="noopener" href="https://www.instagram.com/'+s.ig+'/">@'+s.ig+'</a>'); }});
     map.fitBounds(b,{{padding:[40,40]}}); map.on('focus',function(){{map.scrollWheelZoom.enable()}}); }} go(); }})();
   </script>
-  <ul class="store-grid">{st_html}</ul>
+  <ul class="gc-grid">{st_html}</ul>
 </section>
 <section class="section">
   {sec_head('Compre online', 'Loja parceira')}
