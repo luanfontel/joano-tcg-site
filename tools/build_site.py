@@ -186,21 +186,23 @@ POSTS = {'corujao.geek': ('corujao', 'https://www.instagram.com/p/DgYPWmusMAX/')
 tn_home = ''.join(f'<li class="tn tn-home" style="--bg:url(../assets/eventos/{POSTS[h][0]}.jpg)"><div class="tn-body"><div class="label-bar">{l}</div><p class="tn-date">{d} · {t}</p><p>{i}</p><div class="tn-actions">{ig(h)}<a class="btn btn-red btn-sm" href="{POSTS[h][1]}" target="_blank" rel="noopener">Participar</a></div></div></li>' for d, l, t, i, h in EVENTS)
 tn_html = ''.join(f'<li class="tn"><div class="label-bar">{l}</div><p class="tn-date">{d}</p><h3>{t}</h3><p>{i}</p>{ig(h)}</li>' for d, l, t, i, h in EVENTS)
 
+PNAMES = {'heyheropokestore': 'Hey! Hero Geek Store', 'supracards_': 'Supra Cards', 'hitlegendsbelem': 'Hit Legends'}
+promo_pills = ''.join(f'<li><a class="pp" data-store="{h}" href="https://www.instagram.com/{h}/" target="_blank" rel="noopener"><img src="assets/lojas/{h}.jpg" alt="" width="44" height="44"><span><b>{PNAMES[h]}</b><i>@{h}</i></span></a></li>' for h in PNAMES)
 home = f'''
 <section class="home-top" aria-label="Destaques">
   <div class="hslider main-slider" data-interval="6000" aria-roledescription="carrossel">
     <div class="hs-slide on">
-      <div class="ink ink-a"></div>
+      <img class="hs-art" src="assets/arte/grande-cristal.webp" alt="" aria-hidden="true"><div class="hs-shade"></div>
       <div class="hs-copy">
         <p class="badge static">Expansão atual</p>
         <h1>A EXPANSÃO DE NATAL <em>JÁ ESTÁ DISPONÍVEL</em> COM 7 CARTAS NOVAS</h1>
         <p class="serif">Joano Especial de Natal: irmãos caçadores, sequestradores, floristas e um aprendiz de valor zero.</p>
         <div class="cta-row"><a class="btn btn-red" href="expansao.html">Ver as cartas</a><a class="btn btn-ghost" href="loja.html">Comprar</a></div>
       </div>
-      <div class="hero-fan" aria-hidden="true"><img class="f1" src="assets/cards/ryzu-e-gora.jpg" alt=""><img class="f2" src="assets/cards/andria-e-andrey.jpg" alt=""><img class="f3" src="assets/cards/floriano-e-cao-bola.jpg" alt=""></div>
+      <div class="hero-big" aria-hidden="true"><img class="hb1" src="assets/cards/ryzu-e-gora.jpg" alt=""><img class="hb2" src="assets/verso.jpg?v=2" alt=""></div>
     </div>
     <div class="hs-slide">
-      <div class="ink ink-b"></div>
+      <img class="hs-art" src="assets/arte/maldita-caixa.webp" alt="" aria-hidden="true"><div class="hs-shade"></div>
       <div class="hs-copy">
         <p class="badge static">Loja oficial</p>
         <h1>BOOSTERS, PACK BOX E <em>JOANO PARTY</em> NA NOSSA LOJA</h1>
@@ -210,7 +212,7 @@ home = f'''
       <div class="hs-prods" aria-hidden="true"><img src="assets/produtos/super-pack.webp?v=2" alt=""><img src="assets/produtos/joano-party.webp?v=2" alt=""></div>
     </div>
     <div class="hs-slide">
-      <div class="ink ink-a"></div>
+      <img class="hs-art" src="assets/arte/viola.webp" alt="" aria-hidden="true"><div class="hs-shade"></div>
       <div class="hs-copy">
         <p class="badge static">Comunidade</p>
         <h1>JOGUE NAS <em>LOJAS PARCEIRAS</em> E GANHE CARTAS PROMOCIONAIS</h1>
@@ -246,9 +248,11 @@ home = f'''
   </div>
 </section>
 
-<section class="section promos" id="promocionais">
-  {sec_head('Cartas promocionais', 'Edições limitadas de eventos e lojas parceiras')}
-  <ul class="cards-grid">@@PROMO@@</ul>
+<section class="section promos center" id="promocionais">
+  {sec_head('Cartas promocionais', 'Edições limitadas de eventos e lojas parceiras', True)}
+  <ul class="promo-stores" aria-label="Lojas parceiras">{promo_pills}</ul>
+  <p class="promo-hint">Passe o mouse (ou toque) numa loja para ver a carta exclusiva dela</p>
+  <ul class="cards-grid promo-row">@@PROMO@@</ul>
 </section>
 
 
@@ -400,7 +404,9 @@ def promo_note(a):
     return n[a]
 
 
-promo_html = ''.join(f'<li class="reveal">{card_btn(a)}<h3>{html.escape(by[a]["nome"])}</h3><p class="meta">{promo_note(a)}</p></li>'
+PSTORE = {'toon-ryzu-copia': 'heyheropokestore', 'toon-cao-bola-teste': 'supracards_', 'toon-joano-teste-copia': 'hitlegendsbelem'}
+PNAMES = {'heyheropokestore': 'Hey! Hero Geek Store', 'supracards_': 'Supra Cards', 'hitlegendsbelem': 'Hit Legends'}
+promo_html = ''.join(f'<li class="reveal" data-store="{PSTORE.get(a, "")}">{card_btn(a)}<h3>{html.escape(by[a]["nome"])}</h3><p class="meta">{promo_note(a)}</p></li>'
                      for a in PROMO)
 PRODUCTS = [
     dict(id='booster-padrao', nome='Booster Padrão', cat='Booster', desc='Pacote com 5 cards sortidos.', preco=5.90, img='assets/produtos/booster-padrao.webp?v=2'),

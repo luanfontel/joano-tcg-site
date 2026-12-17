@@ -184,3 +184,28 @@
     show(0); start();
   });
 })();
+
+/* Promos: loja ↔ carta exclusiva (brilho) */
+(function () {
+  var pills = [].slice.call(document.querySelectorAll('.pp[data-store]')), row = document.querySelector('.promo-row');
+  if (!pills.length || !row) return;
+  function set(store, on) {
+    row.classList.toggle('dim', on && !!store);
+    [].forEach.call(row.querySelectorAll('li'), function (li) { li.classList.toggle('glow', on && !!store && li.dataset.store === store); });
+    pills.forEach(function (p) { p.classList.toggle('on', on && p.dataset.store === store); });
+  }
+  pills.forEach(function (p) {
+    var s = p.dataset.store;
+    p.addEventListener('mouseenter', function () { set(s, true); });
+    p.addEventListener('mouseleave', function () { set(s, false); });
+    p.addEventListener('focus', function () { set(s, true); });
+    p.addEventListener('blur', function () { set(s, false); });
+    p.addEventListener('touchstart', function () { set(s, true); }, { passive: true });
+  });
+  [].forEach.call(row.querySelectorAll('li[data-store]'), function (li) {
+    if (!li.dataset.store) return;
+    li.addEventListener('mouseenter', function () { set(li.dataset.store, true); });
+    li.addEventListener('mouseleave', function () { set(li.dataset.store, false); });
+  });
+  document.addEventListener('touchstart', function (e) { if (!e.target.closest('.pp,.promo-row li')) set(null, false); }, { passive: true });
+})();
