@@ -94,8 +94,8 @@ def page(fname, title, body, desc):
 </main>
 <nav class="tabbar" aria-label="Navegação rápida">
   <a href="index.html" data-p="index"><i>⌂</i><span>Início</span></a>
-  <a href="galeria.html" data-p="galeria"><i>▤</i><span>Cartas</span></a>
   <a href="loja.html" data-p="loja"><i>🛍</i><span>Loja</span></a>
+  <a href="contador.html" class="tab-dice" data-p="contador" aria-label="Contador de pontos e dado"><b><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><defs><linearGradient id="dg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#dfe3ee"/></linearGradient></defs><rect x="4" y="4" width="24" height="24" rx="6" fill="url(#dg)"/><circle cx="11" cy="11" r="2.4" fill="#c4323d"/><circle cx="21" cy="11" r="2.4" fill="#c4323d"/><circle cx="16" cy="16" r="2.4" fill="#c4323d"/><circle cx="11" cy="21" r="2.4" fill="#c4323d"/><circle cx="21" cy="21" r="2.4" fill="#c4323d"/></svg></b></a>
   <a href="decks.html" data-p="decks deck"><i>♞</i><span>Decks</span></a>
   <button type="button" id="tab-more" aria-expanded="false" aria-controls="more-sheet"><i>⋯</i><span>Mais</span></button>
 </nav>
@@ -103,7 +103,7 @@ def page(fname, title, body, desc):
   <div class="more-bg" data-close></div>
   <div class="more-panel" role="dialog" aria-label="Mais opções">
     <i class="more-grip"></i>
-    <a href="expansao.html">Expansões</a><a href="como-jogar.html">Como jogar</a><a href="contador.html">Contador de pontos</a><a href="onde-jogar.html">Onde jogar</a><a href="representante.html">Revenda na sua loja</a><a href="conta.html">Minha conta</a><a href="carrinho.html">Meu pedido</a>
+    <a href="galeria.html">Cartas</a><a href="expansao.html">Expansões</a><a href="como-jogar.html">Como jogar</a><a href="contador.html">Contador de pontos</a><a href="onde-jogar.html">Onde jogar</a><a href="representante.html">Revenda na sua loja</a><a href="conta.html">Minha conta</a><a href="carrinho.html">Meu pedido</a>
   </div>
 </div>
 <footer class="site-footer">
@@ -740,9 +740,9 @@ comojogar = f'''
 home = home.replace('    <div><b>20</b><span>pontos para vencer<br>partida longa · deck de 50</span></div>\n', '', 1)
 
 contador = """<div id="ct" class="ct">
-  <section class="ct-p ct-top" data-p="1"><button class="ct-m" data-d="-1" aria-label="Tirar 1 ponto do jogador 2">−</button><div class="ct-n"><b>0</b><small>JOGADOR 2</small></div><div class="ct-pl"><button class="ct-pb" data-d="1" aria-label="Dar 1 ponto ao jogador 2">+</button><span class="ct-delta" data-v="0"></span></div><ul class="ct-ab"><li data-n="1">FOR</li><li data-n="2">AGI</li><li data-n="3">INT</li><li data-n="4">RES</li><li data-n="5">CAR</li><li data-n="6">ALM</li></ul></section>
+  <section class="ct-p ct-top" data-p="1"><img class="ct-wm" src="assets/logo-joano.png" alt="" aria-hidden="true"><button class="ct-m" data-d="-1" aria-label="Tirar 1 ponto do jogador 2">−</button><div class="ct-n"><b>0</b><small>JOGADOR 2</small></div><div class="ct-pl"><button class="ct-pb" data-d="1" aria-label="Dar 1 ponto ao jogador 2">+</button><span class="ct-delta" data-v="0"></span></div><ul class="ct-ab"><li data-n="1">FOR</li><li data-n="2">AGI</li><li data-n="3">INT</li><li data-n="4">RES</li><li data-n="5">CAR</li><li data-n="6">ALM</li></ul></section>
   <div class="ct-mid"><button class="ct-hex" data-act="menu" aria-label="Menu"><span></span></button></div>
-  <section class="ct-p ct-bot" data-p="0"><button class="ct-m" data-d="-1" aria-label="Tirar 1 ponto do jogador 1">−</button><div class="ct-n"><b>0</b><small>JOGADOR 1</small></div><div class="ct-pl"><button class="ct-pb" data-d="1" aria-label="Dar 1 ponto ao jogador 1">+</button><span class="ct-delta" data-v="0"></span></div><ul class="ct-ab"><li data-n="1">FOR</li><li data-n="2">AGI</li><li data-n="3">INT</li><li data-n="4">RES</li><li data-n="5">CAR</li><li data-n="6">ALM</li></ul></section>
+  <section class="ct-p ct-bot" data-p="0"><img class="ct-wm" src="assets/logo-joano.png" alt="" aria-hidden="true"><button class="ct-m" data-d="-1" aria-label="Tirar 1 ponto do jogador 1">−</button><div class="ct-n"><b>0</b><small>JOGADOR 1</small></div><div class="ct-pl"><button class="ct-pb" data-d="1" aria-label="Dar 1 ponto ao jogador 1">+</button><span class="ct-delta" data-v="0"></span></div><ul class="ct-ab"><li data-n="1">FOR</li><li data-n="2">AGI</li><li data-n="3">INT</li><li data-n="4">RES</li><li data-n="5">CAR</li><li data-n="6">ALM</li></ul></section>
   <button class="ct-dbtn" data-act="roll" aria-label="Rolar o dado de atributo">&#9856;</button>
   <div class="ct-fly" id="ct-fly" aria-hidden="true"><div class="ct-cube" id="ct-cube"><div class="cf cf1"><i style="grid-area:2/2"></i></div><div class="cf cf2"><i style="grid-area:1/1"></i><i style="grid-area:3/3"></i></div><div class="cf cf3"><i style="grid-area:1/1"></i><i style="grid-area:2/2"></i><i style="grid-area:3/3"></i></div><div class="cf cf4"><i style="grid-area:1/1"></i><i style="grid-area:1/3"></i><i style="grid-area:3/1"></i><i style="grid-area:3/3"></i></div><div class="cf cf5"><i style="grid-area:1/1"></i><i style="grid-area:1/3"></i><i style="grid-area:2/2"></i><i style="grid-area:3/1"></i><i style="grid-area:3/3"></i></div><div class="cf cf6"><i style="grid-area:1/1"></i><i style="grid-area:1/3"></i><i style="grid-area:2/1"></i><i style="grid-area:2/3"></i><i style="grid-area:3/1"></i><i style="grid-area:3/3"></i></div></div><div class="ct-fres" id="ct-fres"></div></div>
   <div class="ct-sheet" id="ct-menu" hidden><div class="ct-bg" data-act="close"></div><div class="ct-panel"><h2>Partida</h2>
