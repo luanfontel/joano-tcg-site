@@ -690,12 +690,13 @@ comojogar = f'''
   <h1>COMO JOGAR</h1>
   <p class="tagline big">Aprenda as regras em minutos e monte o seu primeiro deck passo a passo.</p>
 </section>
-<nav class="cj-tabs" aria-label="Seções"><a href="#regras" class="on">Regras e vídeo</a><a href="#monte">Monte seu primeiro deck</a></nav>
-{howto_block}
+<nav class="cj-tabs" aria-label="Seções"><a href="#monte" class="on">Monte seu primeiro deck</a><a href="#regras">Regras e vídeo</a></nav>
 <section class="section mk-sec" id="monte">
   <div class="sec-head"><h2>MONTE SEU PRIMEIRO DECK</h2><p class="serif">Só cartas simples, sem efeitos complicados. Escolha por etapas.</p></div>
   <div id="mk"><p class="lead">Carregando o montador…</p></div>
 </section>
+<div class="sec-head cj-regras-head"><h2>COMO JOGAR</h2><p class="serif">Rolagem, compra de cartas, armas e efeitos, escolha do guerreiro e duelo.</p></div>
+{howto_block}
 <script src="js/montador.js?v={{VER}}" defer></script>
 '''
 pages = {
