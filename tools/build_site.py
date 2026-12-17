@@ -103,7 +103,7 @@ def page(fname, title, body, desc):
   <div class="more-bg" data-close></div>
   <div class="more-panel" role="dialog" aria-label="Mais opções">
     <i class="more-grip"></i>
-    <a href="expansao.html">Expansões</a><a href="como-jogar.html">Como jogar</a><a href="onde-jogar.html">Onde jogar</a><a href="representante.html">Revenda na sua loja</a><a href="conta.html">Minha conta</a><a href="carrinho.html">Meu pedido</a>
+    <a href="expansao.html">Expansões</a><a href="como-jogar.html">Como jogar</a><a href="contador.html">Contador de pontos</a><a href="onde-jogar.html">Onde jogar</a><a href="representante.html">Revenda na sua loja</a><a href="conta.html">Minha conta</a><a href="carrinho.html">Meu pedido</a>
   </div>
 </div>
 <footer class="site-footer">
@@ -738,6 +738,28 @@ comojogar = f'''
 
 # Página principal: só o modo simplificado (deck de 20). A página Como jogar já copiou o bloco acima.
 home = home.replace('    <div><b>20</b><span>pontos para vencer<br>partida longa · deck de 50</span></div>\n', '', 1)
+
+contador = """<div id="ct" class="ct">
+  <section class="ct-p ct-top" data-p="1"><button class="ct-m" data-d="-1" aria-label="Tirar 1 ponto do jogador 2">−</button><div class="ct-n"><b>0</b><small>JOGADOR 2</small></div><div class="ct-pl"><button class="ct-pb" data-d="1" aria-label="Dar 1 ponto ao jogador 2">+</button><span class="ct-delta" data-v="0"></span></div></section>
+  <div class="ct-mid"><button class="ct-hex" data-act="menu" aria-label="Menu"><span></span></button><button class="ct-dbtn" data-act="dice" aria-label="Rolar dado">&#9856;</button></div>
+  <section class="ct-p ct-bot" data-p="0"><button class="ct-m" data-d="-1" aria-label="Tirar 1 ponto do jogador 1">−</button><div class="ct-n"><b>0</b><small>JOGADOR 1</small></div><div class="ct-pl"><button class="ct-pb" data-d="1" aria-label="Dar 1 ponto ao jogador 1">+</button><span class="ct-delta" data-v="0"></span></div></section>
+  <div class="ct-sheet" id="ct-menu" hidden><div class="ct-bg" data-act="close"></div><div class="ct-panel"><h2>Partida</h2>
+    <p class="ct-lab">Pontos para vencer (máx. 25)</p><div class="ct-goals">__GOALS__</div>
+    <button class="btn btn-red" data-act="dice">Rolar dado de atributo</button>
+    <button class="btn" data-act="undo">Desfazer última jogada</button>
+    <button class="btn" data-act="reset">Zerar placar</button>
+    <a class="btn" href="como-jogar.html">Regras e montar deck</a>
+    <a class="btn" href="index.html">Voltar ao site</a></div></div>
+  <div class="ct-sheet" id="ct-dice" hidden><div class="ct-bg" data-act="close"></div><div class="ct-panel ct-dp"><h2>Dado de atributo</h2>
+    <button class="ct-die" id="ct-die" data-act="roll" aria-label="Rolar o dado"></button>
+    <div class="ct-res" id="ct-res">Toque no dado para rolar</div>
+    <ul class="ct-attrs" id="ct-attrs"></ul>
+    <button class="btn btn-red" data-act="roll">Rolar</button><button class="btn" data-act="close">Fechar</button></div></div>
+  <div class="ct-sheet" id="ct-win" hidden><div class="ct-bg"></div><div class="ct-panel"><h2 id="ct-win-t">Vitória!</h2><p id="ct-win-s"></p><button class="btn btn-red" data-act="newgame">Nova partida</button><button class="btn" data-act="close">Continuar</button></div></div>
+</div>
+<script src="js/contador.js?v=__VER__" defer></script>"""
+contador = contador.replace('__GOALS__', ''.join(f'<button data-act="goal" data-goal="{g}">{g}</button>' for g in (10, 15, 20, 25))).replace('__VER__', VER)
+
 pages = {
     'index.html': ('Início', home, 'Joano TCG — card game de duelos entre guerreiros.'),
     'expansao.html': ('Joano Especial de Natal', expansao, 'Expansão atual do Joano TCG: Joano Especial de Natal.'),
@@ -745,6 +767,7 @@ pages = {
     'onde-jogar.html': ('Onde Jogar', onde, 'Onde jogar Joano TCG.'),
     'galeria.html': ('Galeria de cartas', galeria, 'Todas as cartas de Joano TCG, por expansão.'),
     'como-jogar.html': ('Como jogar', comojogar, 'Aprenda a jogar Joano TCG e monte seu primeiro deck de 20 cartas.'),
+    'contador.html': ('Contador de pontos', contador, 'Contador de pontos e dado de atributos para jogar Joano TCG.'),
     'decks.html': ('Decks da Comunidade', decks, 'Biblioteca de decks de Joano TCG compartilhados pela comunidade.'),
     'deck.html': ('Deck', deck_page, 'Página de um deck da comunidade de Joano TCG.'),
     'carrinho.html': ('Meu pedido', carrinho, 'Seu pedido Joano TCG.'),
