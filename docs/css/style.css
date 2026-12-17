@@ -664,7 +664,8 @@ body{background:transparent}
 .v3d-stage{position:absolute;inset:0;display:grid;place-items:center;perspective:1300px;cursor:grab;touch-action:none}
 .v3d-stage:active{cursor:grabbing}
 .v3d-pos{position:relative}
-.v3d-card{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform;filter:drop-shadow(0 40px 40px #000c)}
+.v3d-card{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform}
+.v3d-pos{filter:drop-shadow(0 40px 40px #000c)}
 .v3d-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:4.2%;backface-visibility:hidden;-webkit-backface-visibility:hidden;user-select:none;-webkit-user-drag:none;pointer-events:none}
 .v3d-card .back{transform:rotateY(180deg)}
 .v3d-card .glare{position:absolute;inset:0;border-radius:4.2%;pointer-events:none;backface-visibility:hidden;-webkit-backface-visibility:hidden;opacity:var(--gl,1);background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),#ffffff66,#ffffff00 50%)}
