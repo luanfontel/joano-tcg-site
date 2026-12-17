@@ -104,7 +104,7 @@
   function flip() { var side = nearest(ry, 180); tween(0, side + 180, z, 700, tx, ty); }
 
   function size() {
-    var h = Math.min(innerHeight * (innerWidth < 700 ? .74 : .86), innerWidth * .9 * 100 / 58, 940), w = h * 58 / 100;
+    var h = Math.min(innerHeight * (innerWidth < 700 ? .74 : .86), innerWidth * .9 * 1134 / 638, 940), w = h * 638 / 1134;
     pos.style.width = w + 'px'; pos.style.height = h + 'px';
   }
   function openViewer(f, from) {
