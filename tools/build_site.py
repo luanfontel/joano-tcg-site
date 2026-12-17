@@ -48,8 +48,7 @@ NAV = [('expansao.html', 'Expansões', None),
        ('representante.html', 'Revenda na sua loja', None)]
 
 
-DECO = {'expansao.html': ('viola', 'grande-cristal'), 'loja.html': ('maldita-caixa', 'viola'),
-        'onde-jogar.html': ('grande-cristal', 'maldita-caixa'), 'representante.html': ('viola', 'maldita-caixa')}
+DECO = {'expansao.html': ('viola', 'grande-cristal'),         'onde-jogar.html': ('grande-cristal', 'maldita-caixa')}
 
 
 def page(fname, title, body, desc):
