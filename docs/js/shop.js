@@ -158,11 +158,19 @@
   pages.loja = function () {
     var ls = $('#loja-start'); if (ls) ls.addEventListener('click', function (e) { var b = e.target.closest('[data-add]'); if (b) { Cart.add(b.dataset.add); toast('Adicionado ao pedido'); } });
     var g = $('#shop-grid'); if (!g) return;
-    g.innerHTML = PRODUCTS.map(function (p) {
-      return '<li class="product"><a class="p-img" href="#"><img src="' + p.img + '" alt="' + esc(p.nome) + '" loading="lazy" width="1000" height="1000"></a>' +
-        '<div class="label-bar">' + esc(p.cat) + '</div><h3>' + esc(p.nome) + '</h3><p>' + esc(p.desc) + '</p>' +
-        '<div class="p-foot"><b>' + brl(p.preco) + '</b><button class="btn btn-red" data-add="' + p.id + '">Adicionar</button></div></li>';
-    }).join('');
+    var cats = ['Todos'], names = { Todos: 'Todos', Booster: 'Boosters', Caixa: 'Caixas', Jogo: 'Jogos' };
+    PRODUCTS.forEach(function (p) { if (cats.indexOf(p.cat) < 0) cats.push(p.cat); });
+    var chips = $('#shop-chips'), cur = 'Todos';
+    function draw() {
+      if (chips) chips.innerHTML = cats.map(function (c) { return '<button type="button" class="pill-tab' + (c === cur ? ' on' : '') + '" data-c="' + esc(c) + '">' + esc(names[c] || c) + '</button>'; }).join('');
+      g.innerHTML = PRODUCTS.filter(function (p) { return cur === 'Todos' || p.cat === cur; }).map(function (p) {
+        return '<li class="product"><a class="p-img" href="#"><img src="' + p.img + '" alt="' + esc(p.nome) + '" loading="lazy" width="1000" height="1000"></a>' +
+          '<div class="label-bar">' + esc(p.cat) + '</div><h3>' + esc(p.nome) + '</h3><p>' + esc(p.desc) + '</p>' +
+          '<div class="p-foot"><b>' + brl(p.preco) + '</b><button class="btn btn-red" data-add="' + p.id + '">Adicionar</button></div></li>';
+      }).join('');
+    }
+    draw();
+    if (chips) chips.addEventListener('click', function (e) { var b = e.target.closest('[data-c]'); if (b) { cur = b.dataset.c; draw(); } });
     g.addEventListener('click', function (e) {
       var b = e.target.closest('[data-add]'); if (b) { Cart.add(b.dataset.add); toast('Adicionado ao pedido'); }
       if (e.target.closest('.p-img')) e.preventDefault();

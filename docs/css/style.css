@@ -1399,3 +1399,17 @@ body:has(#ct) main{padding:0!important;margin:0!important;max-width:none!importa
 .ct-dbtn svg{width:46px;height:46px}
 .ct-dbtn:before{padding:4px}
 .ct-dbtn:after{left:30px;bottom:10px}
+
+/* Loja modelo 1: chips de categoria e barra de pedido também no computador */
+.shop-chips{display:flex;gap:.5rem;flex-wrap:wrap;margin:0 0 1.4rem}
+@media(max-width:900px){.shop-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.shop-chips::-webkit-scrollbar{display:none}.pill-tab{white-space:nowrap}}
+@media(min-width:901px){
+ .order-bar{display:flex;position:fixed;left:50%;transform:translateX(-50%);bottom:1.2rem;z-index:60;width:min(720px,92vw);align-items:center;justify-content:space-between;gap:1rem;background:#12142af5;border:1.5px solid var(--red);border-radius:16px;padding:.8rem 1.2rem;backdrop-filter:blur(10px)}
+ .order-bar[hidden]{display:none}.order-bar b{display:block;font-size:1.1rem}.order-bar span{color:#cfd0e0}
+}
+@media(max-width:900px){
+ .loja-start .ls-box{padding:1rem;gap:.8rem}
+ .loja-start .ls-img{max-width:100%!important;width:auto;height:190px;object-fit:contain;margin:0 auto;order:-1}
+ .ls-copy h2{font-size:1.9rem}.ls-copy .cta-row{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}.ls-copy .cta-row .btn{padding:.6rem .3rem;font-size:.9rem;text-align:center}
+ .order-bar{bottom:calc(86px + env(safe-area-inset-bottom))!important;left:.6rem!important;right:.6rem!important;border-radius:14px;border:1.5px solid var(--red)}
+}

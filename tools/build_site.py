@@ -470,13 +470,14 @@ loja = f'''
 </section>
 <section class="section loja-start" id="loja-start">
   <div class="ls-box">
-    <div class="ls-copy"><p class="badge static">Para quem está começando</p><h2>{PRODUCTS[2]['nome']}</h2><p>{PRODUCTS[2]['desc']}</p><b class="ls-price">R$ {PRODUCTS[2]['preco']:.2f}</b>
-      <div class="cta-row"><button class="btn btn-red" type="button" data-add="{PRODUCTS[2]['id']}">Quero a caixa</button><a class="btn btn-ghost" href="como-jogar.html#monte">Monte seu primeiro deck</a></div></div>
+    <div class="ls-copy"><p class="badge static">Mais vendido</p><h2>{PRODUCTS[2]['nome']}</h2><p>{PRODUCTS[2]['desc']}</p><b class="ls-price">R$ {PRODUCTS[2]['preco']:.2f}</b>
+      <div class="cta-row"><button class="btn btn-red" type="button" data-add="{PRODUCTS[2]['id']}">Adicionar ao pedido</button><a class="btn btn-ghost" href="#produtos">Ver detalhes</a></div></div>
     <img class="ls-img" src="{PRODUCTS[2]['img']}" alt="{PRODUCTS[2]['nome']}" width="1000" height="1000">
   </div>
 </section>
-<section class="section">
+<section class="section" id="produtos">
   {sec_head('Todos os produtos', 'Compre direto pelo site')}
+  <div class="shop-chips" id="shop-chips" role="tablist" aria-label="Categorias"></div>
   <ul class="product-grid" id="shop-grid"></ul>
   <p class="fine note">Valores sujeitos a alteração; o pedido é confirmado pelo WhatsApp, onde combinamos pagamento e frete.</p>
   <div class="cta-row"><a class="btn btn-red" href="carrinho.html">Ver meu pedido</a></div>
@@ -485,7 +486,7 @@ loja = f'''
   {sec_head('Cartas promocionais', 'Edições limitadas · arraste para o lado')}
   <ul class="cards-grid promo-scroll">{promo_html}</ul>
 </section>
-<div class="order-bar" id="order-bar" hidden><div><b data-n>0 itens</b><span data-total>R$ 0,00</span></div><a class="btn btn-red" href="carrinho.html">Ver pedido →</a></div>
+<div class="order-bar" id="order-bar" hidden><div><b data-n>0 itens</b><span data-total>R$ 0,00</span></div><a class="btn btn-red" href="carrinho.html">Finalizar pedido →</a></div>
 '''
 
 # ---------- páginas da loja
