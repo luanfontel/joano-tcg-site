@@ -40,7 +40,6 @@ data = [{k: by[a][k] for k in keep} for a in need]
 open(S + '/js/cards.js', 'w').write('window.CARDS = ' + json.dumps(data, ensure_ascii=False) + ';\nwindow.SHOW = ' + json.dumps(SHOW) + ';\n')
 
 NAV = [('expansao.html', 'Expansões', None),
-       ('galeria.html', 'Galeria de cartas', None),
        ('decks.html', 'Decks', None),
        ('como-jogar.html', 'Como jogar', None),
        ('loja.html', 'Loja', None),
@@ -77,7 +76,6 @@ def page(fname, title, body, desc):
 <body data-page="{fname[:-5]}">
 <div class="bg-art" aria-hidden="true"><i style="background-image:url(assets/fundo/cidade-noturna.webp)"></i><i style="background-image:url(assets/fundo/castelo-feno.webp)"></i><i style="background-image:url(assets/fundo/carroca.webp)"></i><i style="background-image:url(assets/fundo/arena-verme.webp)"></i><i style="background-image:url(assets/fundo/estatuas.webp)"></i><i style="background-image:url(assets/fundo/telhados-neblina.webp)"></i><i style="background-image:url(assets/fundo/portal-cristal.webp)"></i><i style="background-image:url(assets/fundo/pixel-art.webp)"></i><i style="background-image:url(assets/fundo/arte-lua.webp)"></i></div>
 <a class="skip" href="#main">Pular para o conteúdo</a>
-<a class="topbar" href="expansao.html">❄ Nova coleção: <b>Joano Especial de Natal</b> já disponível — conheça as 7 cartas →</a>
 <header class="site-header">
   <a class="brand" href="index.html" aria-label="Joano TCG — início">
     <img src="assets/logo-joano.png" alt="Joano — Estampas Ilustradas" width="802" height="294">
@@ -103,7 +101,7 @@ def page(fname, title, body, desc):
   <div class="more-bg" data-close></div>
   <div class="more-panel" role="dialog" aria-label="Mais opções">
     <i class="more-grip"></i>
-    <a href="galeria.html">Cartas</a><a href="expansao.html">Expansões</a><a href="como-jogar.html">Como jogar</a><a href="contador.html">Contador de pontos</a><a href="onde-jogar.html">Onde jogar</a><a href="representante.html">Revenda na sua loja</a><a href="conta.html">Minha conta</a><a href="carrinho.html">Meu pedido</a>
+    <a href="expansao.html">Expansões</a><a href="como-jogar.html">Como jogar</a><a href="contador.html">Contador de pontos</a><a href="onde-jogar.html">Onde jogar</a><a href="representante.html">Revenda na sua loja</a><a href="conta.html">Minha conta</a><a href="carrinho.html">Meu pedido</a>
   </div>
 </div>
 <footer class="site-footer">
@@ -178,7 +176,7 @@ feat_html = ''.join(f'<li class="feat reveal"><h3>{t}</h3><p>{d}</p></li>' for t
 news = [('Dez 2026', 'Joano Especial de Natal', 'A expansão atual chega com sete cartas especiais, de Aprendiz a Floristas.', 'expansao.html'),
         ('2026', 'Joano Party e boosters', 'Booster Padrão, Super Pack, Pack Box e o jogo Joano Party já estão na loja.', 'loja.html'),
         ('2026', 'Cartas promocionais', 'Versões exclusivas para eventos de lojas parceiras, como Hey! Hero Geek Store, Supra Cards e Hit Legends.', 'loja.html'),
-        ('2026', 'Ver. 1.3 — O Fim da Jornada', 'A versão mais recente do catálogo traz Athos, Aramis, Porthos, Cerco dos Safados e mais.', 'galeria.html')]
+        ('2026', 'Ver. 1.3 — O Fim da Jornada', 'A versão mais recente do catálogo traz Athos, Aramis, Porthos, Cerco dos Safados e mais.', 'expansao.html#anteriores')]
 news_html = ''.join(f'<a class="news reveal" href="{h}"><time>{d}</time><h3>{t}</h3><p>{p}</p><span>Saiba mais →</span></a>' for d, t, p, h in news)
 
 natal_strip = ''.join(f'<li>{card_btn(a)}<span>{html.escape(by[a]["nome"])}</span></li>' for a in NATAL)
@@ -307,19 +305,16 @@ for arq, (ver, rar) in SECTIONS.items():
     if not groups or groups[-1][0] != ver:
         groups.append((ver, []))
     groups[-1][1].append(arq)
+groups = [g for g in groups if g[0] != 'Natal 2026'][::-1] if False else [g for g in groups if g[0] != 'Natal 2026']
+groups.sort(key=lambda g: (g[0].startswith('Promocional'), -float((re.search(r'Ver\. (\d+\.\d+)', g[0]) or re.search(r'(0)', '0')).group(1))))
 jump = ''.join(f'<a class="chip" href="#g{i}">{EXP_TITLES[v][0].split(" — ")[0]} <small>{len(c)}</small></a>' for i, (v, c) in enumerate(groups))
 gsec = ''
 for i, (v, arqs) in enumerate(groups):
     t, tag = EXP_TITLES[v]
     lis = ''.join(f'<li class="g-card" data-tipo="{html.escape(by[a]["tipo"])}" data-q="{html.escape((by[a]["nome"] + " " + str(by[a]["categoria"] or "") + " " + str(by[a]["raca"] or "")).lower())}">{card_btn(a)}</li>' for a in arqs)
     gsec += f'<section class="section g-exp" id="g{i}">{sec_head(t, f"{tag} · {len(arqs)} cartas")}<ul class="g-grid">{lis}</ul></section>\n'
-galeria = f'''
-<section class="page-hero compact">
-  <div class="ink ink-a"></div>
-  <h1>GALERIA DE CARTAS</h1>
-  <p class="tagline big">Todas as {len(SECTIONS)} cartas, por expansão</p>
-</section>
-<section class="section g-tools">
+gal_tools = f'''<section class="section g-tools" id="anteriores">
+  {sec_head('Expansões anteriores', 'Todas as cartas, da mais recente para a mais antiga')}
   <div class="g-bar">
     <input id="g-search" type="search" placeholder="Buscar carta, raça ou categoria…" aria-label="Buscar carta">
     <div class="filters" role="group" aria-label="Filtrar por tipo"><button class="chip on" data-t="all">Todas</button><button class="chip" data-t="Personagem">Guerreiros</button><button class="chip" data-t="Efeito">Armas e efeitos</button></div>
@@ -327,8 +322,9 @@ galeria = f'''
   <nav class="g-jump" aria-label="Ir para expansão">{jump}</nav>
   <p class="meta" id="g-count"></p>
 </section>
-{gsec}
-'''
+{gsec}'''
+galeria = '<section class="section"><p class="lead center">Esta página mudou: as cartas agora ficam em <a href="expansao.html">Expansões</a>.</p></section><script>location.replace("expansao.html#anteriores")</script>'
+
 
 
 # ------------------------------------------------------------- DECKS DA COMUNIDADE
@@ -429,12 +425,9 @@ expansao = f'''
     <li class="feat reveal"><h3>Efeitos de resgate</h3><p>Convite resgata uma carta com “Joano” no nome; Fofura Extrema fortalece Animais e enfraquece Humanos adversários.</p></li>
   </ul>
 </section>
+{gal_tools}
 <section class="section exp-prev">
-  {sec_head('Expansões anteriores e próximas')}
-  <div class="exp-prev-row">
-    <a class="exp-prev-card" href="galeria.html"><img class="card-thumb-img" src="assets/cards/carta-ryzu-v2.jpg" alt=""><div><b>Ver. 1.0 — O Emblema do Rei Solitário</b><span>Coleção base · ver todas as cartas →</span></div></a>
-    <div class="exp-prev-card soon"><div><b>Próxima expansão</b><span>Em breve</span></div></div>
-  </div>
+  <div class="exp-prev-row"><div class="exp-prev-card soon"><div><b>Próxima expansão</b><span>Em breve</span></div></div></div>
 </section>
 '''
 
