@@ -237,16 +237,19 @@
     var cats = ['Todos'], names = { Todos: 'Todos', Booster: 'Boosters', Caixa: 'Caixas', Jogo: 'Jogos' };
     PRODUCTS.forEach(function (p) { if (cats.indexOf(p.cat) < 0) cats.push(p.cat); });
     var chips = $('#shop-chips'), cur = 'Todos';
-    function draw() {
+    function drawChips() {
       if (chips) chips.innerHTML = cats.map(function (c) { return '<button type="button" class="pill-tab' + (c === cur ? ' on' : '') + '" data-c="' + esc(c) + '">' + esc(names[c] || c) + '</button>'; }).join('');
+    }
+    function drawCards() {
       g.innerHTML = PRODUCTS.filter(function (p) { return cur === 'Todos' || p.cat === cur; }).map(function (p) {
-        return '<li class="product tx"><a class="p-img" href="#"><img src="' + p.img + '" alt="' + esc(p.nome) + '" loading="lazy" width="1000" height="1000"></a>' +
+        return '<li class="product tx" id="' + esc(p.id) + '"><a class="p-img" href="#"><img src="' + p.img + '" alt="' + esc(p.nome) + '" loading="lazy" width="1000" height="1000"></a>' +
           '<div class="tx-body"><span class="badge static tx-cat">' + esc(p.cat) + '</span><h3>' + esc(p.nome) + '</h3><p>' + esc(p.desc) + '</p>' +
           '<div class="tx-foot"><b>' + brl(p.preco) + '</b><button class="btn btn-red tx-add" data-add="' + p.id + '" aria-label="Adicionar ' + esc(p.nome) + ' ao pedido">Adicionar</button></div></div></li>';
       }).join('');
     }
-    draw();
-    if (chips) chips.addEventListener('click', function (e) { var b = e.target.closest('[data-c]'); if (b) { cur = b.dataset.c; draw(); } });
+    drawChips();
+    if (!g.children.length) drawCards(); /* cards já vêm renderizados no HTML do build (T7) */
+    if (chips) chips.addEventListener('click', function (e) { var b = e.target.closest('[data-c]'); if (b) { cur = b.dataset.c; drawChips(); drawCards(); } });
     g.addEventListener('click', function (e) {
       var b = e.target.closest('[data-add]'); if (b) { Cart.add(b.dataset.add); toast('Adicionado ao pedido'); }
       if (e.target.closest('.p-img')) e.preventDefault();

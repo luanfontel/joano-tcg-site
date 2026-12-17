@@ -8,8 +8,9 @@
   /* ---------- miniaturas: frente + verso ---------- */
   function upgrade(t) {
     if (t.__c3d) return; var img = t.querySelector('img'); if (!img) return; t.__c3d = 1;
+    var media = img.closest && img.closest('picture') ? img.closest('picture') : img;
     var w = document.createElement('span'); w.className = 'c3d';
-    img.parentNode.insertBefore(w, img); w.appendChild(img); img.classList.add('front');
+    media.parentNode.insertBefore(w, media); w.appendChild(media); img.classList.add('front');
     var b = new Image(); b.src = BACK; b.alt = ''; b.className = 'back'; b.loading = 'lazy'; b.decoding = 'async'; b.setAttribute('aria-hidden', 'true');
     w.appendChild(b);
   }
@@ -138,6 +139,7 @@
   document.addEventListener('click', function (e) {
     if (window.__raw) return;
     var t = e.target.closest && e.target.closest('[data-card]'); if (!t) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button === 1 || e.button === 2) return; /* Ctrl/Cmd/meio abre a página da carta */
     e.preventDefault(); e.stopImmediatePropagation(); openViewer(t.dataset.card, t);
   }, true);
   window.Card3D = { open: openViewer };

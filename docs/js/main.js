@@ -67,7 +67,11 @@
   function close() { modal.hidden = true; document.body.style.overflow = ''; if (lastFocus) lastFocus.focus(); }
   document.addEventListener('click', function (e) {
     var t = e.target.closest('[data-card]');
-    if (t) return open(t.dataset.card);
+    if (t) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button === 1) return; /* deixa Ctrl/Cmd/meio abrir a página da carta */
+      if (t.tagName === 'A' && t.getAttribute('href')) e.preventDefault();
+      return open(t.dataset.card);
+    }
     if (e.target === modal || e.target.closest('.modal-x')) close();
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !modal.hidden) close(); });

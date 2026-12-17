@@ -1913,3 +1913,349 @@ body:has(#ct){background:#000!important;background-image:none!important}
   .legal-body h2{font-size:1.9rem}
   .legal-body p,.legal-body li{font-size:1.12rem;line-height:1.62}
 }
+
+/* ===== SEO T5: H1 único na home (sr-only), títulos dos slides como h2 e h3 na loja ===== */
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.hs-copy .hs-title{font-size:clamp(2rem,4.2vw,3.6rem);line-height:.98}
+.hs-copy .hs-title em{font-style:normal;color:var(--red)}
+.hs-copy .hs-title{font-size:clamp(1.9rem,3.3vw,3.1rem)}
+.hs-copy .hs-title{font-size:clamp(1.9rem,3.4vw,4.6rem)}
+@media (min-width:901px){.hs-copy .hs-title{font-size:clamp(1.5rem,2.5vw,3.6rem)}}
+@media (max-width:900px){.hs-copy .hs-title{font-size:clamp(1.6rem,7vw,2.4rem)}}
+.main-slider .hs-copy .hs-title{font-size:clamp(1.7rem,2.9vw,4.6rem)!important;line-height:.95}
+@media (min-width:901px){.main-slider .hs-copy .hs-title{font-size:clamp(1.8rem,3.5vw,5rem)!important;line-height:.92}}
+@media (min-width:901px){.main-slider .hs-copy .hs-title{position:absolute;left:4.4cqw;top:10.5cqw;margin:0;z-index:3;font-size:6.1cqw!important;line-height:.92;white-space:nowrap}}
+@media (max-width:900px){.main-slider .hs-copy .hs-title{font-size:2rem!important;line-height:1}}
+@media (max-width:900px){.main-slider .hs-copy .hs-title{font-size:1.9rem!important}}
+@media (max-width:900px){.main-slider .hs-copy .hs-title{font-size:1.7rem!important;margin:.1rem 0 .2rem}}
+@media (max-width:900px){.main-slider .hs-copy .hs-title{font-size:2rem!important;line-height:1}}
+.ls-copy h3{font-size:clamp(2.2rem,3vw,3.8rem);margin:.5rem 0}
+.ls-copy h3{text-transform:uppercase;line-height:.95}
+@media(max-width:900px){.ls-copy h3{font-size:1.9rem}}
+@media(max-width:900px){.ls-copy h3{font-size:2rem;margin:.2rem 0 .1rem}}
+
+/* ===== SEO T8: FAQ (mesmo visual de .rules) ===== */
+.faq details{border:1.5px solid var(--line);border-radius:var(--r);background:#12142299;padding:1rem 1.4rem;margin:0 0 .9rem}
+.faq details summary{cursor:pointer;font:400 clamp(1.4rem,2vw,2.2rem) var(--display);list-style:none}
+.faq details summary::-webkit-details-marker{display:none}
+.faq details summary:after{content:"−";float:right;color:var(--red)}
+.faq details:not([open]) summary:after{content:"+"}
+.faq details p{margin:.9rem 0 0;color:#e3e3ef;font-size:1.12rem;line-height:1.6;max-width:900px}
+
+/* ===== SEO T9: página Sobre ===== */
+.sobre-page{padding-top:1.5rem;padding-bottom:4.5rem}
+.sobre-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.4rem}
+.sobre-card{border:1.5px solid var(--line);border-radius:var(--r);background:#12142299;padding:clamp(1.4rem,2.4vw,2.2rem)}
+.sobre-card h2{font-size:clamp(2rem,2.6vw,2.8rem);line-height:1.05;margin:0 0 .8rem;color:#fff}
+.sobre-card p{font-size:1.16rem;line-height:1.65;color:#e9eaf5;margin:0}
+.sobre-card strong{color:#fff}
+.sobre-card a{color:var(--red);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.sobre-card a:hover{color:#fff}
+@media(max-width:800px){
+  .sobre-grid{grid-template-columns:1fr}
+  .sobre-card p{font-size:1.1rem}
+}
+
+/* ===== SEO T10/T12/T13/T16: cartas estáticas, expansões, picture/WebP ===== */
+.c3d picture{display:block;width:100%;height:100%}
+.g-exp h2 a{color:inherit;text-decoration:none}
+.g-exp h2 a:hover{color:var(--red)}
+.g-all{margin:-.4rem 0 1.2rem;display:flex;justify-content:flex-end}
+.exp-strip + .g-all{margin-top:1rem}
+.carta-page{padding-top:1.4rem;padding-bottom:4.5rem}
+.carta-voltar{font-size:1.02rem;margin:0 0 1.2rem;line-height:1.7}
+.carta-voltar a{color:var(--red);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.carta-layout{display:grid;grid-template-columns:minmax(240px,340px) minmax(0,1fr);gap:clamp(1.4rem,3vw,2.8rem);align-items:start}
+.carta-figura{margin:0;position:sticky;top:96px}
+.carta-figura picture{display:block}
+.carta-figura img{width:100%;height:auto;border-radius:20px;filter:drop-shadow(0 18px 28px #000b)}
+.carta-info h1{font-size:clamp(2.6rem,4vw,4rem);line-height:.98;margin:0 0 .9rem}
+.carta-info>.meta{margin:0 0 .2rem;color:var(--red);font-size:1.05rem;letter-spacing:.04em}
+.carta-tabela{width:100%;border-collapse:collapse;margin:1rem 0 1.4rem;background:#12142299;border:1.5px solid var(--line);border-radius:14px;overflow:hidden}
+.carta-tabela th,.carta-tabela td{padding:.65rem .95rem;border-bottom:1px solid #ffffff1f;text-align:left;vertical-align:top;font-size:1.05rem;line-height:1.4}
+.carta-tabela tr:last-child th,.carta-tabela tr:last-child td{border-bottom:0}
+.carta-tabela th{width:38%;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.06em;font-size:.92rem}
+.carta-bloco{border-top:1px solid #ffffff2e;padding-top:1.15rem;margin-top:1.15rem}
+.carta-bloco h2{font-size:1.9rem;line-height:1.05;margin:0 0 .55rem}
+.carta-bloco p{font-size:1.08rem;line-height:1.6;color:#e9eaf5}
+.carta-dur{margin-top:.45rem!important;color:#fff!important}
+.carta-info blockquote.serif{margin:1.2rem 0 0;padding:1rem 1.2rem;border-left:3px solid var(--red);background:#12142299;font-size:1.15rem;line-height:1.5;color:#f2f3fb}
+.carta-mais{margin-top:2.8rem}
+.carta-mais h2{font-size:clamp(1.8rem,2.6vw,2.4rem);margin:0 0 1rem}
+.carta-mais-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.9rem}
+.carta-mini{display:block;color:#fff;text-decoration:none;font-weight:600}
+.carta-mini picture{display:block}
+.carta-mini img{width:100%;height:auto;border-radius:12px;display:block;transition:transform .2s}
+.carta-mini:hover img{transform:translateY(-5px)}
+.carta-mini span{display:block;margin-top:.4rem;font-size:.92rem;line-height:1.2;color:#e3e5f3;overflow-wrap:anywhere}
+.exp-page-grid{margin-top:.6rem}
+@media(max-width:900px){
+  .carta-layout{grid-template-columns:1fr}
+  .carta-figura{position:static;max-width:320px;margin:0 auto}
+  .carta-mais-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
+/* ===== Como jogar: padronização das seções "Monte seu deck" e "Aprenda a jogar" ===== */
+body[data-page="como-jogar"]{
+  --cj-pad-x:7.1vw;
+  --cj-pad-y:clamp(1.6rem,2.6vw,2.75rem);
+  --cj-gap:clamp(.75rem,1.05vw,1.15rem);
+  --cj-card-pad:clamp(.8rem,1.1vw,1.25rem);
+  --cj-radius:22px;
+  --cj-border:1.5px solid var(--line);
+  --cj-bg:#12142299;
+  --cj-shadow:0 12px 28px #00000059;
+  --cj-title:clamp(1.35rem,1.55vw,1.8rem);
+  --cj-text:clamp(1rem,1.05vw,1.18rem);
+  --cj-num:clamp(2.4rem,3vw,3.6rem);
+  --cj-card-text:#e3e5f3;
+}
+body[data-page="como-jogar"] .cj-tabs{width:100%;max-width:none;margin:1rem auto 0;padding:0 var(--cj-pad-x);box-sizing:border-box}
+body[data-page="como-jogar"] .cj-section{
+  display:block!important;width:100%!important;max-width:none!important;
+  margin:0!important;padding:var(--cj-pad-y) var(--cj-pad-x)!important;
+}
+body[data-page="como-jogar"] .cj-section.mk-sec,
+body[data-page="como-jogar"] .cj-section.howto{padding-top:var(--cj-pad-y)!important;padding-bottom:var(--cj-pad-y)!important;gap:0!important}
+body[data-page="como-jogar"] .cj-section + .cj-section{border-top:1.5px solid var(--line)}
+body[data-page="como-jogar"] .cj-container{
+  display:grid;gap:var(--cj-gap);width:100%!important;max-width:none!important;
+  margin:0 auto!important;padding:0!important;min-width:0;
+}
+body[data-page="como-jogar"] .cj-head{
+  width:100%!important;max-width:none!important;margin:0!important;
+  padding:0 0 var(--cj-gap)!important;
+  display:grid!important;grid-template-columns:auto minmax(0,1fr)!important;
+  gap:.15rem var(--cj-gap)!important;align-items:center!important;
+  text-align:left!important;border-top:0!important;border-bottom:1.5px solid var(--line);
+}
+body[data-page="como-jogar"] .cj-head span{
+  grid-row:1/3!important;display:grid!important;place-items:center!important;
+  width:clamp(44px,3vw,58px)!important;height:clamp(44px,3vw,58px)!important;
+  border-radius:50%!important;background:var(--red)!important;
+  font:400 clamp(1.6rem,2vw,2.3rem) var(--display)!important;color:#fff;
+}
+body[data-page="como-jogar"] .cj-head h2{margin:0!important;font-size:clamp(2rem,2.6vw,3.2rem)!important;line-height:1!important}
+body[data-page="como-jogar"] .cj-head p{display:block!important;margin:0!important;color:var(--mute)!important;font-size:var(--cj-text)!important;line-height:1.45!important}
+body[data-page="como-jogar"] .cj-content{display:grid;gap:var(--cj-gap);width:100%;min-width:0;margin:0!important;padding:0!important}
+body[data-page="como-jogar"] .mk-wrap{display:grid;gap:var(--cj-gap);width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
+body[data-page="como-jogar"] .mk-row{grid-template-columns:minmax(0,1fr) clamp(280px,19vw,360px)!important;gap:var(--cj-gap)!important;align-items:start}
+body[data-page="como-jogar"] .mk-main{display:grid;gap:var(--cj-gap);min-width:0}
+body[data-page="como-jogar"] .mk-tip{margin:0!important}
+body[data-page="como-jogar"] .mk-tip p{margin:.35rem 0 0!important}
+body[data-page="como-jogar"] .mk-msg{margin:0!important;min-height:1.2em}
+body[data-page="como-jogar"] .mk-nav{margin-top:0!important}
+body[data-page="como-jogar"] .mk-rev{margin-bottom:0!important}
+body[data-page="como-jogar"] .mk-final{margin:0!important;gap:var(--cj-gap)!important}
+body[data-page="como-jogar"] .cj-howto-content{gap:var(--cj-gap)}
+body[data-page="como-jogar"] .ht-top{grid-template-columns:minmax(0,1.95fr) minmax(0,1fr)!important;gap:var(--cj-gap)!important;align-items:stretch}
+body[data-page="como-jogar"] .mk-tip,
+body[data-page="como-jogar"] .mk-side,
+body[data-page="como-jogar"] .mk-rev,
+body[data-page="como-jogar"] .ht-step,
+body[data-page="como-jogar"] .ht-dice,
+body[data-page="como-jogar"] .win-row > div{
+  border:var(--cj-border)!important;border-radius:var(--cj-radius)!important;
+  background:var(--cj-bg)!important;box-shadow:var(--cj-shadow)!important;
+  padding:var(--cj-card-pad)!important;
+}
+body[data-page="como-jogar"] .ht-video{
+  border:var(--cj-border)!important;border-radius:var(--cj-radius)!important;
+  background:#0008!important;box-shadow:var(--cj-shadow)!important;padding:0!important;
+}
+body[data-page="como-jogar"] .ht-step{gap:var(--cj-gap)!important}
+body[data-page="como-jogar"] .ht-steps{gap:var(--cj-gap)!important}
+body[data-page="como-jogar"] .mk-grid{grid-template-columns:repeat(auto-fill,minmax(clamp(130px,9.4vw,185px),1fr))!important;gap:var(--cj-gap)!important}
+body[data-page="como-jogar"] .ht-dice{gap:var(--cj-gap)!important}
+body[data-page="como-jogar"] .win-row{gap:var(--cj-gap)!important;margin:0!important}
+body[data-page="como-jogar"] .mk-side{top:96px}
+body[data-page="como-jogar"] .mk-tip b,
+body[data-page="como-jogar"] .mk-rev h3,
+body[data-page="como-jogar"] .ht-step h3,
+body[data-page="como-jogar"] .ht-dice h3{
+  display:block;font:400 var(--cj-title)/1.08 var(--display)!important;
+  letter-spacing:.02em!important;color:#fff!important;margin:0!important;
+}
+body[data-page="como-jogar"] .mk-tip p,
+body[data-page="como-jogar"] .mk-rev p,
+body[data-page="como-jogar"] .ht-step p,
+body[data-page="como-jogar"] .ht-dice p,
+body[data-page="como-jogar"] .win-row span,
+body[data-page="como-jogar"] .mk-sum,
+body[data-page="como-jogar"] .mk-msg{
+  font-size:var(--cj-text)!important;line-height:1.45!important;
+}
+body[data-page="como-jogar"] .mk-tip p,
+body[data-page="como-jogar"] .mk-rev p,
+body[data-page="como-jogar"] .ht-step p,
+body[data-page="como-jogar"] .ht-dice p,
+body[data-page="como-jogar"] .win-row span,
+body[data-page="como-jogar"] .mk-sum{color:var(--cj-card-text)!important}
+body[data-page="como-jogar"] .ht-n,
+body[data-page="como-jogar"] .win-row b,
+body[data-page="como-jogar"] .mk-big{
+  font:400 var(--cj-num)/1 var(--display)!important;color:var(--red)!important;
+}
+body[data-page="como-jogar"] .mk-big small{font:600 var(--cj-text)/1.2 var(--body)!important;color:var(--mute)!important}
+body[data-page="como-jogar"] .mk-nm{font-size:var(--cj-text)!important;line-height:1.25!important;font-weight:600}
+body[data-page="como-jogar"] .mk-fx{font-size:clamp(.85rem,.9vw,1rem)!important;line-height:1.3!important}
+body[data-page="como-jogar"] .mk-qty span{font-size:var(--cj-text)!important}
+body[data-page="como-jogar"] .howto .dice{gap:var(--cj-gap)!important}
+@media(max-width:900px){
+  body[data-page="como-jogar"]{
+    --cj-pad-x:6vw;--cj-pad-y:clamp(1.1rem,4vw,1.9rem);
+    --cj-gap:clamp(.75rem,2.8vw,.95rem);
+    --cj-card-pad:clamp(.8rem,3.2vw,1rem);
+    --cj-radius:18px;
+    --cj-title:clamp(1.3rem,5.4vw,1.55rem);
+    --cj-text:clamp(1rem,4vw,1.08rem);
+    --cj-num:clamp(2.3rem,9vw,3rem);
+  }
+  body[data-page="como-jogar"] .cj-tabs{padding:0 var(--cj-pad-x)}
+  body[data-page="como-jogar"] .cj-head{grid-template-columns:auto minmax(0,1fr)!important;gap:.1rem .75rem!important;padding-bottom:.8rem!important}
+  body[data-page="como-jogar"] .cj-head span{width:36px!important;height:36px!important;font-size:1.35rem!important;grid-row:1!important}
+  body[data-page="como-jogar"] .cj-head h2{font-size:1.65rem!important}
+  body[data-page="como-jogar"] .cj-head p{display:none!important}
+  body[data-page="como-jogar"] .mk-row{grid-template-columns:1fr!important}
+  body[data-page="como-jogar"] .mk-main{padding-bottom:7rem!important}
+  body[data-page="como-jogar"] .mk-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:var(--cj-gap)!important}
+  body[data-page="como-jogar"] .mk-trail{gap:.5rem!important;margin:0!important}
+  body[data-page="como-jogar"] .mk-side{
+    position:fixed!important;left:0!important;right:0!important;top:auto!important;
+    bottom:calc(60px + env(safe-area-inset-bottom))!important;z-index:65!important;
+    border-radius:16px 16px 0 0!important;border:0!important;border-top:var(--cj-border)!important;
+    padding:.65rem 1rem!important;box-shadow:0 -10px 24px #0008!important;
+  }
+  body[data-page="como-jogar"] .ht-top{grid-template-columns:1fr!important;gap:var(--cj-gap)!important}
+  body[data-page="como-jogar"] .ht-steps{display:flex!important;overflow-x:auto!important;gap:var(--cj-gap)!important;padding-bottom:.5rem!important;height:auto!important;scroll-snap-type:x mandatory}
+  body[data-page="como-jogar"] .ht-steps>li{flex:0 0 78%!important;scroll-snap-align:start}
+  body[data-page="como-jogar"] .ht-step{gap:var(--cj-gap)!important}
+  body[data-page="como-jogar"] .ht-dice{grid-template-columns:1fr!important;justify-items:center!important;text-align:center!important;gap:var(--cj-gap)!important}
+  body[data-page="como-jogar"] .howto .dice{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:var(--cj-gap)!important;width:100%!important}
+  body[data-page="como-jogar"] .win-row{display:flex!important;overflow-x:auto!important;gap:var(--cj-gap)!important;margin:0!important}
+  body[data-page="como-jogar"] .win-row>div{flex:0 0 72%!important;width:auto!important}
+}
+body[data-page="como-jogar"] .cj-container,
+body[data-page="como-jogar"] .cj-content,
+body[data-page="como-jogar"] .mk-wrap{grid-template-columns:minmax(0,1fr)}
+body[data-page="como-jogar"] .cj-content > *,
+body[data-page="como-jogar"] .ht-top > *,
+body[data-page="como-jogar"] .ht-dice > *,
+body[data-page="como-jogar"] .win-row > div{min-width:0;max-width:100%}
+body[data-page="como-jogar"] .ht-top{align-items:start!important}
+body[data-page="como-jogar"] .ht-video{width:100%!important;max-width:100%!important;height:auto!important;align-self:start!important}
+body[data-page="como-jogar"] .ht-steps{height:auto!important;grid-template-rows:auto!important;align-content:start}
+body[data-page="como-jogar"] .ht-dice{width:100%!important}
+body[data-page="como-jogar"] .howto .dice{min-width:0!important}
+body[data-page="como-jogar"] .howto .dice li{min-width:0!important}
+body[data-page="como-jogar"] .win-row > div{gap:var(--cj-gap)!important}
+@media (min-width:901px) and (max-width:1100px){
+  body[data-page="como-jogar"] .ht-top{grid-template-columns:1fr!important}
+  body[data-page="como-jogar"] .ht-steps{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:auto!important;height:auto!important}
+  body[data-page="como-jogar"] .ht-step.s5{grid-column:1/-1}
+  body[data-page="como-jogar"] .ht-dice{grid-template-columns:1fr!important;justify-items:center!important;text-align:center!important}
+  body[data-page="como-jogar"] .howto .dice{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+
+/* ===== botão JOGAR ONLINE (joanotcg.tech) ===== */
+.menu .nav-play a{display:inline-flex;align-items:center;justify-content:center;gap:.35rem;min-height:46px;padding:.65rem 1.15rem;border-radius:999px;background:#fff;color:var(--ink);border:2px solid var(--red);font-weight:800;letter-spacing:.07em;line-height:1;box-shadow:0 0 0 1px #e8505b55,0 0 18px #e8505b40;white-space:nowrap;text-decoration:none}
+.menu .nav-play a::after{content:"↗";font-size:.85em;line-height:1}
+.menu .nav-play a:hover{background:var(--red);color:#fff;box-shadow:var(--glow)}
+.more-panel a.more-play{display:flex;align-items:center;justify-content:center;min-height:54px;margin:.35rem 0;padding:.7rem .8rem;border:2px solid var(--red);border-bottom:2px solid var(--red);border-radius:14px;background:#fff;color:var(--ink);font:700 1.35rem var(--display);letter-spacing:.06em;text-align:center;box-shadow:0 0 18px #e8505b40}
+.more-panel a.more-play:hover{background:var(--red);color:#fff}
+.foot-grid .nav-play a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:.45rem 1rem;border-radius:999px;background:#fff;color:var(--ink);border:2px solid var(--red);font-weight:800;letter-spacing:.06em;text-transform:uppercase;box-shadow:0 0 16px #e8505b33}
+.foot-grid .nav-play a:hover{background:var(--red);color:#fff}
+@media(max-width:1180px){
+  .menu .nav-play a{display:flex;width:100%;min-height:52px;margin-top:.25rem;border-radius:12px;font-size:1.1rem}
+  .menu .nav-play a:hover{background:var(--red)}
+}
+.site-header .brand{flex:0 0 auto}
+.site-header .brand img{max-width:none}
+@media (min-width:1181px) and (max-width:1960px){
+  .site-header{gap:.55rem}
+  .site-header .brand img{height:clamp(38px,3.2vw,54px)}
+  .menu{gap:.1rem}
+  .menu a{font-size:1.05rem;padding:.6rem .6rem;min-height:44px;display:flex;align-items:center}
+  .menu .nav-play a{padding:.6rem .85rem;font-size:1.02rem;min-height:44px}
+  .tool{padding:.5rem .55rem}
+  .hdr-tools{gap:.15rem}
+}
+@media (min-width:1181px) and (max-width:1370px){
+  .hdr-tools .t-label{display:none}
+}
+
+/* ===== visual do botão JOGAR ONLINE inspirado no dado da tabbar ===== */
+.menu .nav-play a,
+.more-panel a.more-play,
+.foot-grid .nav-play a{
+  --play-noise:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' seed='4'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .1  0 0 0 0 .1  0 0 0 .9 -.25'/></filter><rect width='300' height='300' filter='url(%23n)'/></svg>");
+  position:relative!important;isolation:isolate;overflow:visible!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:.55rem!important;
+  min-height:48px!important;padding:.45rem 1.15rem .45rem .8rem!important;
+  border:0!important;border-radius:999px!important;
+  background:var(--play-noise),radial-gradient(circle at 35% 30%,#3a1618,#0a0506 75%)!important;
+  background-size:120px,auto!important;
+  color:#fff!important;
+  font-family:var(--display)!important;font-size:1.5rem!important;font-weight:400!important;font-style:normal!important;
+  letter-spacing:.07em!important;line-height:1!important;text-transform:uppercase!important;text-decoration:none!important;white-space:nowrap!important;
+  box-shadow:0 0 0 3px #0b0c14,0 6px 18px #e8505bb3,0 0 22px #ff1a1acc,inset 0 0 14px #ff1a1a99,inset 0 2px 5px #ffffff55!important;
+  animation:dglow 2.6s ease-in-out infinite!important;
+  transition:filter .2s,box-shadow .2s,transform .2s!important;
+}
+.menu .nav-play a::before,
+.more-panel a.more-play::before,
+.foot-grid .nav-play a::before{
+  content:""!important;position:absolute!important;inset:0!important;border-radius:inherit!important;padding:2px!important;
+  background:conic-gradient(from var(--a),#ff1a1a,#4a0000 25%,#ff5a3a 50%,#4a0000 75%,#ff1a1a)!important;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0)!important;
+  mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0)!important;
+  -webkit-mask-composite:xor!important;mask-composite:exclude!important;
+  animation:ctspin 4s linear infinite!important;
+  filter:drop-shadow(0 0 5px #ff1a1a)!important;
+  pointer-events:none!important;z-index:2!important;
+}
+.menu .nav-play a::after,
+.more-panel a.more-play::after,
+.foot-grid .nav-play a::after{
+  content:""!important;position:absolute!important;left:9px!important;right:9px!important;top:2px!important;height:38%!important;
+  border-radius:999px!important;background:linear-gradient(#ffffff66,#fff0)!important;
+  pointer-events:none!important;z-index:1!important;float:none!important;transform:none!important;color:transparent!important;
+}
+.nav-play-ic{width:27px!important;height:27px!important;flex:none!important;display:block!important;position:relative!important;z-index:3!important;filter:drop-shadow(0 0 6px #ff2a1a) drop-shadow(0 0 2px #fff)!important}
+.nav-play-txt{display:inline-block!important;position:relative!important;z-index:3!important;padding-top:2px!important;color:#fff!important;font:inherit!important;letter-spacing:inherit!important;text-shadow:0 1px 0 #000,0 0 8px #ff1a1a66}
+.menu .nav-play a:hover,.menu .nav-play a:focus-visible,
+.more-panel a.more-play:hover,.more-panel a.more-play:focus-visible,
+.foot-grid .nav-play a:hover,.foot-grid .nav-play a:focus-visible{
+  background:var(--play-noise),radial-gradient(circle at 35% 30%,#552227,#160708 75%)!important;
+  background-size:120px,auto!important;
+  color:#fff!important;
+  box-shadow:0 0 0 3px #0b0c14,0 0 32px #ff2a1a,0 6px 22px #e8505bcc,inset 0 0 18px #ff1a1acc,inset 0 2px 6px #ffffff88!important;
+  filter:brightness(1.16) drop-shadow(0 0 10px #ff2a1a)!important;
+  transform:translateY(-1px)!important;
+}
+.menu .nav-play a:focus-visible,
+.more-panel a.more-play:focus-visible,
+.foot-grid .nav-play a:focus-visible{outline:2px solid #fff!important;outline-offset:4px!important}
+.more-panel a.more-play{width:100%!important;min-height:56px!important;margin:.35rem 0!important;padding:.65rem 1rem!important;border-radius:16px!important;font-size:1.55rem!important;gap:.6rem!important}
+.more-panel a.more-play .nav-play-ic{width:30px!important;height:30px!important}
+.foot-grid .nav-play a{min-height:46px!important;padding:.4rem 1.05rem .4rem .75rem!important;font-size:1.35rem!important;gap:.45rem!important}
+.foot-grid .nav-play a .nav-play-ic{width:23px!important;height:23px!important}
+@media(max-width:1180px){
+  .menu .nav-play a{display:flex!important;width:100%!important;min-height:54px!important;margin-top:.25rem!important;padding:.65rem 1rem!important;border-radius:14px!important;font-size:1.55rem!important;gap:.6rem!important}
+  .menu .nav-play a .nav-play-ic{width:30px!important;height:30px!important}
+}
+@media (min-width:1181px) and (max-width:1500px){
+  .menu .nav-play a{font-size:1.25rem!important;min-height:44px!important;padding:.45rem .85rem .45rem .65rem!important;gap:.45rem!important}
+  .menu .nav-play a .nav-play-ic{width:22px!important;height:22px!important}
+}
+@media (min-width:1501px) and (max-width:1960px){
+  .menu .nav-play a{font-size:1.38rem!important;min-height:46px!important;padding:.5rem .95rem .5rem .72rem!important}
+  .menu .nav-play a .nav-play-ic{width:25px!important;height:25px!important}
+}
+@media (prefers-reduced-motion:reduce){
+  .menu .nav-play a,.more-panel a.more-play,.foot-grid .nav-play a,
+  .menu .nav-play a::before,.more-panel a.more-play::before,.foot-grid .nav-play a::before{animation:none!important;transition:none!important}
+  .menu .nav-play a:hover,.menu .nav-play a:focus-visible,
+  .more-panel a.more-play:hover,.more-panel a.more-play:focus-visible,
+  .foot-grid .nav-play a:hover,.foot-grid .nav-play a:focus-visible{transform:none!important}
+}

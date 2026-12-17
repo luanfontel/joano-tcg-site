@@ -5,10 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Deck · Joano TCG</title>
 <meta name="description" content="Página de um deck da comunidade de Joano TCG.">
+<meta name="robots" content="noindex, follow">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/favicon-180.png">
+<meta name="theme-color" content="#0b0b12">
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;500;600;700&family=Lora:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=1797531140">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;500;600;700&family=Lora:ital,wght@0,400;1,400&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;500;600;700&family=Lora:ital,wght@0,400;1,400&display=swap"></noscript>
+<link rel="stylesheet" href="css/style.css?v=7869d922">
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
 </head>
 <body data-page="deck">
@@ -18,7 +24,7 @@
   <a class="brand" href="index.html" aria-label="Joano TCG — início">
     <img src="assets/logo-joano.png" alt="Joano — Estampas Ilustradas" width="802" height="294">
   </a>
-  <nav aria-label="Principal"><ul id="menu" class="menu"><li><a href="expansao.html"><span>Expansões</span></a></li><li><a href="decks.html"><span>Decks</span></a></li><li><a href="como-jogar.html"><span>Como jogar</span></a></li><li><a href="loja.html"><span>Loja</span></a></li><li><a href="onde-jogar.html"><span>Onde jogar</span></a></li><li class="nav-cta"><a href="representante.html"><span>Revenda na sua loja</span></a></li></ul></nav>
+  <nav aria-label="Principal"><ul id="menu" class="menu"><li><a href="expansao.html"><span>Expansões</span></a></li><li><a href="decks.html"><span>Decks</span></a></li><li><a href="como-jogar.html"><span>Como jogar</span></a></li><li><a href="loja.html"><span>Loja</span></a></li><li><a href="onde-jogar.html"><span>Onde jogar</span></a></li><li class="nav-cta"><a href="representante.html"><span>Revenda na sua loja</span></a></li><li class="nav-play"><a href="https://joanotcg.tech" target="_blank" rel="noopener"><svg class="nav-play-ic" viewBox="0 0 32 32" width="26" height="26" aria-hidden="true" focusable="false"><rect x="4" y="4" width="24" height="24" rx="6" fill="#f5f6ff"/><circle cx="11" cy="11" r="2.4" fill="#c4323d"/><circle cx="21" cy="11" r="2.4" fill="#c4323d"/><circle cx="16" cy="16" r="2.4" fill="#c4323d"/><circle cx="11" cy="21" r="2.4" fill="#c4323d"/><circle cx="21" cy="21" r="2.4" fill="#c4323d"/></svg><span class="nav-play-txt">JOGAR ONLINE</span></a></li></ul></nav>
   <div class="hdr-tools">
     <a class="tool" id="tool-conta" href="conta.html" aria-label="Minha conta"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><span class="t-label">Entrar</span></a>
     <a class="tool" href="carrinho.html" aria-label="Meu pedido"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14l-1.2 12H6.2z"/><path d="M9 7a3 3 0 016 0"/></svg><b class="cart-count" hidden>0</b></a>
@@ -27,8 +33,6 @@
 </header>
 <main id="main">
 <div id="dv"><div class="dv-wrap"><p class="lead">Carregando deck…</p></div></div>
-<script src="js/decks.js?v=1797531140" defer></script>
-<script src="js/deckview.js?v=1797531140" defer></script>
 
 </main>
 <nav class="tabbar" aria-label="Navegação rápida">
@@ -42,7 +46,7 @@
   <div class="more-bg" data-close></div>
   <div class="more-panel" role="dialog" aria-label="Mais opções">
     <i class="more-grip"></i>
-    <a href="expansao.html">Expansões</a><a href="como-jogar.html">Como jogar</a><a href="contador.html">Contador de pontos</a><a href="onde-jogar.html">Onde jogar</a><a href="representante.html">Revenda na sua loja</a><a href="conta.html">Minha conta</a><a href="carrinho.html">Meu pedido</a>
+    <a href="expansao.html">Expansões</a><a href="como-jogar.html">Como jogar</a><a href="contador.html">Contador de pontos</a><a href="onde-jogar.html">Onde jogar</a><a href="representante.html">Revenda na sua loja</a><a class="more-play" href="https://joanotcg.tech" target="_blank" rel="noopener"><svg class="nav-play-ic" viewBox="0 0 32 32" width="26" height="26" aria-hidden="true" focusable="false"><rect x="4" y="4" width="24" height="24" rx="6" fill="#f5f6ff"/><circle cx="11" cy="11" r="2.4" fill="#c4323d"/><circle cx="21" cy="11" r="2.4" fill="#c4323d"/><circle cx="16" cy="16" r="2.4" fill="#c4323d"/><circle cx="11" cy="21" r="2.4" fill="#c4323d"/><circle cx="21" cy="21" r="2.4" fill="#c4323d"/></svg><span class="nav-play-txt">JOGAR ONLINE</span></a><a href="sobre.html">Sobre o Joano TCG</a><a href="conta.html">Minha conta</a><a href="carrinho.html">Meu pedido</a>
   </div>
 </div>
 <footer class="site-footer">
@@ -52,20 +56,21 @@
       <p class="serif">Um card game de duelos, valores e atributos.</p>
     </div>
     <ul>
-      <li><a href="index.html">Início</a></li><li><a href="expansao.html">Expansões</a></li><li><a href="decks.html">Decks</a></li><li><a href="como-jogar.html">Como jogar</a></li><li><a href="loja.html">Loja</a></li><li><a href="onde-jogar.html">Onde jogar</a></li><li><a href="representante.html">Revenda na sua loja</a></li>
+      <li><a href="index.html">Início</a></li><li><a href="expansao.html">Expansões</a></li><li><a href="decks.html">Decks</a></li><li><a href="como-jogar.html">Como jogar</a></li><li><a href="loja.html">Loja</a></li><li><a href="onde-jogar.html">Onde jogar</a></li><li><a href="representante.html">Revenda na sua loja</a></li><li class="nav-play"><a href="https://joanotcg.tech" target="_blank" rel="noopener"><svg class="nav-play-ic" viewBox="0 0 32 32" width="26" height="26" aria-hidden="true" focusable="false"><rect x="4" y="4" width="24" height="24" rx="6" fill="#f5f6ff"/><circle cx="11" cy="11" r="2.4" fill="#c4323d"/><circle cx="21" cy="11" r="2.4" fill="#c4323d"/><circle cx="16" cy="16" r="2.4" fill="#c4323d"/><circle cx="11" cy="21" r="2.4" fill="#c4323d"/><circle cx="21" cy="21" r="2.4" fill="#c4323d"/></svg><span class="nav-play-txt">JOGAR ONLINE</span></a></li><li><a href="contador.html">Contador de pontos</a></li>
     </ul>
-    <p class="fine">Personagens e artes © Joano / Edme Neto.<br>Siga no Instagram: <a href="https://www.instagram.com/joanotcg/" target="_blank" rel="noopener">@joanotcg</a><br><a href="privacidade.html">Privacidade</a> · <a href="termos.html">Termos</a></p>
+    <p class="fine">Personagens e artes © Joano / Edme Neto.<br>Siga no Instagram: <a href="https://www.instagram.com/joanotcg/" target="_blank" rel="noopener">@joanotcg</a><br><a href="sobre.html">Sobre o Joano TCG</a> · <a href="privacidade.html">Privacidade</a> · <a href="termos.html">Termos</a></p>
   </div>
 </footer>
 <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-label="Detalhes da carta">
   <div class="modal-box"><button class="modal-x" aria-label="Fechar">×</button><div id="modal-body"></div></div>
 </div>
-<script src="js/config.js?v=1797531140"></script>
-<script src="js/products.js?v=1797531140"></script>
-<script src="js/cards.js?v=1797531140"></script>
-<script src="js/main.js?v=1797531140"></script>
-<script src="js/dice3d.js?v=1797531140"></script>
-<script src="js/cards3d.js?v=1797531140"></script>
-<script src="js/shop.js?v=1797531140"></script>
+<script src="js/config.js?v=7869d922"></script>
+<script src="js/products.js?v=7869d922"></script>
+<script src="js/cards.js?v=7869d922"></script>
+<script src="js/main.js?v=7869d922"></script>
+<script src="js/decks.js?v=7869d922"></script>
+<script src="js/deckview.js?v=7869d922"></script>
+<script src="js/cards3d.js?v=7869d922"></script>
+<script src="js/shop.js?v=7869d922"></script>
 </body>
 </html>
