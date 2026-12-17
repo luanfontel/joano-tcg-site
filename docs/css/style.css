@@ -1891,3 +1891,25 @@ body:has(#ct){background:#000!important;background-image:none!important}
   .ca-google-card .ca-avatar-xl{width:72px;height:72px;font-size:1.4rem}
   .ca-greeting{font-size:2.6rem}
 }
+
+/* ===== páginas legais: Privacidade e Termos ===== */
+.legal-page{padding-top:1rem;padding-bottom:4.5rem}
+.legal-updated{font:italic 400 1.05rem var(--serif);color:var(--mute);margin:0 auto 2rem!important;max-width:920px}
+.legal-body{max-width:920px!important;margin:0 auto!important;display:grid;gap:2.1rem}
+.legal-body section{border-top:1px solid #ffffff2e;padding-top:1.5rem}
+.legal-body section:first-child{border-top:0;padding-top:0}
+.legal-body h2{font-size:clamp(1.9rem,2.8vw,2.6rem);line-height:1.05;margin:0 0 .8rem;color:#fff}
+.legal-body p,.legal-body li{font-size:1.18rem;line-height:1.68;color:#e9eaf5}
+.legal-body p+p{margin-top:.8rem}
+.legal-body ul{margin:.7rem 0 0 1.3rem;list-style:disc;display:grid;gap:.4rem}
+.legal-body strong{color:#fff}
+.legal-body a{color:var(--red);font-weight:700;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+.legal-body a:hover{color:#fff}
+@media(max-width:700px){
+  .legal-page{padding-top:.5rem;padding-bottom:3rem}
+  .legal-updated{font-size:1rem;margin-bottom:1.4rem!important}
+  .legal-body{gap:1.7rem}
+  .legal-body section{padding-top:1.2rem}
+  .legal-body h2{font-size:1.9rem}
+  .legal-body p,.legal-body li{font-size:1.12rem;line-height:1.62}
+}

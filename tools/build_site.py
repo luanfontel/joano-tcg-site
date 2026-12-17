@@ -115,7 +115,7 @@ def page(fname, title, body, desc):
     <ul>
       {''.join(f'<li><a href="{f}">{l}</a></li>' for f, l, s in [('index.html', 'Início', None)] + NAV)}
     </ul>
-    <p class="fine">Personagens e artes © Joano / Edme Neto.<br>Siga no Instagram: <a href="https://www.instagram.com/joanotcg/" target="_blank" rel="noopener">@joanotcg</a></p>
+    <p class="fine">Personagens e artes © Joano / Edme Neto.<br>Siga no Instagram: <a href="https://www.instagram.com/joanotcg/" target="_blank" rel="noopener">@joanotcg</a><br><a href="privacidade.html">Privacidade</a> · <a href="termos.html">Termos</a></p>
   </div>
 </footer>
 <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-label="Detalhes da carta">
@@ -882,6 +882,86 @@ contador = """<div id="ct" class="ct">
 <script src="js/contador.js?v=__VER__" defer></script>"""
 contador = contador.replace('__GOALS__', ''.join(f'<button data-act="goal" data-goal="{g}">{g}</button>' for g in (10, 15, 20, 25))).replace('__VER__', VER)
 
+privacidade = '''
+<section class="page-hero compact"><h1>POLÍTICA DE PRIVACIDADE</h1></section>
+<section class="section legal-page">
+  <p class="legal-updated">Última atualização: 17 de dezembro de 2026</p>
+  <div class="legal-body">
+    <section>
+      <h2>Resumo rápido</h2>
+      <p>A sua privacidade é importante para nós. Esta política explica quais dados o site do Joano TCG usa, para que servem e como você pode pedir a exclusão deles.</p>
+    </section>
+    <section>
+      <h2>Login com Google</h2>
+      <p>Quando você escolhe “Entrar com Google”, o site recebe apenas <strong>nome, e-mail e foto de perfil</strong> da sua conta Google. Esses dados são usados somente para preencher a sua conta e identificar o seu pedido (como nome e contato do pedido). Não pedimos acesso a e-mails, contatos, arquivos ou outros dados da sua conta Google.</p>
+    </section>
+    <section>
+      <h2>Dados salvos no seu navegador</h2>
+      <p>Este site é estático e não possui banco de dados próprio. Os dados de perfil (nome, e-mail, telefone e CPF opcional), os endereços cadastrados e o histórico de pedidos ficam salvos no <strong>localStorage</strong> do seu navegador, ou seja, apenas no seu dispositivo.</p>
+      <p>Se você limpar os dados do navegador, trocar de dispositivo ou usar outro navegador, essas informações não estarão disponíveis automaticamente.</p>
+    </section>
+    <section>
+      <h2>Endereço e ViaCEP</h2>
+      <p>Ao digitar o CEP, o site consulta o serviço público <strong>ViaCEP</strong> (viacep.com.br) para completar rua, bairro, cidade e estado. Apenas o CEP é enviado à consulta; os demais dados do endereço ficam no seu navegador.</p>
+    </section>
+    <section>
+      <h2>Pagamentos</h2>
+      <p>Os pagamentos serão processados por um provedor terceiro, o <strong>Mercado Pago</strong>. O site do Joano TCG <strong>não guarda dados de cartão</strong> (como número, validade ou código de segurança). O pagamento acontece no ambiente do próprio provedor, que possui sua própria política de privacidade.</p>
+    </section>
+    <section>
+      <h2>Compartilhamento e venda de dados</h2>
+      <p><strong>Não vendemos nem alugamos seus dados.</strong> As informações do seu pedido são usadas apenas para atender a compra (separar, enviar e dar suporte). Quando o pedido é combinado pelo WhatsApp, os dados que você envia na conversa seguem as regras do WhatsApp.</p>
+    </section>
+    <section>
+      <h2>Como pedir a exclusão dos seus dados</h2>
+      <p>Para pedir a exclusão dos seus dados, entre em contato pelo <strong>grupo de WhatsApp do Joano</strong> já divulgado no site: <a href="https://chat.whatsapp.com/D5c8gS8AsKI7jLSc3bxyjs" target="_blank" rel="noopener">chat.whatsapp.com/D5c8gS8AsKI7jLSc3bxyjs</a>. Informe o e-mail usado na conta e o pedido de exclusão. Também é possível apagar os dados localmente limpando os dados do navegador em “Minha conta” ou nas configurações do navegador.</p>
+    </section>
+    <section>
+      <h2>Alterações nesta política</h2>
+      <p>Podemos atualizar esta política para refletir mudanças no site ou na lei. A data de atualização no topo indica a versão mais recente.</p>
+    </section>
+  </div>
+</section>
+'''
+
+termos = '''
+<section class="page-hero compact"><h1>TERMOS DE SERVIÇO</h1></section>
+<section class="section legal-page">
+  <p class="legal-updated">Última atualização: 17 de dezembro de 2026</p>
+  <div class="legal-body">
+    <section>
+      <h2>Uso do site</h2>
+      <p>Ao usar o site do Joano TCG você concorda com estes termos. O conteúdo (textos, imagens e cartas) é para uso pessoal e divulgação do jogo; não é permitido copiar, revender artes ou usar o site para fins ilegais.</p>
+      <p>O cadastro e o acesso à conta são pessoais. Você é responsável pelos dados informados e por manter o acesso ao seu navegador e à sua conta Google em segurança.</p>
+    </section>
+    <section>
+      <h2>Pedidos</h2>
+      <p>Os pedidos feitos pelo site são uma solicitação de compra e ficam reservados por 24 horas enquanto são confirmados pelo WhatsApp. A confirmação depende da disponibilidade dos produtos e do contato feito pela loja. Podemos cancelar pedidos com dados incorretos, suspeita de fraude ou falta de estoque, avisando você pelos dados de contato informados.</p>
+    </section>
+    <section>
+      <h2>Preços e frete</h2>
+      <p>Os preços e a disponibilidade dos produtos podem mudar sem aviso. O frete exibido no site é uma <strong>estimativa</strong> calculada pelo CEP de destino e pelo peso dos itens; o valor final pode variar conforme a transportadora, a região e as condições da entrega. O prazo informado é estimado e pode sofrer atrasos fora do nosso controle.</p>
+    </section>
+    <section>
+      <h2>Trocas e devoluções</h2>
+      <p>Se o produto chegar com defeito de fabricação ou diferente do pedido, fale com a loja pelo grupo de WhatsApp ou pelo contato do pedido em até 7 dias após o recebimento, com fotos do item e da embalagem. Fazemos a troca ou o reenvio após a análise. Itens abertos, usados ou danificados por uso indevido não são elegíveis para troca, salvo determinação legal.</p>
+    </section>
+    <section>
+      <h2>Pagamentos</h2>
+      <p>Os pagamentos serão processados por provedor terceiro (Mercado Pago). O Joano TCG não armazena dados de cartão. A confirmação do pedido ocorre somente após a identificação do pagamento ou o acordo direto pelo WhatsApp.</p>
+    </section>
+    <section>
+      <h2>Limitação de responsabilidade</h2>
+      <p>O site é oferecido no estado em que se encontra. Fazemos o possível para manter as informações corretas e o site no ar, mas não garantimos que ele ficará livre de erros ou interrupções. Não nos responsabilizamos por problemas causados por falhas de conexão, uso indevido do site, alterações feitas por terceiros ou por dados salvos apenas no navegador do usuário (como perda de endereços ou pedidos ao limpar o navegador).</p>
+    </section>
+    <section>
+      <h2>Contato</h2>
+      <p>Dúvidas sobre estes termos, pedidos, trocas ou privacidade podem ser enviadas pelo <strong>grupo de WhatsApp do Joano</strong>: <a href="https://chat.whatsapp.com/D5c8gS8AsKI7jLSc3bxyjs" target="_blank" rel="noopener">chat.whatsapp.com/D5c8gS8AsKI7jLSc3bxyjs</a>.</p>
+    </section>
+  </div>
+</section>
+'''
+
 pages = {
     'index.html': ('Início', home, 'Joano TCG — card game de duelos entre guerreiros.'),
     'expansao.html': ('Joano Especial de Natal', expansao, 'Expansão atual do Joano TCG: Joano Especial de Natal.'),
@@ -898,6 +978,8 @@ pages = {
     'conta.html': ('Minha conta', conta, 'Minha conta Joano TCG.'),
     'pedido.html': ('Acompanhar pedido', pedido, 'Acompanhe seu pedido.'),
     'representante.html': ('Seja um representante Joano!', rep, 'Seja um representante do Joano TCG.'),
+    'privacidade.html': ('Política de Privacidade', privacidade, 'Política de Privacidade do site Joano TCG.'),
+    'termos.html': ('Termos de Serviço', termos, 'Termos de Serviço do site Joano TCG.'),
 }
 for f, (t, b, d) in pages.items():
     open(f'{S}/{f}', 'w').write(page(f, t, b, d))
