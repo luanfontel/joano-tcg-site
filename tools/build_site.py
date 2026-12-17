@@ -164,7 +164,8 @@ dice = [('1', 'FOR', 'Força'), ('2', 'AGI', 'Agilidade'), ('3', 'INT', 'Intelig
         ('4', 'RES', 'Resistência'), ('5', 'CAR', 'Carisma'), ('6', 'ALM', 'Alma')]
 PIPS = {1: [5], 2: [1, 9], 3: [1, 5, 9], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9]}
 d6_faces = ''.join(f'<div class="f f{n}">' + ''.join(f'<i style="grid-area:{(k-1)//3+1}/{(k-1)%3+1}"></i>' for k in PIPS[n]) + '</div>' for n in range(1, 7))
-dice_html = ''.join(f'<li data-n="{n}"><span class="die">{n}</span><b>{s}</b><em>{l}</em></li>' for n, s, l in dice)
+def _mini(n): return '<span class="pips">' + ''.join(f'<i style="grid-area:{(k-1)//3+1}/{(k-1)%3+1}"></i>' for k in PIPS[int(n)]) + '</span>'
+dice_html = ''.join(f'<li data-n="{n}"><span class="die"><span class="num">{n}</span>{_mini(n)}</span><b>{s}</b><em>{l}</em></li>' for n, s, l in dice)
 
 feat = [('Fácil de aprender', 'Cinco passos por turno e regras que cabem em um vídeo de três minutos.'),
         ('Duelos rápidos', 'Partida rápida com deck de 20 cartas.'),
