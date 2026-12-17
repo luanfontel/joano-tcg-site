@@ -5,7 +5,7 @@
   var L3 = ['carta-rod-v2', 'carta-andrey-v2', 'carta-gregory-v2', 'carta-emma-v2', 'andy-carta-v2', 'carta-brike-v2'];
   var L2 = ['fred-carta-v2', 'dih-carta-v2', 'cao-bola-marrom-carta-v2', 'mirian-carta-v2', 'andria-carta-v2', 'carta-varez-v2', 'celena-carta-v2', 'esquilograma-carta-v2', 'gora-carta-v2', 'carta-ryzu-v2', 'joano-carta-v2', 'carta-javaleo-v2', 'carta-preguica-v2', 'carta-matilda-v2'];
   var L1 = ['floriano-carta-v2', 'cacador-carta-v3', 'guarda-carta-v2', 'assassino-carta-v2', 'ryco-carta-v2', 'arqueiro-carta-v3', 'formiga-lume-carta-v2', 'ladrao-carta-v3', 'funga-funga-carta-v2'];
-  var MG = ['carta-bolinho-v2', 'banir-forca-v2', 'banir-resistencia-v2', 'banir-agilidade-v2', 'banir-inteligencia-v2', 'banir-carisma-v2', 'banir-alma-v2', 'carta-confusomelos-v2', 'escudo-etheri-v2', 'corre-moleque', 'fofura-extrema-v2', 'montaria-comum', 'ultimo-suspiro-do-heroi', 'laranjazul'];
+  var MG = ['viola-v2', 'espada-de-cristal-v2', 'carta-candiru-v2', 'lanca-de-cristal-v2', 'bencao-de-assu-v2', 'a-maldita-caixa-v2', 'runa-floresta-negra-v2', 'carta-confusomelos-v2', 'carta-copalate-noturno-v2', 'carta-bolso-do-andarilho-v2'];
   var ST = [
     { k: 'n3', t: 'Nível 3', list: L3, max: 2, rec: '2 cartas de nível 3', help: 'São as cartas mais fortes do jogo. O ideal é ter 2 no deck, e esse é também o máximo permitido.' },
     { k: 'n2', t: 'Nível 2', list: L2, max: 10, rec: '10 cartas de nível 2', help: 'O coração do deck. O ideal é ter 10 cartas de nível 2, e esse é o máximo permitido.' },
