@@ -284,9 +284,10 @@ home = f'''
 
 <section class="section community">
   {sec_head('Faça parte', 'Comunidade', True)}
-  <p class="lead center">Entre em contato, encontre outros jogadores e acompanhe lançamentos, eventos e cartas promocionais.</p>
+  <p class="lead center">Entre no grupo do WhatsApp de Joano, encontre outros jogadores e acompanhe lançamentos, eventos e cartas promocionais.</p>
   <div class="cta-row center">
-    <a class="btn btn-red" href="onde-jogar.html">Onde jogar</a>
+    <a class="btn btn-red" href="https://chat.whatsapp.com/D5c8gS8AsKI7jLSc3bxyjs" target="_blank" rel="noopener">Entrar no grupo do WhatsApp</a>
+    <a class="btn btn-ghost" href="onde-jogar.html">Onde jogar</a>
     <a class="btn btn-ghost" href="representante.html">Seja um representante</a>
   </div>
 </section>
