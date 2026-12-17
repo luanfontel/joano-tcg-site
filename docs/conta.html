@@ -8,11 +8,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;500;600;700&family=Lora:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=1797520198">
+<link rel="stylesheet" href="css/style.css?v=1797524255">
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
 </head>
 <body data-page="conta">
-<div class="bg-art" aria-hidden="true"><i style="background-image:url(assets/fundo/cidade-noturna.webp)"></i><i style="background-image:url(assets/fundo/castelo-feno.webp)"></i><i style="background-image:url(assets/fundo/carroca.webp)"></i><i style="background-image:url(assets/fundo/arena-verme.webp)"></i><i style="background-image:url(assets/fundo/estatuas.webp)"></i><i style="background-image:url(assets/fundo/telhados-neblina.webp)"></i><i style="background-image:url(assets/fundo/portal-cristal.webp)"></i><i style="background-image:url(assets/fundo/pixel-art.webp)"></i><i style="background-image:url(assets/fundo/arte-lua.webp)"></i></div>
+<div class="bg-art" aria-hidden="true"></div>
 <a class="skip" href="#main">Pular para o conteúdo</a>
 <header class="site-header">
   <a class="brand" href="index.html" aria-label="Joano TCG — início">
@@ -27,40 +27,139 @@
 </header>
 <main id="main">
 <section class="page-hero compact"><div class="ink ink-b"></div><h1>MINHA CONTA</h1></section>
-<section class="section account ec-conta">
-  <div class="ec-tabs" role="tablist" aria-label="Minha conta">
-    <button type="button" role="tab" id="ec-tab-perfil" data-ec-tab="perfil" aria-controls="ec-panel-perfil" aria-selected="true" class="on">Perfil</button>
-    <button type="button" role="tab" id="ec-tab-enderecos" data-ec-tab="enderecos" aria-controls="ec-panel-enderecos" aria-selected="false">Endereços</button>
-    <button type="button" role="tab" id="ec-tab-pedidos" data-ec-tab="pedidos" aria-controls="ec-panel-pedidos" aria-selected="false">Pedidos</button>
+<section class="section account ec-conta ca-conta" id="conta-root">
+  <p class="ca-loading" id="conta-loading">Carregando sua conta…</p>
+
+  <div class="ca-guest" id="conta-guest" hidden>
+    <div class="ca-guest-box">
+      <p class="ca-eyebrow">Minha conta</p>
+      <h2 class="ca-guest-title">Entre para acompanhar seus pedidos</h2>
+      <p class="ca-guest-sub">Entre com o Google para preencher foto, nome e e-mail automaticamente, ou continue como visitante e cadastre seus dados manualmente.</p>
+      <div class="ca-google-area">
+        <div id="google-btn" class="ca-google-btn" hidden></div>
+        <button class="btn btn-google ca-google-disabled" id="google-disabled" type="button" disabled><span class="ca-gmark" aria-hidden="true">G</span> Entrar com Google</button>
+        <p class="ca-google-note" id="google-note" role="status" hidden>login Google ainda não configurado</p>
+      </div>
+      <div class="ca-or"><span>ou</span></div>
+      <div class="ca-guest-actions">
+        <button class="btn btn-red wide" id="conta-visitante" type="button" aria-expanded="false" aria-controls="conta-visitante-form">Continuar como visitante</button>
+        <p class="fine">Cadastro manual com nome, e-mail, telefone e CPF opcional. Seus dados ficam salvos apenas neste navegador e não são compartilhados.</p>
+      </div>
+      <form class="form ca-guest-form" id="conta-visitante-form" novalidate hidden>
+        <h3 class="sub">Cadastro manual</h3>
+        <label>Nome e sobrenome<input name="nome" required autocomplete="name" placeholder="Ana Lima"></label>
+        <label>E-mail<input name="email" type="email" required autocomplete="email" placeholder="ana@email.com"></label>
+        <label>Telefone com DDD<input name="tel" data-mask="tel" inputmode="tel" required autocomplete="tel" placeholder="(11) 91234-5678"></label>
+        <label>CPF (opcional)<input name="cpf" data-mask="cpf" inputmode="numeric" placeholder="000.000.000-00" autocomplete="off"></label>
+        <p class="err" id="conta-visitante-msg" role="alert"></p>
+        <div class="ca-form-actions">
+          <button class="btn btn-red" type="submit">Criar cadastro e continuar</button>
+          <button class="btn btn-ghost" type="button" id="conta-visitante-cancelar">Cancelar</button>
+        </div>
+        <p class="fine">Sem senha: o acesso fica salvo neste navegador. Se quiser, entre depois com o Google usando o mesmo e-mail.</p>
+      </form>
+    </div>
   </div>
-  <div class="ec-panel" id="ec-panel-perfil" role="tabpanel" aria-labelledby="ec-tab-perfil">
-    <h2 class="sub">Perfil</h2>
-    <ul class="acc-list" id="acc-dados"></ul>
-    <form class="form ec-perfil-form" id="ec-perfil-form" novalidate>
-      <label>Nome e sobrenome<input name="nome" required autocomplete="name"></label>
-      <label>Telefone com DDD<input name="tel" data-mask="tel" inputmode="tel" placeholder="(11) 91234-5678" required autocomplete="tel"></label>
-      <label>CPF<input name="cpf" data-mask="cpf" inputmode="numeric" placeholder="000.000.000-00" required></label>
-      <label>E-mail<input name="email" type="email" readonly aria-readonly="true" autocomplete="email"><small>Somente leitura: o e-mail é o login da conta.</small></label>
-      <p class="err" id="ec-perfil-msg" role="status"></p>
-      <button class="btn btn-red" type="submit">Salvar perfil</button>
-    </form>
-    <h2 class="sub ec-senha-titulo">Trocar senha</h2>
-    <form class="form ec-senha-form" id="ec-senha-form" novalidate>
-      <label>Senha atual<input name="senhaAtual" type="password" required autocomplete="current-password"></label>
-      <label>Nova senha<input name="senhaNova" type="password" required autocomplete="new-password"><small>Ao menos 8 caracteres.</small></label>
-      <p class="err" id="ec-senha-msg" role="status"></p>
-      <button class="btn btn-ghost" type="submit">Trocar senha</button>
-    </form>
-    <button class="btn btn-ghost" id="logout" type="button">Sair da conta</button>
-  </div>
-  <div class="ec-panel" id="ec-panel-enderecos" role="tabpanel" aria-labelledby="ec-tab-enderecos" hidden>
-    <div class="acc-head"><h2 class="sub">Meus endereços</h2><button class="link" id="add-addr" type="button">ADICIONAR ENDEREÇO</button></div>
-    <ul class="acc-list ec-end-list" id="acc-end"></ul>
-    <p class="fine">O endereço marcado como principal vem selecionado na entrega da próxima compra.</p>
-  </div>
-  <div class="ec-panel" id="ec-panel-pedidos" role="tabpanel" aria-labelledby="ec-tab-pedidos" hidden>
-    <h2 class="sub">Meus pedidos</h2>
-    <ul class="orders ec-orders" id="acc-orders"></ul>
+
+  <div class="ca-app" id="conta-app" hidden>
+    <div class="ca-top">
+      <div class="ca-top-title"><p class="ca-eyebrow">Minha conta</p><h2 class="ca-greeting">Olá, <span id="ca-first-name">…</span></h2></div>
+      <button class="btn btn-ghost ca-sair-top" type="button" data-conta="logout">Sair da conta</button>
+    </div>
+
+    <div class="ca-summary" aria-label="Resumo da conta">
+      <section class="ca-sum-card ca-sum-profile" aria-labelledby="ca-sum-profile-t">
+        <div class="ca-sum-label" id="ca-sum-profile-t">Conta</div>
+        <div class="ca-sum-profile-row">
+          <div class="ca-avatar ca-avatar-lg" id="ca-avatar" aria-hidden="true"></div>
+          <div class="ca-ident">
+            <div class="ca-ident-name" id="ca-sum-name"></div>
+            <div class="ca-ident-mail" id="ca-sum-email"></div>
+            <div class="ca-ident-origin" id="ca-sum-origin"></div>
+          </div>
+        </div>
+      </section>
+      <section class="ca-sum-card" aria-labelledby="ca-sum-order-t">
+        <div class="ca-sum-label" id="ca-sum-order-t">Último pedido</div>
+        <div id="ca-sum-order"></div>
+      </section>
+      <section class="ca-sum-card" aria-labelledby="ca-sum-addr-t">
+        <div class="ca-sum-label" id="ca-sum-addr-t">Endereço principal</div>
+        <div id="ca-sum-addr"></div>
+      </section>
+    </div>
+
+    <div class="ca-layout">
+      <aside class="ca-side" aria-label="Seções da conta">
+        <div class="ca-side-user" id="ca-side-user"></div>
+        <div class="ca-tabs" role="tablist" aria-label="Seções da minha conta" aria-orientation="vertical">
+          <button type="button" role="tab" id="ca-tab-perfil" data-ca-tab="perfil" aria-controls="ca-panel-perfil" aria-selected="true" class="ca-tab on" tabindex="0"><span class="ca-tab-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg></span>Perfil</button>
+          <button type="button" role="tab" id="ca-tab-enderecos" data-ca-tab="enderecos" aria-controls="ca-panel-enderecos" aria-selected="false" class="ca-tab" tabindex="-1"><span class="ca-tab-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.3 7-11a7 7 0 10-14 0c0 5.7 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span>Endereços</button>
+          <button type="button" role="tab" id="ca-tab-pedidos" data-ca-tab="pedidos" aria-controls="ca-panel-pedidos" aria-selected="false" class="ca-tab" tabindex="-1"><span class="ca-tab-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 9h6M9 13h6M9 17h4"/></svg></span>Pedidos <span class="ca-tab-count" id="ca-count-pedidos">0</span></button>
+        </div>
+        <div class="ca-side-foot"><button class="btn btn-ghost wide" type="button" data-conta="logout">Sair da conta</button></div>
+      </aside>
+
+      <div class="ca-panels">
+        <section class="ca-panel is-active" id="ca-panel-perfil" role="tabpanel" aria-labelledby="ca-tab-perfil">
+          <button class="ca-acc-head" type="button" data-ca-acc="perfil" aria-expanded="true" aria-controls="ca-body-perfil"><span class="ca-acc-label"><span class="ca-tab-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg></span>Perfil</span><i class="ca-chev" aria-hidden="true"></i></button>
+          <div class="ca-panel-body" id="ca-body-perfil">
+            <div id="ca-perfil-card" class="ca-google-card"></div>
+            <form class="form ca-perfil-form" id="ca-perfil-form" novalidate>
+              <div class="ca-form-grid">
+                <label class="ca-col-2"><span class="ca-field-label">Nome e sobrenome <span class="ca-selo-google" data-selo="nome" hidden><span class="ca-gmark" aria-hidden="true">G</span> do Google</span></span><input name="nome" required autocomplete="name"><small data-hint="nome" hidden>Preenchido automaticamente pelo Google.</small></label>
+                <label class="ca-col-2"><span class="ca-field-label">E-mail <span class="ca-selo-google" data-selo="email" hidden><span class="ca-gmark" aria-hidden="true">G</span> do Google</span></span><input name="email" type="email" readonly aria-readonly="true" autocomplete="email"><small data-hint="email">O e-mail é o identificador da sua conta.</small></label>
+                <label>Telefone com DDD<input name="tel" data-mask="tel" inputmode="tel" required autocomplete="tel" placeholder="(91) 98888-0000"></label>
+                <label>CPF (opcional)<input name="cpf" data-mask="cpf" inputmode="numeric" placeholder="000.000.000-00" autocomplete="off"><small>Opcional — usado apenas para nota fiscal.</small></label>
+              </div>
+              <p class="ca-feedback" id="ca-perfil-feedback" role="status" aria-live="polite"></p>
+              <div class="ca-form-actions"><button class="btn btn-red" type="submit">Salvar perfil</button></div>
+            </form>
+          </div>
+        </section>
+
+        <section class="ca-panel" id="ca-panel-enderecos" role="tabpanel" aria-labelledby="ca-tab-enderecos">
+          <button class="ca-acc-head" type="button" data-ca-acc="enderecos" aria-expanded="false" aria-controls="ca-body-enderecos"><span class="ca-acc-label"><span class="ca-tab-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.3 7-11a7 7 0 10-14 0c0 5.7 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span>Endereços</span><i class="ca-chev" aria-hidden="true"></i></button>
+          <div class="ca-panel-body" id="ca-body-enderecos">
+            <div class="ca-sec-head"><p class="fine">O endereço marcado como principal vem selecionado na entrega da próxima compra.</p></div>
+            <div id="ca-end-list" class="ca-addr-list"></div>
+            <p class="ca-feedback" id="ca-enderecos-feedback" role="status" aria-live="polite"></p>
+            <div class="ca-addr-form-wrap">
+              <div class="ca-sec-head">
+                <h3 class="sub" id="ca-addr-form-title">Adicionar endereço</h3>
+                <button class="link-btn" type="button" id="ca-addr-toggle" aria-expanded="true" aria-controls="ca-addr-form">Fechar</button>
+              </div>
+              <form class="form ca-addr-form" id="ca-addr-form" novalidate>
+                <input type="hidden" name="index" value="">
+                <div class="ca-form-grid">
+                  <label>Apelido<input name="apelido" placeholder="Casa ou Trabalho" required maxlength="30"></label>
+                  <label>CEP<input name="cep" data-mask="cep" inputmode="numeric" placeholder="00000-000" required autocomplete="postal-code" maxlength="9"><small id="ca-cep-status" role="status">Digite o CEP para buscar no ViaCEP.</small></label>
+                  <label class="ca-col-2">Rua<input name="rua" required autocomplete="address-line1"></label>
+                  <label>Número<input name="numero" inputmode="numeric" required maxlength="12"></label>
+                  <label>Complemento<input name="complemento" placeholder="Apto, bloco (opcional)" maxlength="40"></label>
+                  <label>Bairro<input name="bairro" required></label>
+                  <label>Cidade<input name="cidade" required autocomplete="address-level2"></label>
+                  <label>UF<input name="uf" maxlength="2" required autocomplete="address-level1" placeholder="PA"></label>
+                  <label class="ca-col-2">Destinatário<input name="destinatario" required autocomplete="name"><small>Quem recebe a entrega.</small></label>
+                </div>
+                <label class="ca-check"><input type="checkbox" name="principal"> <span>Marcar como endereço principal</span></label>
+                <div class="ca-form-actions">
+                  <button class="btn btn-red" type="submit" id="ca-addr-submit">Salvar endereço</button>
+                  <button class="btn btn-ghost" type="button" id="ca-addr-cancel" hidden>Cancelar edição</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <section class="ca-panel" id="ca-panel-pedidos" role="tabpanel" aria-labelledby="ca-tab-pedidos">
+          <button class="ca-acc-head" type="button" data-ca-acc="pedidos" aria-expanded="false" aria-controls="ca-body-pedidos"><span class="ca-acc-label"><span class="ca-tab-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 9h6M9 13h6M9 17h4"/></svg></span>Pedidos</span><i class="ca-chev" aria-hidden="true"></i></button>
+          <div class="ca-panel-body" id="ca-body-pedidos">
+            <div id="ca-orders-list" class="ca-orders-list"></div>
+          </div>
+        </section>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -94,12 +193,14 @@
 <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-label="Detalhes da carta">
   <div class="modal-box"><button class="modal-x" aria-label="Fechar">×</button><div id="modal-body"></div></div>
 </div>
-<script src="js/config.js?v=1797520198"></script>
-<script src="js/products.js?v=1797520198"></script>
-<script src="js/cards.js?v=1797520198"></script>
-<script src="js/main.js?v=1797520198"></script>
-<script src="js/dice3d.js?v=1797520198"></script>
-<script src="js/cards3d.js?v=1797520198"></script>
-<script src="js/shop.js?v=1797520198"></script>
+<script src="js/config.js?v=1797524255"></script>
+<script src="js/products.js?v=1797524255"></script>
+<script src="js/cards.js?v=1797524255"></script>
+<script src="js/main.js?v=1797524255"></script>
+<script src="js/dice3d.js?v=1797524255"></script>
+<script src="js/cards3d.js?v=1797524255"></script>
+<script src="js/shop.js?v=1797524255"></script>
+<script src="js/google-config.js?v=1797524255"></script>
+<script src="js/account.js?v=1797524255"></script>
 </body>
 </html>

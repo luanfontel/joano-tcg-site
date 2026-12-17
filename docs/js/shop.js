@@ -103,6 +103,31 @@
       if (!u) return Promise.reject('E-mail ou senha incorretos.');
       return sha(u.salt + senha).then(function (h) { if (h !== u.hash) throw 'E-mail ou senha incorretos.'; save('joano_session', email); });
     },
+    upsertGoogle: function (p) {
+      var us = this.users(), em = String(p.email || '').trim().toLowerCase();
+      var u = us.filter(function (x) { return x.email === em; })[0];
+      if (!u) {
+        u = { email: em, nome: p.nome || em.split('@')[0], tel: '', cpf: '', enderecos: [], google: true, foto: p.foto || '', googleSub: p.sub || '' };
+        us.push(u);
+      } else {
+        u.google = true; u.visitante = false;
+        if (p.foto) u.foto = p.foto;
+        if (p.sub) u.googleSub = p.sub;
+        if (p.nome) u.nome = p.nome;
+      }
+      this.saveUsers(us); save('joano_session', em); return u;
+    },
+    guest: function (d) {
+      var us = this.users(), em = String(d.email || '').trim().toLowerCase();
+      var u = us.filter(function (x) { return x.email === em; })[0];
+      if (u) {
+        if (u.google) throw new Error('Este e-mail está ligado a uma conta Google. Use “Entrar com Google”.');
+        if (u.hash) throw new Error('Este e-mail já tem conta com senha. Entre pela página Entrar.');
+        save('joano_session', em); return u;
+      }
+      u = { email: em, nome: d.nome, tel: d.tel || '', cpf: d.cpf || '', enderecos: [], visitante: true };
+      us.push(u); this.saveUsers(us); save('joano_session', em); return u;
+    },
     logout: function () { localStorage.removeItem('joano_session'); }
   };
 
@@ -432,6 +457,7 @@
   }
 
   pages.conta = function () {
+    if (window.JoanoAccount) { window.JoanoAccount.init(); return; }
     var u = requireLogin(); if (!u) return;
     bindMasks(document);
     function showTab(nome) {
