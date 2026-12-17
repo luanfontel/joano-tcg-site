@@ -346,19 +346,9 @@ decks = f'''
   <h1>DECKS DA COMUNIDADE</h1>
   <p class="tagline big">Descubra estratégias, conheça os decks que estão em destaque e compartilhe suas combinações com a comunidade.</p>
 </section>
-<section class="section dk-rules">
-  <details class="rules" open>
-    <summary>Como montar um deck de 20 cartas <small>regras oficiais</small></summary>
-    <ul class="rules-grid">
-      <li><b>20</b><span>cartas no deck</span></li>
-      <li><b>até 3</b><span>cópias de cada carta</span></li>
-      <li><b>∞</b><span>cartas de valor 1<br>sem limite</span></li>
-      <li><b>10</b><span>cartas de valor 2<br>no máximo</span></li>
-      <li><b>2</b><span>cartas de valor 3<br>no máximo</span></li>
-      <li><b>1</b><span>carta de valor 4 ou 5<br>no máximo</span></li>
-    </ul>
-    <p class="rules-note">Efeitos e itens não têm limite de quantidade, a menos que a carta diga o contrário (por exemplo, “Somente uma cópia por deck”).</p>
-  </details>
+<section class="section dk-start">
+  <div class="dk-banner"><div><b>Novo por aqui? Monte seu primeiro deck passo a passo</b><span>Só cartas simples. Leva poucos minutos.</span></div><a class="btn btn-red" href="como-jogar.html#monte">Montar meu deck →</a></div>
+  <div class="dk-tabs" id="dk-tabs" role="group" aria-label="Estratégia"></div>
 </section>
 <section class="section g-tools">
   <div class="g-bar dk-bar">
@@ -372,6 +362,21 @@ decks = f'''
   <p class="meta">Quer ver o seu deck aqui? Em breve a comunidade poderá enviar listas, com foto de perfil e explicação da estratégia, para aprovação antes de publicar.</p>
 </section>
 <section class="section"><ul class="dk-grid" id="dk-grid"></ul></section>
+<section class="section dk-rules">
+  <details class="rules">
+    <summary>Como montar um deck de 20 cartas <small>regras oficiais</small></summary>
+    <ul class="rules-grid">
+      <li><b>20</b><span>cartas no deck</span></li>
+      <li><b>até 3</b><span>cópias de cada carta</span></li>
+      <li><b>∞</b><span>cartas de valor 1<br>sem limite</span></li>
+      <li><b>10</b><span>cartas de valor 2<br>no máximo</span></li>
+      <li><b>2</b><span>cartas de valor 3<br>no máximo</span></li>
+      <li><b>1</b><span>carta de valor 4 ou 5<br>no máximo</span></li>
+    </ul>
+    <p class="rules-note">Efeitos e itens não têm limite de quantidade, a menos que a carta diga o contrário (por exemplo, “Somente uma cópia por deck”).</p>
+  </details>
+</section>
+
 
 <script src="js/decks.js?v={VER}" defer></script>
 <script src="js/deckpage.js?v={VER}" defer></script>
@@ -448,15 +453,22 @@ loja = f'''
   <h1>LOJA</h1>
   <p class="tagline big">Cartas, caixas e o Joano Party</p>
 </section>
+<section class="section loja-start" id="loja-start">
+  <div class="ls-box">
+    <div class="ls-copy"><p class="badge static">Para quem está começando</p><h2>{PRODUCTS[2]['nome']}</h2><p>{PRODUCTS[2]['desc']}</p><b class="ls-price">R$ {PRODUCTS[2]['preco']:.2f}</b>
+      <div class="cta-row"><button class="btn btn-red" type="button" data-add="{PRODUCTS[2]['id']}">Quero a caixa</button><a class="btn btn-ghost" href="como-jogar.html#monte">Monte seu primeiro deck</a></div></div>
+    <img class="ls-img" src="{PRODUCTS[2]['img']}" alt="{PRODUCTS[2]['nome']}" width="1000" height="1000">
+  </div>
+</section>
 <section class="section">
-  {sec_head('Produtos de Joano', 'Compre direto pelo site')}
+  {sec_head('Todos os produtos', 'Compre direto pelo site')}
   <ul class="product-grid" id="shop-grid"></ul>
   <p class="fine note">Valores sujeitos a alteração; o pedido é confirmado pelo WhatsApp, onde combinamos pagamento e frete.</p>
   <div class="cta-row"><a class="btn btn-red" href="carrinho.html">Ver meu pedido</a></div>
 </section>
 <section class="section dark">
-  {sec_head('Cartas promocionais', 'Edições limitadas')}
-  <ul class="cards-grid">{promo_html}</ul>
+  {sec_head('Cartas promocionais', 'Edições limitadas · arraste para o lado')}
+  <ul class="cards-grid promo-scroll">{promo_html}</ul>
 </section>
 '''
 

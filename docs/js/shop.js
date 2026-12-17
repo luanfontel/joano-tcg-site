@@ -155,6 +155,7 @@
   var pages = {};
 
   pages.loja = function () {
+    var ls = $('#loja-start'); if (ls) ls.addEventListener('click', function (e) { var b = e.target.closest('[data-add]'); if (b) { Cart.add(b.dataset.add); toast('Adicionado ao pedido'); } });
     var g = $('#shop-grid'); if (!g) return;
     g.innerHTML = PRODUCTS.map(function (p) {
       return '<li class="product"><a class="p-img" href="#"><img src="' + p.img + '" alt="' + esc(p.nome) + '" loading="lazy" width="1000" height="1000"></a>' +

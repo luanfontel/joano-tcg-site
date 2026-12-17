@@ -14,6 +14,12 @@
     vals.sort().forEach(function (v) { var o = document.createElement('option'); o.value = v; o.textContent = v; el.appendChild(o); });
     el.addEventListener('change', draw);
   });
+  (function () {
+    var box = document.getElementById('dk-tabs'), sel = document.getElementById('dk-f-est'); if (!box || !sel) return;
+    var ests = []; DECKS.forEach(function (d) { if (d.estrategia && ests.indexOf(d.estrategia) < 0) ests.push(d.estrategia); });
+    box.innerHTML = ['Todos'].concat(ests.sort()).map(function (e, i) { return '<button type="button" class="pill-tab' + (i ? '' : ' on') + '" data-e="' + (i ? esc(e) : '') + '">' + esc(e) + '</button>'; }).join('');
+    box.addEventListener('click', function (e) { var b = e.target.closest('[data-e]'); if (!b) return; box.querySelectorAll('.pill-tab').forEach(function (x) { x.classList.toggle('on', x === b); }); sel.value = b.dataset.e; sel.dispatchEvent(new Event('change')); });
+  })();
   q.addEventListener('input', draw); sort.addEventListener('change', draw);
   function cardHtml(d) {
     return '<li><a class="dk-card" href="deck.html#' + encodeURIComponent(d.id) + '" aria-label="Abrir deck ' + esc(d.nome) + '">' +
