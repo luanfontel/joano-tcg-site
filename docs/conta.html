@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;500;600;700&family=Lora:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=1797517657">
+<link rel="stylesheet" href="css/style.css?v=1797520198">
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
 </head>
 <body data-page="conta">
@@ -27,19 +27,40 @@
 </header>
 <main id="main">
 <section class="page-hero compact"><div class="ink ink-b"></div><h1>MINHA CONTA</h1></section>
-<section class="section account">
-  <div class="acc-grid">
-    <div>
-      <div class="acc-head"><h2 class="sub">Meus dados</h2><button class="link" id="edit-dados" type="button">EDITAR</button></div>
-      <ul class="acc-list" id="acc-dados"></ul>
-      <div class="acc-head"><h2 class="sub">Meus endereços</h2><button class="link" id="add-addr" type="button">ADICIONAR</button></div>
-      <ul class="acc-list" id="acc-end"></ul>
-      <button class="btn btn-ghost" id="logout" type="button">Sair da conta</button>
-    </div>
-    <div>
-      <h2 class="sub">Minhas compras</h2>
-      <ul class="orders" id="acc-orders"></ul>
-    </div>
+<section class="section account ec-conta">
+  <div class="ec-tabs" role="tablist" aria-label="Minha conta">
+    <button type="button" role="tab" id="ec-tab-perfil" data-ec-tab="perfil" aria-controls="ec-panel-perfil" aria-selected="true" class="on">Perfil</button>
+    <button type="button" role="tab" id="ec-tab-enderecos" data-ec-tab="enderecos" aria-controls="ec-panel-enderecos" aria-selected="false">Endereços</button>
+    <button type="button" role="tab" id="ec-tab-pedidos" data-ec-tab="pedidos" aria-controls="ec-panel-pedidos" aria-selected="false">Pedidos</button>
+  </div>
+  <div class="ec-panel" id="ec-panel-perfil" role="tabpanel" aria-labelledby="ec-tab-perfil">
+    <h2 class="sub">Perfil</h2>
+    <ul class="acc-list" id="acc-dados"></ul>
+    <form class="form ec-perfil-form" id="ec-perfil-form" novalidate>
+      <label>Nome e sobrenome<input name="nome" required autocomplete="name"></label>
+      <label>Telefone com DDD<input name="tel" data-mask="tel" inputmode="tel" placeholder="(11) 91234-5678" required autocomplete="tel"></label>
+      <label>CPF<input name="cpf" data-mask="cpf" inputmode="numeric" placeholder="000.000.000-00" required></label>
+      <label>E-mail<input name="email" type="email" readonly aria-readonly="true" autocomplete="email"><small>Somente leitura: o e-mail é o login da conta.</small></label>
+      <p class="err" id="ec-perfil-msg" role="status"></p>
+      <button class="btn btn-red" type="submit">Salvar perfil</button>
+    </form>
+    <h2 class="sub ec-senha-titulo">Trocar senha</h2>
+    <form class="form ec-senha-form" id="ec-senha-form" novalidate>
+      <label>Senha atual<input name="senhaAtual" type="password" required autocomplete="current-password"></label>
+      <label>Nova senha<input name="senhaNova" type="password" required autocomplete="new-password"><small>Ao menos 8 caracteres.</small></label>
+      <p class="err" id="ec-senha-msg" role="status"></p>
+      <button class="btn btn-ghost" type="submit">Trocar senha</button>
+    </form>
+    <button class="btn btn-ghost" id="logout" type="button">Sair da conta</button>
+  </div>
+  <div class="ec-panel" id="ec-panel-enderecos" role="tabpanel" aria-labelledby="ec-tab-enderecos" hidden>
+    <div class="acc-head"><h2 class="sub">Meus endereços</h2><button class="link" id="add-addr" type="button">ADICIONAR ENDEREÇO</button></div>
+    <ul class="acc-list ec-end-list" id="acc-end"></ul>
+    <p class="fine">O endereço marcado como principal vem selecionado na entrega da próxima compra.</p>
+  </div>
+  <div class="ec-panel" id="ec-panel-pedidos" role="tabpanel" aria-labelledby="ec-tab-pedidos" hidden>
+    <h2 class="sub">Meus pedidos</h2>
+    <ul class="orders ec-orders" id="acc-orders"></ul>
   </div>
 </section>
 
@@ -73,12 +94,12 @@
 <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-label="Detalhes da carta">
   <div class="modal-box"><button class="modal-x" aria-label="Fechar">×</button><div id="modal-body"></div></div>
 </div>
-<script src="js/config.js?v=1797517657"></script>
-<script src="js/products.js?v=1797517657"></script>
-<script src="js/cards.js?v=1797517657"></script>
-<script src="js/main.js?v=1797517657"></script>
-<script src="js/dice3d.js?v=1797517657"></script>
-<script src="js/cards3d.js?v=1797517657"></script>
-<script src="js/shop.js?v=1797517657"></script>
+<script src="js/config.js?v=1797520198"></script>
+<script src="js/products.js?v=1797520198"></script>
+<script src="js/cards.js?v=1797520198"></script>
+<script src="js/main.js?v=1797520198"></script>
+<script src="js/dice3d.js?v=1797520198"></script>
+<script src="js/cards3d.js?v=1797520198"></script>
+<script src="js/shop.js?v=1797520198"></script>
 </body>
 </html>

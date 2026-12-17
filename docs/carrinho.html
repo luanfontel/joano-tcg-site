@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;500;600;700&family=Lora:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=1797517657">
+<link rel="stylesheet" href="css/style.css?v=1797520198">
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
 </head>
 <body data-page="carrinho">
@@ -32,6 +32,16 @@
   <button class="coupon-bar" id="coupon-toggle" aria-expanded="false" aria-controls="coupon-box"><span>🏷 CUPOM E CRÉDITO DA CONTA</span><i>›</i></button>
   <div id="coupon-box" hidden><form id="coupon-form" class="inline-form"><input name="cupom" placeholder="Código do cupom" aria-label="Código do cupom"><button class="btn btn-ghost" type="submit">Aplicar</button></form><p class="meta" id="coupon-msg" role="status"></p></div>
   <ul class="cart-list" id="cart-items"></ul>
+  <div class="ec-frete" id="ec-frete">
+    <h2 class="sub">Calcular frete</h2>
+    <form id="frete-form" class="ec-frete-form" novalidate>
+      <label>CEP de destino<input name="cep" id="frete-cep" data-mask="cep" inputmode="numeric" placeholder="00000-000" autocomplete="postal-code"></label>
+      <button class="btn btn-ghost" id="frete-btn" type="submit">Calcular frete</button>
+    </form>
+    <p class="meta" id="frete-msg" role="status"></p>
+    <ul class="ec-frete-opcoes" id="frete-opcoes" aria-label="Opções de frete"></ul>
+    <p class="fine">Valores estimados de PAC e SEDEX conforme o CEP e o peso do pedido.</p>
+  </div>
   <h2 class="sub">Quer adicionar mais alguma coisa?</h2>
   <ul class="strip" id="upsell"></ul>
   <p class="fine">Valores sujeitos a alteração; confirme a disponibilidade pelo WhatsApp.</p>
@@ -74,12 +84,13 @@
 <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-label="Detalhes da carta">
   <div class="modal-box"><button class="modal-x" aria-label="Fechar">×</button><div id="modal-body"></div></div>
 </div>
-<script src="js/config.js?v=1797517657"></script>
-<script src="js/products.js?v=1797517657"></script>
-<script src="js/cards.js?v=1797517657"></script>
-<script src="js/main.js?v=1797517657"></script>
-<script src="js/dice3d.js?v=1797517657"></script>
-<script src="js/cards3d.js?v=1797517657"></script>
-<script src="js/shop.js?v=1797517657"></script>
+<script src="js/config.js?v=1797520198"></script>
+<script src="js/products.js?v=1797520198"></script>
+<script src="js/cards.js?v=1797520198"></script>
+<script src="js/main.js?v=1797520198"></script>
+<script src="js/dice3d.js?v=1797520198"></script>
+<script src="js/cards3d.js?v=1797520198"></script>
+<script src="js/frete.js?v=1797520198"></script>
+<script src="js/shop.js?v=1797520198"></script>
 </body>
 </html>

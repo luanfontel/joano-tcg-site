@@ -1475,3 +1475,38 @@ body:has(#ct) main{padding:0!important;margin:0!important;max-width:none!importa
 .tool{font-size:1.05rem;padding:.6rem .8rem}.tool svg{width:26px;height:26px}
 .menu-btn{width:52px;height:52px}
 @media(max-width:900px){.site-header{padding-block:.8rem}.brand img{height:46px}.menu a{font-size:1.3rem;padding:1rem 1.1rem}.tool svg{width:28px;height:28px}}
+
+/* ===== ec: frete Correios + área do usuário ===== */
+.ec-frete{border:1.5px solid var(--line);border-radius:var(--r);background:#12142299;padding:1.1rem 1.2rem;margin:1rem 0 1.6rem;display:grid;gap:.7rem;min-width:0}
+.ec-frete .sub{margin:0}
+.ec-frete-form{display:flex;gap:.6rem;flex-wrap:wrap;align-items:flex-end}
+.ec-frete-form label{display:grid;gap:.3rem;flex:1 1 180px;min-width:0;font-weight:600;letter-spacing:.04em;text-transform:uppercase;font-size:.95rem}
+.ec-frete-form input{width:100%;min-width:0;font:500 1.15rem var(--body);background:var(--ink);color:#fff;border:1px solid #ffffff44;border-radius:12px;padding:.6rem .9rem}
+.ec-frete-form input:focus{border-color:var(--red);outline:0}
+.ec-frete-opcoes{display:grid;gap:.6rem;min-width:0}
+.ec-frete-opcoes:empty{display:none}
+.ec-frete-opcoes .radio{overflow-wrap:anywhere}
+.ec-tabs{display:flex;flex-wrap:wrap;gap:.6rem;margin:0 auto 1.4rem;max-width:var(--max)}
+.ec-tabs button{flex:1 1 120px;border:1.5px solid var(--line);border-radius:999px;background:none;color:#cfd0e0;padding:.55rem 1rem;font:700 1rem var(--body);letter-spacing:.06em;text-transform:uppercase;cursor:pointer;transition:.2s;min-width:0}
+.ec-tabs button:hover{border-color:var(--red);color:#fff}
+.ec-tabs button.on{background:var(--red);border-color:var(--red);color:#fff}
+.ec-conta{overflow-x:clip}
+.ec-conta,.ec-conta *{min-width:0}
+.ec-panel[hidden]{display:none}
+.ec-panel{max-width:var(--max);margin:0 auto}
+.ec-perfil-form,.ec-senha-form{width:100%}
+.ec-senha-titulo{margin-top:2rem}
+.ec-end-list li{overflow-wrap:anywhere}
+.ec-end-actions{display:flex;flex-wrap:wrap;gap:.3rem .6rem;margin-top:.45rem}
+.ec-principal-tag{display:inline-block;background:var(--red);color:#fff;font:700 .75rem var(--body);letter-spacing:.08em;text-transform:uppercase;padding:.12rem .5rem;border-radius:999px;vertical-align:middle}
+.ec-orders{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.ec-order .oc-head,.ec-order .oc-body{min-width:0}
+.ec-order .oc-rows{overflow-wrap:anywhere;min-width:0}
+.ec-rastreio-link{color:var(--red);font-weight:700;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+@media(max-width:700px){
+  .ec-tabs button{flex:1 1 30%;padding:.55rem .3rem;font-size:.92rem}
+  .ec-frete-form{align-items:stretch}
+  .ec-frete-form .btn{flex:1 1 100%}
+  .ec-orders{grid-template-columns:1fr}
+  .ec-conta .form .btn{justify-self:stretch}
+}

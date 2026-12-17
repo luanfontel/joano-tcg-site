@@ -60,6 +60,7 @@ def page(fname, title, body, desc):
         extra = f'<small>{sub}</small>' if sub else ''
         cls = ' class="nav-special"' if sub else (' class="nav-cta"' if 'representante' in f else '')
         nav += f'<li{cls}><a href="{f}"{cur}><span>{label}</span>{extra}</a></li>'
+    frete_script = f'<script src="js/frete.js?v={VER}"></script>\n' if fname in ('carrinho.html', 'checkout.html') else ''
     return f'''<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -125,7 +126,7 @@ def page(fname, title, body, desc):
 <script src="js/main.js?v={VER}"></script>
 <script src="js/dice3d.js?v={VER}"></script>
 <script src="js/cards3d.js?v={VER}"></script>
-<script src="js/shop.js?v={VER}"></script>
+{frete_script}<script src="js/shop.js?v={VER}"></script>
 </body>
 </html>'''
 
@@ -441,10 +442,10 @@ PNAMES = {'heyheropokestore': 'Hey! Hero Geek Store', 'supracards_': 'Supra Card
 promo_html = ''.join(f'<li class="reveal" data-store="{PSTORE.get(a, "")}">{card_btn(a)}<h3>{html.escape(by[a]["nome"])}</h3><p class="meta">{promo_note(a)}</p></li>'
                      for a in PROMO)
 PRODUCTS = [
-    dict(id='booster-padrao', nome='Booster Padrão', cat='Booster', desc='Pacote com 5 cards sortidos.', preco=5.90, img='assets/produtos/booster-padrao.webp?v=2'),
-    dict(id='super-pack', nome='Super Pack', cat='Booster', desc='Pacote com 10 cards sortidos.', preco=11.90, img='assets/produtos/super-pack.webp?v=2'),
-    dict(id='pack-box', nome='Pack Box', cat='Caixa', desc='A caixa completa de Joano TCG para quem quer colecionar e jogar.', preco=199.90, img='assets/produtos/pack-box.webp?v=2'),
-    dict(id='joano-party', nome='Joano Party by Edme Neto', cat='Jogo', desc='Jogo completo e bem caótico para 2 a 8 jogadores. Jogue com amigos e família.', preco=84.90, img='assets/produtos/joano-party.webp?v=2'),
+    dict(id='booster-padrao', nome='Booster Padrão', cat='Booster', desc='Pacote com 5 cards sortidos.', preco=5.90, peso=40, img='assets/produtos/booster-padrao.webp?v=2'),
+    dict(id='super-pack', nome='Super Pack', cat='Booster', desc='Pacote com 10 cards sortidos.', preco=11.90, peso=75, img='assets/produtos/super-pack.webp?v=2'),
+    dict(id='pack-box', nome='Pack Box', cat='Caixa', desc='A caixa completa de Joano TCG para quem quer colecionar e jogar.', preco=199.90, peso=900, img='assets/produtos/pack-box.webp?v=2'),
+    dict(id='joano-party', nome='Joano Party by Edme Neto', cat='Jogo', desc='Jogo completo e bem caótico para 2 a 8 jogadores. Jogue com amigos e família.', preco=84.90, peso=450, img='assets/produtos/joano-party.webp?v=2'),
 ]
 open(S + '/js/products.js', 'w').write('window.PRODUCTS = ' + json.dumps(PRODUCTS, ensure_ascii=False) + ';\n')
 
@@ -459,7 +460,7 @@ loja = f'''
 <section class="section shop-sec" id="produtos">
   <div class="shop-chips" id="shop-chips" role="tablist" aria-label="Categorias"></div>
   <ul class="product-grid" id="shop-grid"></ul>
-  <p class="fine note">Valores sujeitos a alteração; o pedido é confirmado pelo WhatsApp, onde combinamos pagamento e frete.</p>
+  <p class="fine note">Valores sujeitos a alteração; o pedido é confirmado pelo WhatsApp, onde combinamos o pagamento.</p>
   <div class="cta-row"><a class="btn btn-red" href="carrinho.html">Ver meu pedido</a></div>
 </section>
 <section class="section dark">
@@ -480,6 +481,16 @@ carrinho = ecom_hero('SEU PEDIDO') + '''
   <button class="coupon-bar" id="coupon-toggle" aria-expanded="false" aria-controls="coupon-box"><span>🏷 CUPOM E CRÉDITO DA CONTA</span><i>›</i></button>
   <div id="coupon-box" hidden><form id="coupon-form" class="inline-form"><input name="cupom" placeholder="Código do cupom" aria-label="Código do cupom"><button class="btn btn-ghost" type="submit">Aplicar</button></form><p class="meta" id="coupon-msg" role="status"></p></div>
   <ul class="cart-list" id="cart-items"></ul>
+  <div class="ec-frete" id="ec-frete">
+    <h2 class="sub">Calcular frete</h2>
+    <form id="frete-form" class="ec-frete-form" novalidate>
+      <label>CEP de destino<input name="cep" id="frete-cep" data-mask="cep" inputmode="numeric" placeholder="00000-000" autocomplete="postal-code"></label>
+      <button class="btn btn-ghost" id="frete-btn" type="submit">Calcular frete</button>
+    </form>
+    <p class="meta" id="frete-msg" role="status"></p>
+    <ul class="ec-frete-opcoes" id="frete-opcoes" aria-label="Opções de frete"></ul>
+    <p class="fine">Valores estimados de PAC e SEDEX conforme o CEP e o peso do pedido.</p>
+  </div>
   <h2 class="sub">Quer adicionar mais alguma coisa?</h2>
   <ul class="strip" id="upsell"></ul>
   <p class="fine">Valores sujeitos a alteração; confirme a disponibilidade pelo WhatsApp.</p>
@@ -500,8 +511,13 @@ checkout = ecom_hero('FINALIZAR PEDIDO') + '''
       <h2 class="sub">Endereço de entrega</h2>
       <ul class="addr-pick" id="co-addr"></ul>
       <button class="btn btn-ghost" id="co-new" type="button">+ Novo endereço</button>
-      <h2 class="sub">Pagamento e frete</h2>
-      <p class="lead small">O pagamento e o frete são combinados pelo WhatsApp depois de finalizar. Seu pedido fica reservado por 24 horas.</p>
+      <h2 class="sub">Frete</h2>
+      <div class="ec-frete" id="co-frete">
+        <p class="meta" id="co-frete-msg" role="status">Escolha o endereço de entrega para calcular o frete.</p>
+        <ul class="ec-frete-opcoes" id="co-frete-opcoes" aria-label="Opções de frete"></ul>
+      </div>
+      <h2 class="sub">Pagamento</h2>
+      <p class="lead small">O pagamento é combinado pelo WhatsApp depois de finalizar. Seu pedido fica reservado por 24 horas.</p>
     </div>
     <aside class="ped-side">
       <h3>Resumo</h3>
@@ -559,19 +575,40 @@ entrar = '''
 '''
 
 conta = ecom_hero('MINHA CONTA') + '''
-<section class="section account">
-  <div class="acc-grid">
-    <div>
-      <div class="acc-head"><h2 class="sub">Meus dados</h2><button class="link" id="edit-dados" type="button">EDITAR</button></div>
-      <ul class="acc-list" id="acc-dados"></ul>
-      <div class="acc-head"><h2 class="sub">Meus endereços</h2><button class="link" id="add-addr" type="button">ADICIONAR</button></div>
-      <ul class="acc-list" id="acc-end"></ul>
-      <button class="btn btn-ghost" id="logout" type="button">Sair da conta</button>
-    </div>
-    <div>
-      <h2 class="sub">Minhas compras</h2>
-      <ul class="orders" id="acc-orders"></ul>
-    </div>
+<section class="section account ec-conta">
+  <div class="ec-tabs" role="tablist" aria-label="Minha conta">
+    <button type="button" role="tab" id="ec-tab-perfil" data-ec-tab="perfil" aria-controls="ec-panel-perfil" aria-selected="true" class="on">Perfil</button>
+    <button type="button" role="tab" id="ec-tab-enderecos" data-ec-tab="enderecos" aria-controls="ec-panel-enderecos" aria-selected="false">Endereços</button>
+    <button type="button" role="tab" id="ec-tab-pedidos" data-ec-tab="pedidos" aria-controls="ec-panel-pedidos" aria-selected="false">Pedidos</button>
+  </div>
+  <div class="ec-panel" id="ec-panel-perfil" role="tabpanel" aria-labelledby="ec-tab-perfil">
+    <h2 class="sub">Perfil</h2>
+    <ul class="acc-list" id="acc-dados"></ul>
+    <form class="form ec-perfil-form" id="ec-perfil-form" novalidate>
+      <label>Nome e sobrenome<input name="nome" required autocomplete="name"></label>
+      <label>Telefone com DDD<input name="tel" data-mask="tel" inputmode="tel" placeholder="(11) 91234-5678" required autocomplete="tel"></label>
+      <label>CPF<input name="cpf" data-mask="cpf" inputmode="numeric" placeholder="000.000.000-00" required></label>
+      <label>E-mail<input name="email" type="email" readonly aria-readonly="true" autocomplete="email"><small>Somente leitura: o e-mail é o login da conta.</small></label>
+      <p class="err" id="ec-perfil-msg" role="status"></p>
+      <button class="btn btn-red" type="submit">Salvar perfil</button>
+    </form>
+    <h2 class="sub ec-senha-titulo">Trocar senha</h2>
+    <form class="form ec-senha-form" id="ec-senha-form" novalidate>
+      <label>Senha atual<input name="senhaAtual" type="password" required autocomplete="current-password"></label>
+      <label>Nova senha<input name="senhaNova" type="password" required autocomplete="new-password"><small>Ao menos 8 caracteres.</small></label>
+      <p class="err" id="ec-senha-msg" role="status"></p>
+      <button class="btn btn-ghost" type="submit">Trocar senha</button>
+    </form>
+    <button class="btn btn-ghost" id="logout" type="button">Sair da conta</button>
+  </div>
+  <div class="ec-panel" id="ec-panel-enderecos" role="tabpanel" aria-labelledby="ec-tab-enderecos" hidden>
+    <div class="acc-head"><h2 class="sub">Meus endereços</h2><button class="link" id="add-addr" type="button">ADICIONAR ENDEREÇO</button></div>
+    <ul class="acc-list ec-end-list" id="acc-end"></ul>
+    <p class="fine">O endereço marcado como principal vem selecionado na entrega da próxima compra.</p>
+  </div>
+  <div class="ec-panel" id="ec-panel-pedidos" role="tabpanel" aria-labelledby="ec-tab-pedidos" hidden>
+    <h2 class="sub">Meus pedidos</h2>
+    <ul class="orders ec-orders" id="acc-orders"></ul>
   </div>
 </section>
 '''
