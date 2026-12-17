@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Como jogar · Joano TCG</title>
+<meta name="description" content="Aprenda a jogar Joano TCG e monte seu primeiro deck de 20 cartas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;500;600;700&family=Lora:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=1797474322">
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
+</head>
+<body data-page="como-jogar">
+<div class="bg-art" aria-hidden="true"><i style="background-image:url(assets/fundo/cidade-noturna.webp)"></i><i style="background-image:url(assets/fundo/castelo-feno.webp)"></i><i style="background-image:url(assets/fundo/carroca.webp)"></i><i style="background-image:url(assets/fundo/arena-verme.webp)"></i><i style="background-image:url(assets/fundo/estatuas.webp)"></i><i style="background-image:url(assets/fundo/telhados-neblina.webp)"></i><i style="background-image:url(assets/fundo/portal-cristal.webp)"></i><i style="background-image:url(assets/fundo/pixel-art.webp)"></i><i style="background-image:url(assets/fundo/arte-lua.webp)"></i></div>
+<a class="skip" href="#main">Pular para o conteúdo</a>
+<a class="topbar" href="expansao.html">❄ Nova coleção: <b>Joano Especial de Natal</b> já disponível — conheça as 7 cartas →</a>
+<header class="site-header">
+  <a class="brand" href="index.html" aria-label="Joano TCG — início">
+    <img src="assets/logo-joano.png" alt="Joano — Estampas Ilustradas" width="802" height="294">
+  </a>
+  <nav aria-label="Principal"><ul id="menu" class="menu"><li><a href="expansao.html"><span>Expansões</span></a></li><li><a href="galeria.html"><span>Galeria de cartas</span></a></li><li><a href="decks.html"><span>Decks</span></a></li><li><a href="como-jogar.html" aria-current="page"><span>Como jogar</span></a></li><li><a href="loja.html"><span>Loja</span></a></li><li><a href="onde-jogar.html"><span>Onde jogar</span></a></li><li class="nav-cta"><a href="representante.html"><span>Revenda na sua loja</span></a></li></ul></nav>
+  <div class="hdr-tools">
+    <a class="tool" id="tool-conta" href="conta.html" aria-label="Minha conta"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><span class="t-label">Entrar</span></a>
+    <a class="tool" href="carrinho.html" aria-label="Meu pedido"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14l-1.2 12H6.2z"/><path d="M9 7a3 3 0 016 0"/></svg><b class="cart-count" hidden>0</b></a>
+  </div>
+  <button class="menu-btn" aria-expanded="false" aria-controls="menu" aria-label="Abrir menu"><i></i><i></i><i></i></button>
+</header>
+<main id="main">
+
+<section class="page-hero compact">
+  <div class="ink ink-a"></div>
+  <h1>COMO JOGAR</h1>
+  <p class="tagline big">Aprenda as regras em minutos e monte o seu primeiro deck passo a passo.</p>
+</section>
+<nav class="cj-tabs" aria-label="Seções"><a href="#regras" class="on">Regras e vídeo</a><a href="#monte">Monte seu primeiro deck</a></nav>
+<section id="regras" class="section howto">
+  <div class="ht-top">
+    <div class="ht-video" id="ht-video">
+      <div class="ht-ph"><b>Vídeo tutorial</b><span>Aprenda a jogar Joano em 3 minutos. Em breve aqui.</span></div>
+    </div>
+    <ol class="ht-steps"><li class="ht-step s1"><span class="ht-n">1</span><div><h3>Rolagem de dados</h3><p>Role 1d6: o resultado define o atributo do duelo.</p></div></li><li class="ht-step s2"><span class="ht-n">2</span><div><h3>Compra de cartas</h3><p>7 cartas no primeiro turno, depois 1 por turno.</p></div></li><li class="ht-step s3"><span class="ht-n">3</span><div><h3>Armas e efeitos</h3><p>Revele uma arma ou efeito por turno.</p></div></li><li class="ht-step s4"><span class="ht-n">4</span><div><h3>Escolha do guerreiro</h3><p>Coloque um guerreiro virado para baixo.</p></div></li><li class="ht-step s5"><span class="ht-n">5</span><div><h3>Duelo</h3><p>Revele junto, aplique os modificadores e compare o atributo: o maior vence.</p></div></li></ol>
+  </div>
+  <div class="ht-dice">
+    <div class="ht-dice-text"><h3>O dado decide</h3><p>Cada resultado do 1d6 corresponde a um atributo da carta.</p><p class="d6-result" id="d6-result" role="status" aria-live="polite">O resultado aparece aqui</p></div>
+    <div class="d6-wrap"><button class="d6" id="d6" type="button" aria-label="Rolar o dado de 6 lados"><span class="cube"><div class="f f1"><i style="grid-area:2/2"></i></div><div class="f f2"><i style="grid-area:1/1"></i><i style="grid-area:3/3"></i></div><div class="f f3"><i style="grid-area:1/1"></i><i style="grid-area:2/2"></i><i style="grid-area:3/3"></i></div><div class="f f4"><i style="grid-area:1/1"></i><i style="grid-area:1/3"></i><i style="grid-area:3/1"></i><i style="grid-area:3/3"></i></div><div class="f f5"><i style="grid-area:1/1"></i><i style="grid-area:1/3"></i><i style="grid-area:2/2"></i><i style="grid-area:3/1"></i><i style="grid-area:3/3"></i></div><div class="f f6"><i style="grid-area:1/1"></i><i style="grid-area:1/3"></i><i style="grid-area:2/1"></i><i style="grid-area:2/3"></i><i style="grid-area:3/1"></i><i style="grid-area:3/3"></i></div></span></button><span class="d6-hint" id="d6-hint">Clique para girar o dado</span></div>
+    <ul class="dice"><li data-n="1"><span class="die">1</span><b>FOR</b><em>Força</em></li><li data-n="2"><span class="die">2</span><b>AGI</b><em>Agilidade</em></li><li data-n="3"><span class="die">3</span><b>INT</b><em>Inteligência</em></li><li data-n="4"><span class="die">4</span><b>RES</b><em>Resistência</em></li><li data-n="5"><span class="die">5</span><b>CAR</b><em>Carisma</em></li><li data-n="6"><span class="die">6</span><b>ALM</b><em>Alma</em></li></ul>
+  </div>
+  <div class="win-row">
+    <div><b>10</b><span>pontos para vencer<br>partida rápida · deck de 20</span></div>
+    <div><b>20</b><span>pontos para vencer<br>partida longa · deck de 50</span></div>
+    <div><b>0</b><span>guerreiros na mão do oponente<br>e você vence na hora</span></div>
+  </div>
+</section>
+<section class="section mk-sec" id="monte">
+  <div class="sec-head"><h2>MONTE SEU PRIMEIRO DECK</h2><p class="serif">Só cartas simples, sem efeitos complicados. Escolha por etapas.</p></div>
+  <div id="mk"><p class="lead">Carregando o montador…</p></div>
+</section>
+<script src="js/montador.js?v={VER}" defer></script>
+
+</main>
+<footer class="site-footer">
+  <div class="foot-grid">
+    <div>
+      <a class="brand" href="index.html"><img src="assets/logo-joano.png" alt="Joano — Estampas Ilustradas" width="802" height="294"></a>
+      <p class="serif">Um card game de duelos, valores e atributos.</p>
+    </div>
+    <ul>
+      <li><a href="index.html">Início</a></li><li><a href="expansao.html">Expansões</a></li><li><a href="galeria.html">Galeria de cartas</a></li><li><a href="decks.html">Decks</a></li><li><a href="como-jogar.html">Como jogar</a></li><li><a href="loja.html">Loja</a></li><li><a href="onde-jogar.html">Onde jogar</a></li><li><a href="representante.html">Revenda na sua loja</a></li>
+    </ul>
+    <p class="fine">Personagens e artes © Joano / Edme Neto.<br>Siga no Instagram: <a href="https://www.instagram.com/joanotcg/" target="_blank" rel="noopener">@joanotcg</a></p>
+  </div>
+</footer>
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-label="Detalhes da carta">
+  <div class="modal-box"><button class="modal-x" aria-label="Fechar">×</button><div id="modal-body"></div></div>
+</div>
+<script src="js/config.js?v=1797474322"></script>
+<script src="js/products.js?v=1797474322"></script>
+<script src="js/cards.js?v=1797474322"></script>
+<script src="js/main.js?v=1797474322"></script>
+<script src="js/dice3d.js?v=1797474322"></script>
+<script src="js/cards3d.js?v=1797474322"></script>
+<script src="js/shop.js?v=1797474322"></script>
+</body>
+</html>

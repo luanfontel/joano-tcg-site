@@ -961,3 +961,65 @@ img[src*="assets/cards/"]{aspect-ratio:638/1134;object-fit:fill}
 .dv-rules li.y b{background:#2f9e63}.dv-rules li.n b{background:var(--red)}
 .dv-rules span{display:grid;line-height:1.15}.dv-rules small{color:var(--mute);font-size:.8rem}
 .dv-rules.bad{border-color:var(--red)}.dv-rules.ok{border-color:#2f9e63}
+
+/* ===== Página Como jogar + montador de deck ===== */
+.cj-tabs{display:flex;gap:.6rem;justify-content:center;margin:0 0 1.4rem;flex-wrap:wrap}
+.cj-tabs a{border:1.5px solid var(--line);border-radius:999px;padding:.5rem 1.2rem;font:600 1rem var(--body);letter-spacing:.06em;text-transform:uppercase;transition:.2s}
+.cj-tabs a:hover,.cj-tabs a.on{border-color:var(--red);box-shadow:var(--glow);color:#fff}
+.mk-sec{scroll-margin-top:90px}
+.mk-wrap{max-width:1200px;margin:0 auto}
+.mk-trail{list-style:none;margin:0 0 1.4rem;padding:0;display:flex;gap:.6rem;flex-wrap:wrap}
+.mk-trail button{display:flex;align-items:center;gap:.5rem;border:1.5px solid var(--line);border-radius:999px;background:none;color:#cfd0e0;padding:.35rem .9rem .35rem .4rem;font:600 .95rem var(--body);cursor:pointer;transition:.2s}
+.mk-trail i{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#2b2e4a;font-style:normal;font-size:.8rem}
+.mk-trail .cur button{background:#fff;color:#07070b;border-color:#fff}.mk-trail .cur i{background:var(--red);color:#fff}
+.mk-trail .done button{border-color:#2f9e63}.mk-trail .done i{background:#2f9e63;color:#fff}
+.mk-row{display:grid;grid-template-columns:1fr 300px;gap:1.4rem;align-items:start}
+.mk-tip{border:1.5px solid var(--red);border-radius:var(--r);background:#e8505b14;padding:.9rem 1.2rem;margin-bottom:.7rem}
+.mk-tip b{font:400 1.5rem var(--display);letter-spacing:.03em}.mk-tip p{margin:.2rem 0 0;color:#cfd0e0;font-size:1.02rem}
+.mk-msg{margin:.2rem 0 1rem;color:var(--mute);font-size:1rem;min-height:1.4em}.mk-msg.ok{color:#5fd199}.mk-msg.bad{color:var(--red)}
+.mk-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:1.1rem 1rem}
+.mk-c{display:flex;flex-direction:column;gap:.3rem;text-align:center}
+.mk-c .card-thumb{pointer-events:none;transition:.25s}.mk-c.on .card-thumb{filter:drop-shadow(0 0 10px var(--red)) drop-shadow(0 0 3px var(--red))}
+.mk-nm{font:600 .95rem/1.1 var(--body);letter-spacing:.02em}
+.mk-fx{color:var(--mute);font-size:.78rem;line-height:1.2}
+.mk-qty{display:flex;align-items:center;justify-content:center;gap:.6rem;margin-top:auto;padding-top:.2rem}
+.mk-qty button{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--red);background:none;color:var(--red);font:700 1.2rem/1 var(--body);cursor:pointer;transition:.2s}
+.mk-qty button:last-child{background:var(--red);color:#fff}.mk-qty button:hover:not(:disabled){box-shadow:var(--glow)}.mk-qty button:disabled{opacity:.3;cursor:default}
+.mk-qty span{min-width:1.2em;font:700 1.1rem var(--body)}
+.mk-nav{display:flex;justify-content:space-between;margin-top:1.8rem;gap:1rem}
+.mk-side{position:sticky;top:90px;border:1.5px solid var(--line);border-radius:var(--r);background:#12142299;padding:1rem 1.1rem}
+.mk-lab{font:600 .75rem var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--red)}
+.mk-big{font:400 3rem/1 var(--display)}.mk-big small{font:600 1rem var(--body);color:var(--mute)}
+.mk-bar{height:10px;border-radius:6px;background:#2b2e4a;overflow:hidden;margin:.5rem 0 .8rem}.mk-bar u{display:block;height:100%;background:var(--red);transition:width .3s}
+.mk-sum{list-style:none;margin:0;padding:0;display:grid;gap:.35rem;font-size:.98rem}.mk-sum li{display:flex;justify-content:space-between;color:#cfd0e0}.mk-sum li.cur{color:#fff;font-weight:700}
+.mk-mini{display:flex;flex-wrap:wrap;gap:5px;margin-top:.9rem}.mk-mini span{position:relative;width:38px}.mk-mini img{width:100%;display:block;border-radius:5px;-webkit-mask:var(--faca) center/100% 100% no-repeat;mask:var(--faca) center/100% 100% no-repeat}.mk-mini em{position:absolute;right:-3px;bottom:-3px;background:var(--red);border-radius:50%;width:17px;height:17px;display:grid;place-items:center;font:700 .65rem var(--body);font-style:normal}
+.mk-clear{margin-top:1rem;background:none;border:0;color:var(--mute);text-decoration:underline;cursor:pointer;font:inherit;font-size:.9rem}
+.mk-rev{border:1.5px solid var(--line);border-radius:var(--r);padding:1rem 1.3rem;margin-bottom:1.2rem}.mk-rev.ok{border-color:#2f9e63}.mk-rev.bad{border-color:var(--red)}
+.mk-rev h3{font:400 2rem var(--display);margin:0}.mk-rev p{margin:.2rem 0 .8rem;color:#cfd0e0}
+.mk-chk,.mk-tips{list-style:none;margin:0;padding:0;display:grid;gap:.45rem}.mk-chk li{display:flex;gap:.6rem}.mk-chk b{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;flex:none;font-size:.8rem}
+.mk-chk .y b{background:#2f9e63}.mk-chk .n b{background:var(--red)}.mk-chk span{display:grid;line-height:1.15}.mk-chk small{color:var(--mute);font-size:.8rem}
+.mk-tips{margin-top:.8rem;color:#f0c36a;font-size:.95rem}
+.mk-final{list-style:none;margin:0 0 1.2rem;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:1rem;text-align:center}.mk-final b{font:600 .9rem var(--body);display:block;margin-top:.3rem}
+.mk-final .card-thumb{pointer-events:none}
+.mk-actions{display:flex;gap:.7rem;flex-wrap:wrap;align-items:center}
+@media(max-width:900px){
+ .mk-row{grid-template-columns:1fr}
+ .mk-side{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:50;border-radius:14px 14px 0 0;border-width:1.5px 0 0;background:#0b0c14f2;backdrop-filter:blur(8px);padding:.6rem 1rem;display:grid;grid-template-columns:auto 1fr;gap:.2rem .8rem;align-items:center}
+ .mk-lab,.mk-sum,.mk-mini,.mk-clear{display:none}.mk-big{font-size:2rem}.mk-bar{margin:0}
+ .mk-main{padding-bottom:5.5rem}
+ .mk-grid{grid-template-columns:repeat(2,1fr)}
+ .mk-trail{flex-wrap:nowrap;overflow-x:auto;padding-bottom:.4rem}.mk-trail button{white-space:nowrap}
+ .mk-nav .btn{flex:1;text-align:center}
+}
+@media(max-width:900px){
+ .howto .ht-top,.howto .ht-dice,.howto .win-row{grid-template-columns:1fr!important;display:grid}
+ .howto .ht-top>*,.howto .ht-dice>*{min-width:0}
+ .howto .ht-video{width:100%;aspect-ratio:16/9;height:auto}
+ .howto .dice{grid-template-columns:repeat(2,1fr)!important}
+ .howto .win-row>div{width:100%}
+}
+@media(max-width:900px){
+ html,body{overflow-x:clip}
+ .howto .dice li{min-width:0;padding:.5rem .6rem;gap:.4rem}.howto .dice b{width:auto}.howto .dice em{font-size:.8rem}
+ .howto .dice li.hit{transform:none}
+}

@@ -42,7 +42,7 @@ open(S + '/js/cards.js', 'w').write('window.CARDS = ' + json.dumps(data, ensure_
 NAV = [('expansao.html', 'Expansões', None),
        ('galeria.html', 'Galeria de cartas', None),
        ('decks.html', 'Decks', None),
-       ('index.html#como-jogar', 'Como jogar', None),
+       ('como-jogar.html', 'Como jogar', None),
        ('loja.html', 'Loja', None),
        ('onde-jogar.html', 'Onde jogar', None),
        ('representante.html', 'Revenda na sua loja', None)]
@@ -681,12 +681,30 @@ rep = f'''
 
 home = home.replace('@@PROMO@@', promo_html)
 
+
+_hs=home.index('<section id="como-jogar"'); _he=home.index('</section>',_hs)+10
+howto_block=home[_hs:_he].replace('<section id="como-jogar" class="section howto">','<section id="regras" class="section howto">',1)
+comojogar = f'''
+<section class="page-hero compact">
+  <div class="ink ink-a"></div>
+  <h1>COMO JOGAR</h1>
+  <p class="tagline big">Aprenda as regras em minutos e monte o seu primeiro deck passo a passo.</p>
+</section>
+<nav class="cj-tabs" aria-label="Seções"><a href="#regras" class="on">Regras e vídeo</a><a href="#monte">Monte seu primeiro deck</a></nav>
+{howto_block}
+<section class="section mk-sec" id="monte">
+  <div class="sec-head"><h2>MONTE SEU PRIMEIRO DECK</h2><p class="serif">Só cartas simples, sem efeitos complicados. Escolha por etapas.</p></div>
+  <div id="mk"><p class="lead">Carregando o montador…</p></div>
+</section>
+<script src="js/montador.js?v={{VER}}" defer></script>
+'''
 pages = {
     'index.html': ('Início', home, 'Joano TCG — card game de duelos entre guerreiros.'),
     'expansao.html': ('Joano Especial de Natal', expansao, 'Expansão atual do Joano TCG: Joano Especial de Natal.'),
     'loja.html': ('Loja', loja, 'Loja do Joano TCG.'),
     'onde-jogar.html': ('Onde Jogar', onde, 'Onde jogar Joano TCG.'),
     'galeria.html': ('Galeria de cartas', galeria, 'Todas as cartas de Joano TCG, por expansão.'),
+    'como-jogar.html': ('Como jogar', comojogar, 'Aprenda a jogar Joano TCG e monte seu primeiro deck de 20 cartas.'),
     'decks.html': ('Decks da Comunidade', decks, 'Biblioteca de decks de Joano TCG compartilhados pela comunidade.'),
     'deck.html': ('Deck', deck_page, 'Página de um deck da comunidade de Joano TCG.'),
     'carrinho.html': ('Meu pedido', carrinho, 'Seu pedido Joano TCG.'),
