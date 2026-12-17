@@ -1240,3 +1240,15 @@ a.exp-prev-card:hover{border-color:var(--red);box-shadow:var(--glow)}
  .main-slider .cta-row .btn{padding:.5rem .3rem;font-size:.9rem}
 }
 @media(max-width:900px){.main-slider .hs-slide.on{padding:0!important}.main-slider .hs-copy{padding-bottom:2.6rem!important}}
+
+/* ===== Mobile: banner modelo 1 (tela cheia, texto sobre degradê embaixo) ===== */
+@media(max-width:900px){
+ .home-top{padding:0!important;margin:0!important}
+ .hslider.main-slider{border-radius:0!important;border-left:0!important;border-right:0!important;width:100%;margin:0!important;height:340px!important;min-height:340px!important;overflow:hidden}
+ .main-slider .hs-slide.on{height:100%;display:flex!important;flex-direction:column;justify-content:flex-end;min-height:0}
+ .main-slider .hs-art{object-position:center 30%}
+ .main-slider .hs-shade{background:linear-gradient(180deg,#07070b00 0%,#07070b33 35%,#07070bf2 100%)!important}
+ .main-slider .hs-copy{width:100%;padding:0 1.1rem 2.6rem!important;margin-top:auto}
+ .main-slider .hs-copy h1{font-size:2rem!important;line-height:1}
+ .main-slider .cta-row .btn{padding:.6rem .4rem;font-size:.95rem}
+}
