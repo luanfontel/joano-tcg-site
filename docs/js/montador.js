@@ -37,9 +37,9 @@
   function side() {
     var t = tot();
     var rows = ST.map(function (s, i) { var n = stage(i), goal = i === 0 ? ' de 2' : i === 1 ? ' de 10' : i === 3 ? ' (ideal 3–6)' : ''; return '<li class="' + (i === S.step ? 'cur' : '') + '"><span>' + s.t + '</span><b>' + n + goal + '</b></li>'; }).join('');
-    var minis = Object.keys(S.q).filter(function (f) { return S.q[f] > 0 && by[f]; });
-    return '<aside class="mk-side" aria-label="Resumo do seu deck"><div class="mk-lab">Seu deck</div><div class="mk-big">' + t + ' <small>/ 20 cartas</small></div><div class="mk-bar"><u style="width:' + Math.min(100, t * 5) + '%"></u></div><ul class="mk-sum">' + rows + '</ul>' +
-      (minis.length ? '<div class="mk-mini">' + minis.map(function (f) { return '<span title="' + esc(by[f].nome) + '"><img src="assets/cards/' + esc(f) + '.jpg" alt="">' + (S.q[f] > 1 ? '<em>' + S.q[f] + '</em>' : '') + '</span>'; }).join('') + '</div>' : '') +
+    var seq = []; ST.forEach(function (st) { st.list.forEach(function (f) { for (var k = 0; k < (S.q[f] || 0); k++) seq.push(f); }); });
+    var slots = ''; for (var n = 0; n < 20; n++) slots += seq[n] ? '<span class="f" title="' + esc(by[seq[n]].nome) + '"><img src="assets/cards/' + esc(seq[n]) + '.jpg" alt=""></span>' : '<span></span>';
+    return '<aside class="mk-side" aria-label="Resumo do seu deck"><div class="mk-lab">Seu deck</div><div class="mk-big">' + t + ' <small>/ 20 cartas</small></div><div class="mk-bar"><u style="width:' + Math.min(100, t * 5) + '%"></u></div><ul class="mk-sum">' + rows + '</ul><div class="mk-slots" aria-hidden="true">' + slots + '</div>' +
       '<button type="button" class="mk-clear" data-act="clear">Recomeçar</button></aside>';
   }
   function review() {

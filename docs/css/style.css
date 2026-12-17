@@ -1042,3 +1042,16 @@ body:has(#mk) .page-hero.compact{padding:2rem 1.2rem .6rem}
 body:has(#mk) .page-hero h1{font-size:clamp(2.4rem,3.2vw,3.6rem)}
 body:has(#mk) .page-hero .tagline{margin-top:.3rem}
 body:has(#mk) .cj-tabs{margin:.4rem 0 1rem}
+
+/* ===== Opção A: cabeçalhos numerados + mesa de 20 espaços ===== */
+.mk-sec .sec-head{display:none}
+.cj-head{max-width:min(96vw,1760px);margin:0 auto 1rem;display:grid;grid-template-columns:auto 1fr;gap:.1rem 1rem;align-items:center}
+.cj-head span{grid-row:1/3;display:grid;place-items:center;width:clamp(44px,3vw,58px);height:clamp(44px,3vw,58px);border-radius:50%;background:var(--red);font:400 clamp(1.6rem,2vw,2.3rem) var(--display)}
+.cj-head h2{margin:0;font-size:clamp(2rem,2.6vw,3.2rem)}.cj-head p{margin:0;color:var(--mute)}
+.cj-regras-head{margin-top:3.5rem;padding-top:2rem;border-top:1.5px solid var(--line)}
+.mk-slots{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:.9rem}
+.mk-slots span{aspect-ratio:638/1134;border:1.5px dashed #4a4e72;border-radius:6px;overflow:hidden;display:block}
+.mk-slots span.f{border:0;animation:slotIn .3s}
+.mk-slots img{width:100%;height:100%;display:block;-webkit-mask:var(--faca) center/100% 100% no-repeat;mask:var(--faca) center/100% 100% no-repeat}
+@keyframes slotIn{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+@media(max-width:900px){.mk-slots{display:none}.cj-head{padding:0 1rem}}
