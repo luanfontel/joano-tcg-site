@@ -1455,3 +1455,16 @@ body:has(#ct) main{padding:0!important;margin:0!important;max-width:none!importa
 .tx-foot b{font:400 1.5rem var(--display)}
 .tx-bag{width:42px;height:42px;display:grid;place-items:center;border:0;cursor:pointer;background:#e8505b;color:#fff;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%)}
 @media(max-width:700px){.product.tx p{display:none}.product.tx h3{font-size:1.05rem}.tx-foot b{font-size:1.25rem}.tx-bag{width:38px;height:38px}}
+/* cards da loja no mesmo design do banner principal */
+.product.tx{clip-path:none!important;border:1.5px solid var(--red)!important;border-radius:var(--r)!important;background:radial-gradient(circle at 50% 30%,#e8505b88,#07070b 66%)!important}
+.product.tx .p-img{background:none!important}
+.product.tx .p-img img{filter:drop-shadow(0 12px 18px #000c)}
+.tx-body{padding:.2rem 1rem 1rem}
+.tx-cat.badge{align-self:flex-start;background:#fff;color:#07070b;font-weight:700;font-size:.72rem;padding:.2rem .6rem;margin-bottom:.45rem}
+.product.tx h3{text-transform:uppercase;font-size:1.5rem;line-height:.95}
+.tx-foot{border-top:0;padding-top:.3rem;align-items:center}
+.tx-foot b{font-size:1.7rem}
+.btn.tx-add{padding:.5rem 1.1rem;font-size:.95rem;width:auto}
+@media(max-width:700px){.tx-body{padding:.1rem .7rem .8rem}.product.tx h3{font-size:1.2rem}.tx-foot{flex-direction:column;align-items:stretch;gap:.4rem}.tx-foot b{font-size:1.4rem}.btn.tx-add{width:100%;text-align:center;padding:.5rem}}
+.tx-foot b{white-space:nowrap}
+@media(min-width:701px){.tx-foot{flex-direction:column;align-items:stretch;gap:.5rem}.btn.tx-add{width:100%;text-align:center}}

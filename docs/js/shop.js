@@ -165,8 +165,8 @@
       if (chips) chips.innerHTML = cats.map(function (c) { return '<button type="button" class="pill-tab' + (c === cur ? ' on' : '') + '" data-c="' + esc(c) + '">' + esc(names[c] || c) + '</button>'; }).join('');
       g.innerHTML = PRODUCTS.filter(function (p) { return cur === 'Todos' || p.cat === cur; }).map(function (p) {
         return '<li class="product tx"><a class="p-img" href="#"><img src="' + p.img + '" alt="' + esc(p.nome) + '" loading="lazy" width="1000" height="1000"></a>' +
-          '<div class="tx-body"><span class="tx-cat">' + esc(p.cat) + '</span><h3>' + esc(p.nome) + '</h3><p>' + esc(p.desc) + '</p>' +
-          '<div class="tx-foot"><b>' + brl(p.preco) + '</b><button class="tx-bag" data-add="' + p.id + '" aria-label="Adicionar ' + esc(p.nome) + ' ao pedido"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></button></div></div></li>';
+          '<div class="tx-body"><span class="badge static tx-cat">' + esc(p.cat) + '</span><h3>' + esc(p.nome) + '</h3><p>' + esc(p.desc) + '</p>' +
+          '<div class="tx-foot"><b>' + brl(p.preco) + '</b><button class="btn btn-red tx-add" data-add="' + p.id + '" aria-label="Adicionar ' + esc(p.nome) + ' ao pedido">Adicionar</button></div></div></li>';
       }).join('');
     }
     draw();
