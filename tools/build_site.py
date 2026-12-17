@@ -207,7 +207,7 @@ home = f'''
         <p class="serif">Monte seu baralho e jogue com a família e os amigos. Compre direto pelo site.</p>
         <div class="cta-row"><a class="btn btn-red" href="loja.html">Ir para a loja</a></div>
       </div>
-      <div class="hs-prods" aria-hidden="true"><img src="assets/produtos/super-pack.webp" alt=""><img src="assets/produtos/joano-party.webp" alt=""></div>
+      <div class="hs-prods" aria-hidden="true"><img src="assets/produtos/super-pack.webp?v=2" alt=""><img src="assets/produtos/joano-party.webp?v=2" alt=""></div>
     </div>
     <div class="hs-slide">
       <div class="ink ink-a"></div>
@@ -398,10 +398,10 @@ def promo_note(a):
 promo_html = ''.join(f'<li class="reveal">{card_btn(a)}<h3>{html.escape(by[a]["nome"])}</h3><p class="meta">{promo_note(a)}</p></li>'
                      for a in PROMO)
 PRODUCTS = [
-    dict(id='booster-padrao', nome='Booster Padrão', cat='Booster', desc='Pacote com 5 cards sortidos.', preco=5.90, img='assets/produtos/booster-padrao.webp'),
-    dict(id='super-pack', nome='Super Pack', cat='Booster', desc='Pacote com 10 cards sortidos.', preco=11.90, img='assets/produtos/super-pack.webp'),
-    dict(id='pack-box', nome='Pack Box', cat='Caixa', desc='A caixa completa de Joano TCG para quem quer colecionar e jogar.', preco=199.90, img='assets/produtos/pack-box.webp'),
-    dict(id='joano-party', nome='Joano Party by Edme Neto', cat='Jogo', desc='Jogo completo e bem caótico para 2 a 8 jogadores. Jogue com amigos e família.', preco=84.90, img='assets/produtos/joano-party.webp'),
+    dict(id='booster-padrao', nome='Booster Padrão', cat='Booster', desc='Pacote com 5 cards sortidos.', preco=5.90, img='assets/produtos/booster-padrao.webp?v=2'),
+    dict(id='super-pack', nome='Super Pack', cat='Booster', desc='Pacote com 10 cards sortidos.', preco=11.90, img='assets/produtos/super-pack.webp?v=2'),
+    dict(id='pack-box', nome='Pack Box', cat='Caixa', desc='A caixa completa de Joano TCG para quem quer colecionar e jogar.', preco=199.90, img='assets/produtos/pack-box.webp?v=2'),
+    dict(id='joano-party', nome='Joano Party by Edme Neto', cat='Jogo', desc='Jogo completo e bem caótico para 2 a 8 jogadores. Jogue com amigos e família.', preco=84.90, img='assets/produtos/joano-party.webp?v=2'),
 ]
 open(S + '/js/products.js', 'w').write('window.PRODUCTS = ' + json.dumps(PRODUCTS, ensure_ascii=False) + ';\n')
 

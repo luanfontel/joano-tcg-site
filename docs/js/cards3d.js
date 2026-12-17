@@ -24,7 +24,7 @@
     var timer;
     document.addEventListener('pointerover', function (e) {
       var t = e.target.closest && e.target.closest('.card-thumb'); if (!t || t.contains(e.relatedTarget)) return;
-      clearTimeout(timer); timer = setTimeout(function () { t.classList.add('flipped'); }, 1100);
+      clearTimeout(timer); timer = setTimeout(function () { t.classList.add('flipped'); }, 600);
     });
     document.addEventListener('pointerout', function (e) {
       var t = e.target.closest && e.target.closest('.card-thumb'); if (!t || t.contains(e.relatedTarget)) return;
@@ -33,38 +33,37 @@
   }
 
   /* ---------- visualizador ---------- */
-  var V, card, pos, nameEl, rx = 0, ry = 0, z = 1, vx = 0, vy = 0, dragging = false, raf, thumb, file, lastFocus, anim;
+  var V, card, pos, nameEl, rx = 0, ry = 0, z = 1, tx = 0, ty = 0, lastTap = 0, vx = 0, vy = 0, dragging = false, raf, thumb, file, lastFocus, anim;
   function build() {
     V = document.createElement('div'); V.className = 'v3d'; V.hidden = true;
     V.setAttribute('role', 'dialog'); V.setAttribute('aria-modal', 'true'); V.setAttribute('aria-label', 'Visualização da carta');
     V.innerHTML = '<div class="v3d-bg"></div><button class="v3d-x" type="button" aria-label="Fechar visualização">✕</button>' +
       '<div class="v3d-stage"><div class="v3d-pos"><div class="v3d-card"><img class="front" alt=""><img class="back" src="' + BACK + '" alt="Verso da carta"><i class="glare"></i></div></div></div>' +
-      '<div class="v3d-bar"><span class="v3d-name"></span>' +
-      '<button type="button" data-act="flip">Virar carta</button><button type="button" data-act="in" aria-label="Aproximar">＋</button><button type="button" data-act="out" aria-label="Afastar">－</button>' +
-      '<button type="button" data-act="reset">Centralizar</button><button type="button" data-act="info">Ver atributos</button></div>' +
-      '<p class="v3d-hint">Arraste para girar · role para aproximar · duplo clique vira a carta</p>';
+      '<p class="v3d-hint">Toque duas vezes ou role para ampliar · arraste para girar ou mover</p>';
     document.body.appendChild(V);
-    card = V.querySelector('.v3d-card'); pos = V.querySelector('.v3d-pos'); nameEl = V.querySelector('.v3d-name');
+    card = V.querySelector('.v3d-card'); pos = V.querySelector('.v3d-pos'); nameEl = {};
     var stage = V.querySelector('.v3d-stage'), lx, ly, moved;
     stage.addEventListener('pointerdown', function (e) { dragging = true; moved = 0; lx = e.clientX; ly = e.clientY; vx = vy = 0; stage.setPointerCapture(e.pointerId); stopAnim(); loop(); });
     stage.addEventListener('pointermove', function (e) {
       if (!dragging) return; var dx = e.clientX - lx, dy = e.clientY - ly; lx = e.clientX; ly = e.clientY; moved += Math.abs(dx) + Math.abs(dy);
-      ry += dx * .5; rx = clamp(rx - dy * .5, -80, 80); vx = dx * .5; vy = -dy * .5; draw();
+      if (z > 1.05) { tx += dx; ty += dy; limit(); }
+      else { ry += dx * .5; rx = clamp(rx - dy * .5, -80, 80); vx = dx * .5; vy = -dy * .5; }
+      draw();
     });
-    function up() { dragging = false; if (reduce) { vx = vy = 0; } }
+    function up(e) {
+      dragging = false; if (reduce) { vx = vy = 0; }
+      if (e.type === 'pointerup' && moved < 8) { var n = Date.now(); if (n - lastTap < 350) { lastTap = 0; toggleZoom(e.clientX, e.clientY); } else lastTap = n; }
+    }
     stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
-    stage.addEventListener('dblclick', flip);
-    stage.addEventListener('wheel', function (e) { e.preventDefault(); z = clamp(z * (e.deltaY < 0 ? 1.08 : .92), .6, 2.6); draw(); }, { passive: false });
-    V.addEventListener('click', function (e) {
-      var b = e.target.closest('[data-act]'), a = b && b.dataset.act;
-      if (e.target.closest('.v3d-x') || e.target.classList.contains('v3d-bg')) return close();
-      if (a === 'flip') flip(); else if (a === 'in') { z = clamp(z * 1.2, .6, 2.6); draw(); } else if (a === 'out') { z = clamp(z / 1.2, .6, 2.6); draw(); }
-      else if (a === 'reset') tween(0, nearest(ry, 180) % 360 === 0 ? 0 : 180, 1, 500);
-      else if (a === 'info') { var f = file; close(true); setTimeout(function () { var x = document.createElement('button'); x.dataset.card = f; document.body.appendChild(x); window.__raw = 1; x.click(); window.__raw = 0; x.remove(); }, 20); }
-    });
+    stage.addEventListener('wheel', function (e) {
+      e.preventDefault(); var nz = clamp(z * (e.deltaY < 0 ? 1.12 : .89), 1, 3.2);
+      if (nz > 1.05 && z <= 1.05) { rx = 0; ry = nearest(ry, 360); }
+      z = nz; if (z <= 1.05) { tx = ty = 0; } limit(); draw();
+    }, { passive: false });
+    V.addEventListener('click', function (e) { if (e.target.closest('.v3d-x') || e.target.classList.contains('v3d-bg')) close(); });
     document.addEventListener('keydown', function (e) {
       if (V.hidden) return;
-      if (e.key === 'Escape') close(); else if (e.key === ' ') { e.preventDefault(); flip(); }
+      if (e.key === 'Escape') close(); else if (e.key === ' ') { e.preventDefault(); flip(); } else if (e.key === '+' || e.key === '=') toggleZoom(); else if (e.key === '-') { tween(0, nearest(ry, 360), 1, 350, 0, 0); }
       else if (e.key === 'ArrowLeft') { ry -= 12; draw(); } else if (e.key === 'ArrowRight') { ry += 12; draw(); }
       else if (e.key === 'ArrowUp') { rx = clamp(rx + 10, -80, 80); draw(); } else if (e.key === 'ArrowDown') { rx = clamp(rx - 10, -80, 80); draw(); }
     });
@@ -72,7 +71,7 @@
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function nearest(v, step) { return Math.round(v / step) * step; }
   function draw() {
-    card.style.transform = 'rotateX(' + rx + 'deg) rotateY(' + ry + 'deg) scale(' + z + ')';
+    card.style.transform = 'translate(' + tx + 'px,' + ty + 'px) rotateX(' + rx + 'deg) rotateY(' + ry + 'deg) scale(' + z + ')';
     var n = ((ry % 360) + 540) % 360 - 180; /* -180..180 */
     card.style.setProperty('--gx', (50 + clamp(n, -90, 90) * .5) + '%'); card.style.setProperty('--gy', (50 - rx * .5) + '%');
     card.style.setProperty('--gl', Math.max(0, Math.cos((ry % 360) * Math.PI / 180)).toFixed(2));
@@ -86,25 +85,33 @@
     })();
   }
   function stopAnim() { if (anim) { cancelAnimationFrame(anim); anim = 0; } }
-  function tween(trx, try_, tz, ms) {
-    stopAnim(); vx = vy = 0; var s = { x: rx, y: ry, z: z }, t0 = performance.now(); ms = reduce ? 1 : ms;
+  function limit() { var w = pos.offsetWidth * (z - 1) / 2 + 30, h = pos.offsetHeight * (z - 1) / 2 + 30; tx = clamp(tx, -w, w); ty = clamp(ty, -h, h); }
+  function tween(trx, try_, tz, ms, ttx, tty) {
+    stopAnim(); vx = vy = 0; var s = { x: rx, y: ry, z: z, tx: tx, ty: ty }, t0 = performance.now(); ms = reduce ? 1 : ms; ttx = ttx || 0; tty = tty || 0;
     (function step(t) {
       var k = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - k, 3);
-      rx = s.x + (trx - s.x) * e; ry = s.y + (try_ - s.y) * e; z = s.z + (tz - s.z) * e; draw();
+      rx = s.x + (trx - s.x) * e; ry = s.y + (try_ - s.y) * e; z = s.z + (tz - s.z) * e; tx = s.tx + (ttx - s.tx) * e; ty = s.ty + (tty - s.ty) * e; draw();
       if (k < 1) anim = requestAnimationFrame(step); else anim = 0;
     })(t0);
   }
-  function flip() { var side = nearest(ry, 180); tween(0, side + 180, z, 700); }
+  function toggleZoom(px, py) {
+    if (z > 1.2) return tween(0, nearest(ry, 360), 1, 380, 0, 0);
+    var Z = 2.4, r = pos.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    var ox = px == null ? 0 : (px - cx), oy = px == null ? 0 : (py - cy);
+    var w = r.width * (Z - 1) / 2 + 30, h = r.height * (Z - 1) / 2 + 30;
+    tween(0, nearest(ry, 360), Z, 420, clamp(-ox * (Z - 1), -w, w), clamp(-oy * (Z - 1), -h, h));
+  }
+  function flip() { var side = nearest(ry, 180); tween(0, side + 180, z, 700, tx, ty); }
 
   function size() {
-    var h = Math.min(innerHeight * (innerWidth < 700 ? .58 : .72), innerWidth * .86 * 1134 / 638, 780), w = h * 638 / 1134;
+    var h = Math.min(innerHeight * (innerWidth < 700 ? .74 : .86), innerWidth * .9 * 1134 / 638, 940), w = h * 638 / 1134;
     pos.style.width = w + 'px'; pos.style.height = h + 'px';
   }
   function openViewer(f, from) {
     if (!V) build();
     var c = byFile[f]; file = f; thumb = from && from.closest ? from.closest('.card-thumb') || from : null; lastFocus = document.activeElement;
     V.querySelector('.front').src = 'assets/cards/' + f + '.jpg'; V.querySelector('.front').alt = c ? 'Carta ' + c.nome : 'Carta';
-    nameEl.textContent = c ? c.nome : ''; rx = 0; ry = 0; z = 1; vx = vy = 0; size(); draw();
+    rx = 0; ry = 0; z = 1; tx = ty = 0; vx = vy = 0; size(); draw();
     V.hidden = false; document.body.style.overflow = 'hidden'; V.classList.remove('out');
     var r = thumb && thumb.getBoundingClientRect(), p = pos.getBoundingClientRect();
     if (r && !reduce && pos.animate) {
