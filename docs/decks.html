@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Decks da Comunidade · Joano TCG</title>
+<meta name="description" content="Biblioteca de decks de Joano TCG compartilhados pela comunidade.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;500;600;700&family=Lora:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=1797465564">
+</head>
+<body data-page="decks">
+<div class="bg-art" aria-hidden="true"><i style="background-image:url(assets/fundo/cidade-noturna.webp)"></i><i style="background-image:url(assets/fundo/castelo-feno.webp)"></i><i style="background-image:url(assets/fundo/carroca.webp)"></i><i style="background-image:url(assets/fundo/arena-verme.webp)"></i><i style="background-image:url(assets/fundo/estatuas.webp)"></i><i style="background-image:url(assets/fundo/telhados-neblina.webp)"></i><i style="background-image:url(assets/fundo/portal-cristal.webp)"></i><i style="background-image:url(assets/fundo/pixel-art.webp)"></i><i style="background-image:url(assets/fundo/arte-lua.webp)"></i></div>
+<a class="skip" href="#main">Pular para o conteúdo</a>
+<a class="topbar" href="expansao.html">❄ Nova coleção: <b>Joano Especial de Natal</b> já disponível — conheça as 7 cartas →</a>
+<header class="site-header">
+  <a class="brand" href="index.html" aria-label="Joano TCG — início">
+    <img src="assets/logo-joano.png" alt="Joano — Estampas Ilustradas" width="802" height="294">
+  </a>
+  <nav aria-label="Principal"><ul id="menu" class="menu"><li><a href="expansao.html"><span>Expansões</span></a></li><li><a href="galeria.html"><span>Galeria de cartas</span></a></li><li><a href="decks.html" aria-current="page"><span>Decks</span></a></li><li><a href="index.html#como-jogar"><span>Como jogar</span></a></li><li><a href="loja.html"><span>Loja</span></a></li><li><a href="onde-jogar.html"><span>Onde jogar</span></a></li><li class="nav-cta"><a href="representante.html"><span>Revenda na sua loja</span></a></li></ul></nav>
+  <div class="hdr-tools">
+    <a class="tool" id="tool-conta" href="conta.html" aria-label="Minha conta"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><span class="t-label">Entrar</span></a>
+    <a class="tool" href="carrinho.html" aria-label="Meu pedido"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14l-1.2 12H6.2z"/><path d="M9 7a3 3 0 016 0"/></svg><b class="cart-count" hidden>0</b></a>
+  </div>
+  <button class="menu-btn" aria-expanded="false" aria-controls="menu" aria-label="Abrir menu"><i></i><i></i><i></i></button>
+</header>
+<main id="main">
+
+<section class="page-hero compact">
+  <div class="ink ink-a"></div>
+  <h1>DECKS DA COMUNIDADE</h1>
+  <p class="tagline big">Descubra estratégias, conheça os decks que estão em destaque e compartilhe suas combinações com a comunidade.</p>
+</section>
+<section class="section g-tools">
+  <div class="g-bar dk-bar">
+    <input id="dk-q" type="search" placeholder="Buscar deck ou criador…" aria-label="Buscar deck">
+    <select id="dk-sort" aria-label="Ordenar"><option value="recentes">Mais recentes</option><option disabled>Mais populares (em breve, com dados reais)</option><option disabled>Mais utilizados (em breve, com dados reais)</option></select>
+    <select id="dk-f-cat" aria-label="Categoria"><option value="">Categoria: todas</option></select>
+    <select id="dk-f-est" aria-label="Estratégia"><option value="">Estratégia: todas</option></select>
+    <select id="dk-f-fmt" aria-label="Formato de jogo"><option value="">Formato: todos</option></select>
+  </div>
+  <p class="meta" id="dk-count"></p>
+  <p class="meta">Quer ver o seu deck aqui? Em breve a comunidade poderá enviar listas, com foto de perfil e explicação da estratégia, para aprovação antes de publicar.</p>
+</section>
+<section class="section"><ul class="dk-grid" id="dk-grid"></ul></section>
+<div class="dk-modal" id="dk-modal" hidden role="dialog" aria-modal="true" aria-label="Detalhes do deck"><div class="dk-box" id="dk-box"></div></div>
+<script src="js/decks.js?v=1797465564" defer></script>
+<script src="js/deckpage.js?v=1797465564" defer></script>
+
+</main>
+<footer class="site-footer">
+  <div class="foot-grid">
+    <div>
+      <a class="brand" href="index.html"><img src="assets/logo-joano.png" alt="Joano — Estampas Ilustradas" width="802" height="294"></a>
+      <p class="serif">Um card game de duelos, valores e atributos.</p>
+    </div>
+    <ul>
+      <li><a href="index.html">Início</a></li><li><a href="expansao.html">Expansões</a></li><li><a href="galeria.html">Galeria de cartas</a></li><li><a href="decks.html">Decks</a></li><li><a href="index.html#como-jogar">Como jogar</a></li><li><a href="loja.html">Loja</a></li><li><a href="onde-jogar.html">Onde jogar</a></li><li><a href="representante.html">Revenda na sua loja</a></li>
+    </ul>
+    <p class="fine">Personagens e artes © Joano / Edme Neto.<br>Siga no Instagram: <a href="https://www.instagram.com/joanotcg/" target="_blank" rel="noopener">@joanotcg</a></p>
+  </div>
+</footer>
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-label="Detalhes da carta">
+  <div class="modal-box"><button class="modal-x" aria-label="Fechar">×</button><div id="modal-body"></div></div>
+</div>
+<script src="js/config.js?v=1797465564"></script>
+<script src="js/products.js?v=1797465564"></script>
+<script src="js/cards.js?v=1797465564"></script>
+<script src="js/main.js?v=1797465564"></script>
+<script src="js/cards3d.js?v=1797465564"></script>
+<script src="js/shop.js?v=1797465564"></script>
+</body>
+</html>

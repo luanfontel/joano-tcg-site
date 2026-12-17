@@ -41,6 +41,7 @@ open(S + '/js/cards.js', 'w').write('window.CARDS = ' + json.dumps(data, ensure_
 
 NAV = [('expansao.html', 'Expansões', None),
        ('galeria.html', 'Galeria de cartas', None),
+       ('decks.html', 'Decks', None),
        ('index.html#como-jogar', 'Como jogar', None),
        ('loja.html', 'Loja', None),
        ('onde-jogar.html', 'Onde jogar', None),
@@ -110,6 +111,7 @@ def page(fname, title, body, desc):
 <script src="js/products.js?v={VER}"></script>
 <script src="js/cards.js?v={VER}"></script>
 <script src="js/main.js?v={VER}"></script>
+<script src="js/cards3d.js?v={VER}"></script>
 <script src="js/shop.js?v={VER}"></script>
 </body>
 </html>'''
@@ -302,6 +304,54 @@ galeria = f'''
   <p class="meta" id="g-count"></p>
 </section>
 {gsec}
+'''
+
+
+# ------------------------------------------------------------- DECKS DA COMUNIDADE
+# Estrutura de cadastro (futuro: envio pela comunidade, upload de foto, aprovacao antes de publicar):
+# id, nome, capa (arquivo da carta), criador{nome,foto}, resumo, descricao, cartas[{arquivo,qtd}],
+# categoria, estrategia, formato, publicado, atualizado, status (publicado | rascunho | demonstracao)
+def _pick(tipo, n):
+    seen, out = set(), []
+    for c in cards:
+        if c['tipo'] == tipo and c['versao'].startswith('Ver. 1.0') and (c['categoria'] or '-') not in seen:
+            seen.add(c['categoria'] or '-'); out.append(c['arquivo'])
+        if len(out) == n: break
+    for c in cards:
+        if len(out) == n: break
+        if c['tipo'] == tipo and c['versao'].startswith('Ver. 1.0') and c['arquivo'] not in out: out.append(c['arquivo'])
+    return out
+_pers, _efe = _pick('Personagem', 10), _pick('Efeito', 10)
+DECKS = [{
+    'id': 'deck-experimental', 'nome': 'Deck Experimental', 'capa': _pers[0],
+    'criador': {'nome': 'Treinador da Comunidade', 'foto': 'assets/avatar-demo.svg'},
+    'resumo': 'Deck de exemplo para mostrar como as cartas são organizadas e apresentadas na plataforma.',
+    'descricao': 'Este é um deck experimental criado para demonstrar como as cartas podem ser organizadas e apresentadas na plataforma. A ideia é construir uma estratégia equilibrada, com personagens principais, cartas de apoio e recursos para manter o ritmo da partida.',
+    'cartas': [{'arquivo': a, 'qtd': 1} for a in _pers + _efe],
+    'categoria': 'Demonstração', 'estrategia': 'Equilibrado', 'formato': 'Partida rápida (20 cartas)',
+    'publicado': '2026-12-16', 'atualizado': '2026-12-16', 'status': 'demonstracao'}]
+open(S + '/js/decks.js', 'w').write('window.DECKS = ' + json.dumps(DECKS, ensure_ascii=False) + ';\n')
+decks = f'''
+<section class="page-hero compact">
+  <div class="ink ink-a"></div>
+  <h1>DECKS DA COMUNIDADE</h1>
+  <p class="tagline big">Descubra estratégias, conheça os decks que estão em destaque e compartilhe suas combinações com a comunidade.</p>
+</section>
+<section class="section g-tools">
+  <div class="g-bar dk-bar">
+    <input id="dk-q" type="search" placeholder="Buscar deck ou criador…" aria-label="Buscar deck">
+    <select id="dk-sort" aria-label="Ordenar"><option value="recentes">Mais recentes</option><option disabled>Mais populares (em breve, com dados reais)</option><option disabled>Mais utilizados (em breve, com dados reais)</option></select>
+    <select id="dk-f-cat" aria-label="Categoria"><option value="">Categoria: todas</option></select>
+    <select id="dk-f-est" aria-label="Estratégia"><option value="">Estratégia: todas</option></select>
+    <select id="dk-f-fmt" aria-label="Formato de jogo"><option value="">Formato: todos</option></select>
+  </div>
+  <p class="meta" id="dk-count"></p>
+  <p class="meta">Quer ver o seu deck aqui? Em breve a comunidade poderá enviar listas, com foto de perfil e explicação da estratégia, para aprovação antes de publicar.</p>
+</section>
+<section class="section"><ul class="dk-grid" id="dk-grid"></ul></section>
+<div class="dk-modal" id="dk-modal" hidden role="dialog" aria-modal="true" aria-label="Detalhes do deck"><div class="dk-box" id="dk-box"></div></div>
+<script src="js/decks.js?v={VER}" defer></script>
+<script src="js/deckpage.js?v={VER}" defer></script>
 '''
 
 # ------------------------------------------------------------- EXPANSÃO
@@ -578,6 +628,7 @@ pages = {
     'loja.html': ('Loja', loja, 'Loja do Joano TCG.'),
     'onde-jogar.html': ('Onde Jogar', onde, 'Onde jogar Joano TCG.'),
     'galeria.html': ('Galeria de cartas', galeria, 'Todas as cartas de Joano TCG, por expansão.'),
+    'decks.html': ('Decks da Comunidade', decks, 'Biblioteca de decks de Joano TCG compartilhados pela comunidade.'),
     'carrinho.html': ('Meu pedido', carrinho, 'Seu pedido Joano TCG.'),
     'checkout.html': ('Finalizar pedido', checkout, 'Finalizar pedido Joano TCG.'),
     'entrar.html': ('Entrar', entrar, 'Entrar ou criar conta.'),
