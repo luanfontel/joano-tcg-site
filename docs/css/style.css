@@ -460,7 +460,7 @@ html{font-size:clamp(16px,.5vw + 10px,21px)}
 /* sliders laterais: sem moldura, só a carta brilhando */
 .side-slider{background:none!important;border:0!important;overflow:visible;border-radius:0;perspective:1000px}
 .side-slider .hs-slide{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.9rem;padding:.2rem}
-.side-slider .card-thumb{height:auto;width:auto;max-width:100%;max-height:calc(100% - 3.4rem);aspect-ratio:638/1134;flex:0 1 auto;min-height:0}
+.side-slider .card-thumb{height:auto;width:auto;max-width:100%;max-height:calc(100% - 3.4rem);aspect-ratio:58/100;flex:0 1 auto;min-height:0}
 .side-slider .card-thumb img{height:100%;width:auto;max-width:100%;object-fit:cover}
 .side-slider p{color:#fff}
 
@@ -514,7 +514,7 @@ body{background:transparent}
 /* banner principal = mesma altura das cartas, tudo alinhado */
 @media (min-width:901px){
   .home-top{--cw:clamp(130px,12.5vw,290px);grid-template-columns:minmax(0,1fr) repeat(3,var(--cw));align-items:stretch}
-  .home-top .side-slider{aspect-ratio:638/1134;width:var(--cw);min-height:0}
+  .home-top .side-slider{aspect-ratio:58/100;width:var(--cw);min-height:0}
   .home-top .main-slider{min-height:0;height:100%}
   .side-slider .hs-slide{padding:0;display:block}
   .side-slider .card-thumb{width:100%;height:100%;max-height:none;aspect-ratio:auto}
@@ -527,7 +527,7 @@ body{background:transparent}
 }
 @media (min-width:901px) and (max-width:1499px){.hs-copy .serif{display:none}}
 @media (max-width:900px){
-  .side-slider{aspect-ratio:638/1134;height:auto!important}
+  .side-slider{aspect-ratio:58/100;height:auto!important}
   .side-slider .hs-slide{padding:0;display:block}
   .side-slider .card-thumb{width:100%;height:100%;max-height:none;aspect-ratio:auto}
   .side-slider .card-thumb img{width:100%;height:100%;object-fit:cover}
@@ -794,3 +794,6 @@ body{background:transparent}
 .ps-count{position:absolute;right:1rem;bottom:.8rem;z-index:3;background:#07070bb3;padding:.15rem .6rem;font:600 .9rem var(--body);color:#fff}
 @media (max-width:700px){.photo-slider{aspect-ratio:4/5}.ps-nav{width:38px;height:52px}}
 @media (max-width:1100px){body[data-page="onde-jogar"] .tn-grid{grid-template-columns:1fr}body[data-page="onde-jogar"] .tn-home{min-height:300px}}
+/* proporção real da carta: 5,8 cm x 10 cm */
+.v3d-card .front{object-fit:fill}
+.v3d-card .back{object-fit:cover}
