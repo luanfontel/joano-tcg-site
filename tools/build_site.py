@@ -167,7 +167,7 @@ d6_faces = ''.join(f'<div class="f f{n}">' + ''.join(f'<i style="grid-area:{(k-1
 dice_html = ''.join(f'<li data-n="{n}"><span class="die">{n}</span><b>{s}</b><em>{l}</em></li>' for n, s, l in dice)
 
 feat = [('Fácil de aprender', 'Cinco passos por turno e regras que cabem em um vídeo de três minutos.'),
-        ('Duelos rápidos', 'Partida rápida com deck de 20 cartas, ou partida longa com 50.'),
+        ('Duelos rápidos', 'Partida rápida com deck de 20 cartas.'),
         ('Guerreiros e armas', 'Humanos, Étheris, Animais e Corpo-Vazios, com classes e habilidades próprias.'),
         ('Colecionável', 'Cartas comuns, raras, full art, pixel art e promocionais de lojas parceiras.'),
         ('Valor e risco', 'Quem vence leva pontos iguais ao valor do guerreiro derrotado — mas o vencedor também sai do campo.'),
@@ -261,7 +261,7 @@ home = f'''
     <ul class="dice">{dice_html}</ul>
   </div>
   <div class="win-row">
-    <div><b>10</b><span>pontos para vencer<br>partida rápida · deck de 20</span></div>
+    <div><b>10</b><span>pontos para vencer<br>modo simplificado · deck de 20</span></div>
     <div><b>20</b><span>pontos para vencer<br>partida longa · deck de 50</span></div>
     <div><b>0</b><span>guerreiros na mão do oponente<br>e você vence na hora</span></div>
   </div>
@@ -653,9 +653,9 @@ onde = f'''
   {sec_head('Jogue em casa', 'Tudo o que precisa')}
   <div class="home-play">
     <ol class="reveal">
-      <li><b>Monte o deck.</b> 20 cartas para partida rápida, 50 para partida longa.</li>
+      <li><b>Monte o deck.</b> 20 cartas, no modo simplificado.</li>
       <li><b>Compre 7 cartas</b> e role o dado no primeiro turno.</li>
-      <li><b>Duele</b> até chegar a 10 pontos (rápida) ou 20 (longa) — ou até o oponente ficar sem guerreiros.</li>
+      <li><b>Duele</b> até chegar a 10 pontos — ou até o oponente ficar sem guerreiros.</li>
     </ol>
     <a class="btn btn-red" href="index.html#como-jogar">Ver as regras completas</a>
   </div>
@@ -734,6 +734,9 @@ comojogar = f'''
 {howto_block}
 <script src="js/montador.js?v={VER}" defer></script>
 '''
+
+# Página principal: só o modo simplificado (deck de 20). A página Como jogar já copiou o bloco acima.
+home = home.replace('    <div><b>20</b><span>pontos para vencer<br>partida longa · deck de 50</span></div>\n', '', 1)
 pages = {
     'index.html': ('Início', home, 'Joano TCG — card game de duelos entre guerreiros.'),
     'expansao.html': ('Joano Especial de Natal', expansao, 'Expansão atual do Joano TCG: Joano Especial de Natal.'),
