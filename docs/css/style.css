@@ -844,3 +844,14 @@ img[src*="assets/cards/"]{aspect-ratio:638/1134;object-fit:fill}
 @keyframes promoPulse{50%{filter:drop-shadow(0 0 16px #fff) drop-shadow(0 0 40px #e8505b)}}
 .promo-row li.glow .card-thumb{animation:promoPulse 1.2s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.promo-row li.glow .card-thumb{animation:none}}
+/* banner principal: texto compacto e centrado na vertical, sem estourar a altura */
+@media (min-width:901px){
+.main-slider .hs-slide{display:flex;align-items:center}
+.main-slider .hs-copy{max-width:52%;gap:.9vw;padding-left:2.2vw}
+.main-slider .hs-copy h1{font-size:clamp(1.8rem,3.5vw,5rem)!important;line-height:.92}
+.main-slider .hs-copy .serif{font-size:clamp(.9rem,1.15vw,1.5rem);margin:0}
+.main-slider .hs-copy .badge{font-size:clamp(.65rem,.75vw,1rem)}
+.main-slider .hs-copy .btn{padding:.7vw 1.8vw;font-size:clamp(.8rem,.95vw,1.2rem)}
+.main-slider .hs-dots{left:auto;right:1.2vw;bottom:.9vw}.main-slider .hs-dots button{width:2.2vw;height:.45vw;min-height:5px}
+.hero-big{width:31%;right:4%}
+}

@@ -195,8 +195,8 @@ home = f'''
       <img class="hs-art" src="assets/arte/grande-cristal.webp" alt="" aria-hidden="true"><div class="hs-shade"></div>
       <div class="hs-copy">
         <p class="badge static">Expansão atual</p>
-        <h1>A EXPANSÃO DE NATAL <em>JÁ ESTÁ DISPONÍVEL</em> COM 7 CARTAS NOVAS</h1>
-        <p class="serif">Joano Especial de Natal: irmãos caçadores, sequestradores, floristas e um aprendiz de valor zero.</p>
+        <h1>JOANO ESPECIAL<br>DE <em>NATAL</em></h1>
+        <p class="serif">7 cartas novas já disponíveis</p>
         <div class="cta-row"><a class="btn btn-red" href="expansao.html">Ver as cartas</a><a class="btn btn-ghost" href="loja.html">Comprar</a></div>
       </div>
       <div class="hero-big" aria-hidden="true"><img class="hb1" src="assets/cards/ryzu-e-gora.jpg" alt=""><img class="hb2" src="assets/verso.jpg?v=2" alt=""></div>
@@ -205,8 +205,8 @@ home = f'''
       <img class="hs-art" src="assets/arte/maldita-caixa.webp" alt="" aria-hidden="true"><div class="hs-shade"></div>
       <div class="hs-copy">
         <p class="badge static">Loja oficial</p>
-        <h1>BOOSTERS, PACK BOX E <em>JOANO PARTY</em> NA NOSSA LOJA</h1>
-        <p class="serif">Monte seu baralho e jogue com a família e os amigos. Compre direto pelo site.</p>
+        <h1>BOOSTERS E<br><em>JOANO PARTY</em></h1>
+        <p class="serif">Compre direto pelo site</p>
         <div class="cta-row"><a class="btn btn-red" href="loja.html">Ir para a loja</a></div>
       </div>
       <div class="hs-prods" aria-hidden="true"><img src="assets/produtos/super-pack.webp?v=2" alt=""><img src="assets/produtos/joano-party.webp?v=2" alt=""></div>
@@ -215,8 +215,8 @@ home = f'''
       <img class="hs-art" src="assets/arte/viola.webp" alt="" aria-hidden="true"><div class="hs-shade"></div>
       <div class="hs-copy">
         <p class="badge static">Comunidade</p>
-        <h1>JOGUE NAS <em>LOJAS PARCEIRAS</em> E GANHE CARTAS PROMOCIONAIS</h1>
-        <p class="serif">Campeonatos semanais com cartas exclusivas de Ryzu, Cão Bola Marrom e Joano.</p>
+        <h1>JOGUE NAS<br><em>LOJAS PARCEIRAS</em></h1>
+        <p class="serif">Ganhe cartas promocionais exclusivas</p>
         <div class="cta-row"><a class="btn btn-red" href="onde-jogar.html">Onde jogar</a><a class="btn btn-ghost" href="#como-jogar">Como jogar</a></div>
       </div>
       <div class="hs-prods" aria-hidden="true"><img src="assets/cards/toon-ryzu-copia.jpg" alt=""><img src="assets/cards/toon-joano-teste-copia.jpg" alt=""></div>
