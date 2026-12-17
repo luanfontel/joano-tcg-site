@@ -907,3 +907,16 @@ img[src*="assets/cards/"]{aspect-ratio:638/1134;object-fit:fill}
 @keyframes hintPulse{50%{opacity:.4}}
 @media (prefers-reduced-motion:reduce){.d6,.d6-hint{animation:none}}
 .d6-wrap{gap:1.6rem}.d6-hint{position:relative;z-index:2;text-shadow:0 0 8px #000,0 0 14px #000}
+
+/* ===== ONDE JOGAR: mapa fixo + lista ligada ===== */
+.map-split{display:grid;grid-template-columns:1.25fr 1fr;gap:1.6rem;align-items:start}
+.map-col{position:sticky;top:90px}
+.map-col .store-map{height:min(68vh,640px);min-height:360px;border-radius:var(--r)}
+.store-list{list-style:none;margin:0;padding:0;display:grid;gap:.9rem}
+.store.sl{display:grid;grid-template-columns:52px 1fr;gap:.9rem;align-items:start;cursor:pointer;border:1.5px solid var(--line);background:#12142299;border-radius:var(--r);padding:1rem 1.1rem;transition:border-color .25s,box-shadow .25s}
+.store.sl:hover,.store.sl.on,.store.sl:focus-visible{border-color:var(--red);box-shadow:var(--glow);outline:none}
+.store.sl.on{background:#e8505b1f}
+.sl .label-bar{margin:0 0 .3rem;display:inline-block;padding:.15rem .6rem;font-size:.8rem}
+.sl h3{margin:0 0 .2rem}.sl p{margin:.15rem 0;font-size:.95rem}
+.sl-act{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;margin-top:.6rem}
+@media (max-width:900px){.map-split{grid-template-columns:1fr}.map-col{position:sticky;top:64px;z-index:5;background:var(--ink,#07070b);padding-bottom:.4rem}.map-col .store-map{height:38vh;min-height:240px}.map-note{display:none}}

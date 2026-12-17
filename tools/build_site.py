@@ -561,7 +561,7 @@ STORES = [('Hey! Hero Geek Store', 'heyheropokestore', 'Travessa Mauriti, 1426, 
 COORDS = {'heyheropokestore': (-1.4291032, -48.4707157), 'hitlegendsbelem': (-1.4549349, -48.4873763), 'verobrick': (-1.4475285, -48.4662336),
           'supracards_': (-1.4022386, -48.4493434), 'imperiumcard.games': (-1.4461525, -48.4870308), 'corujao.geek': (-1.4581865, -48.489231)}
 MAP_DATA = json.dumps([{'n': n, 'a': a, 'ig': h, 'p': COORDS[h]} for n, h, a, d in STORES], ensure_ascii=False)
-st_html = ''.join(f'<li class="store reveal"><img class="gc-logo" src="assets/lojas/{h}.jpg" alt="Logo {html.escape(n)}" width="52" height="52" loading="lazy"><div class="label-bar">Belém · PA</div><h3>{n}</h3><p class="addr">{a}</p><p>{d}</p>{ig(h)}</li>' for n, h, a, d in STORES)
+st_html = ''.join(f'<li class="store sl" data-i="{i}" tabindex="0"><img class="gc-logo" src="assets/lojas/{h}.jpg" alt="Logo {html.escape(n)}" width="52" height="52" loading="lazy"><div class="sl-body"><div class="label-bar">Belém · PA</div><h3>{n}</h3><p class="addr">{a}</p><p>{d}</p><div class="sl-act"><a class="btn btn-red btn-sm" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination={COORDS[h][0]},{COORDS[h][1]}">Como chegar</a>{ig(h)}</div></div></li>' for i, (n, h, a, d) in enumerate(STORES))
 ev_html = tn_home
 onde = f'''
 <section class="section first tourneys">
@@ -570,18 +570,25 @@ onde = f'''
 </section>
 <section class="section">
   {sec_head('Lojas com Joano', 'Onde jogar em Belém')}
-  <div id="map" class="store-map" role="region" aria-label="Mapa das lojas em Belém"></div>
-  <p class="meta map-note">Toque num pin para ver a loja. A posição da Supra Cards (Marambaia) é aproximada.</p>
+  <div class="map-split">
+  <div class="map-col"><div id="map" class="store-map" role="region" aria-label="Mapa das lojas em Belém"></div>
+  <p class="meta map-note">Clique numa loja da lista para vê-la no mapa. A posição da Supra Cards (Marambaia) é aproximada.</p></div>
+  <ul class="store-list">{st_html}</ul>
+  </div>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
   (function(){{ var D={MAP_DATA}; function go(){{ if(!window.L) return setTimeout(go,100);
     var map=L.map('map',{{scrollWheelZoom:false}}); L.tileLayer('https://tile.openstreetmap.org/{{z}}/{{x}}/{{y}}.png',{{maxZoom:19,attribution:'&copy; OpenStreetMap'}}).addTo(map);
     var ic=L.divIcon({{className:'pin',html:'<span></span>',iconSize:[26,34],iconAnchor:[13,34],popupAnchor:[0,-30]}}), b=[];
-    D.forEach(function(s){{ b.push(s.p); L.marker(s.p,{{icon:ic}}).addTo(map).bindPopup('<b>'+s.n+'</b><br>'+s.a+'<br><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+s.p[0]+','+s.p[1]+'">Como chegar</a> · <a target="_blank" rel="noopener" href="https://www.instagram.com/'+s.ig+'/">@'+s.ig+'</a>'); }});
-    map.fitBounds(b,{{padding:[40,40]}}); map.on('focus',function(){{map.scrollWheelZoom.enable()}}); }} go(); }})();
+    var M=[]; D.forEach(function(s,i){{ b.push(s.p); var mk=L.marker(s.p,{{icon:ic}}); M.push(mk); mk.addTo(map).bindPopup('<b>'+s.n+'</b><br>'+s.a+'<br><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+s.p[0]+','+s.p[1]+'">Como chegar</a> · <a target="_blank" rel="noopener" href="https://www.instagram.com/'+s.ig+'/">@'+s.ig+'</a>'); }});
+    map.fitBounds(b,{{padding:[40,40]}});
+    var items=[].slice.call(document.querySelectorAll('.sl'));
+    function sel(i,fly){{ items.forEach(function(e,k){{e.classList.toggle('on',k===i)}}); if(fly){{ map.flyTo(D[i].p,16,{{duration:.8}}); M[i].openPopup(); }} }}
+    items.forEach(function(e,i){{ e.addEventListener('click',function(ev){{ if(ev.target.closest('a')) return; sel(i,true); }}); e.addEventListener('keydown',function(ev){{ if(ev.key==='Enter') sel(i,true); }}); }});
+    M.forEach(function(m,i){{ m.on('click',function(){{ sel(i,false); items[i].scrollIntoView({{block:'nearest',behavior:'smooth'}}); }}); }}); map.on('focus',function(){{map.scrollWheelZoom.enable()}}); }} go(); }})();
   </script>
-  <ul class="store-grid">{st_html}</ul>
+
 </section>
 <section class="section">
   {sec_head('Compre online', 'Loja parceira')}
