@@ -1335,3 +1335,8 @@ body:has(#ct) main{padding:0!important;margin:0!important;max-width:none!importa
 .ct-p>*{position:relative;z-index:1}
 .ct-p>.ct-wm{position:absolute;z-index:0}
 .ct-wm{width:82%;max-width:340px;opacity:.14;mix-blend-mode:normal;filter:brightness(0)}
+
+/* dado 3D (dice-box): camada transparente sobre o contador */
+.ct-fly{display:block!important;background:none!important;perspective:none;pointer-events:none}
+.ct-fly canvas{width:100%!important;height:100%!important;display:block;pointer-events:none}
+.ct-fres{position:fixed!important;left:50%;top:auto!important;bottom:26%;transform:translateX(-50%);z-index:95;pointer-events:none;white-space:nowrap}

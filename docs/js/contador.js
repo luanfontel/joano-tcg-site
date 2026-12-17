@@ -44,27 +44,39 @@
         if (t === 'roll') roll();
     if (a.dataset.goal) { S.goal = +a.dataset.goal; paint(); }
   });
-  var TGT = { 1: [0, 0], 2: [0, -90], 3: [90, 0], 4: [-90, 0], 5: [0, 90], 6: [0, 180] };
-  var rolling = false, lastHit = 0;
+  /* dado 3D com física (dice-box, tema "diceOfRolling" vermelho rochoso) */
+  var CDN = 'https://cdn.jsdelivr.net/npm/@3d-dice/', box = null, boxP = null, rolling = false;
+  function loadBox() {
+    if (boxP) return boxP;
+    boxP = import(CDN + 'dice-box@1.1.3/dist/dice-box.es.min.js').then(function (m) {
+      var B = m.default, d = new B({ container: '#ct-fly', assetPath: '/assets/', origin: CDN + 'dice-box@1.1.3/dist', theme: 'diceOfRolling',
+        externalThemes: { diceOfRolling: CDN + 'dice-themes@0.2.1/themes/diceOfRolling' }, scale: 11, gravity: 2, throwForce: 6, spinForce: 6, startingHeight: 9, settleTimeout: 4000, offscreen: false });
+      return d.init().then(function () { box = d; return d; });
+    }).catch(function () { boxP = null; return null; });
+    return boxP;
+  }
+  function pick(res) { try { var g = res[0]; return +(g.rolls && g.rolls[0] ? g.rolls[0].value : g.value); } catch (e) { return NaN; } }
+  function light(n) {
+    var res = $('#ct-fres'); lastHit = n;
+    $$('.ct-ab li').forEach(function (l) { l.classList.toggle('hit', +l.dataset.n === n); });
+    res.textContent = ATTR[n][1]; res.classList.add('show'); buzz([30, 40, 30]);
+  }
+  var lastHit = 0;
   function roll() {
     if (rolling) return; rolling = true;
-    var n = 1 + Math.floor(Math.random() * 6), fly = $('#ct-fly'), cube = $('#ct-cube'), res = $('#ct-fres');
-    $$('.ct-ab li').forEach(function (l) { l.classList.remove('hit'); });
-    res.textContent = ''; res.className = 'ct-fres';
-    fly.classList.remove('go'); cube.style.transition = 'none'; cube.style.transform = 'rotateX(' + (TGT[lastHit || 1][0]) + 'deg) rotateY(' + (TGT[lastHit || 1][1]) + 'deg)';
-    void cube.offsetWidth;
-    fly.classList.add('on', 'go');
-    cube.style.transition = 'transform 1.5s cubic-bezier(.2,.7,.2,1)';
-    cube.style.transform = 'rotateX(' + (1080 + TGT[n][0]) + 'deg) rotateY(' + (1440 + TGT[n][1]) + 'deg) rotateZ(360deg)';
-    var iv = setInterval(function () { buzz(8); }, 120);
-    setTimeout(function () {
-      clearInterval(iv); lastHit = n; buzz([30, 40, 30]);
-      cube.style.transition = 'none'; cube.style.transform = 'rotateX(' + TGT[n][0] + 'deg) rotateY(' + TGT[n][1] + 'deg)';
-      $$('.ct-ab li[data-n="' + n + '"]').forEach(function (l) { l.classList.add('hit'); });
-      res.textContent = ATTR[n][1]; res.className = 'ct-fres show';
-    }, 1550);
-    setTimeout(function () { fly.classList.remove('on', 'go'); rolling = false; }, 3000);
+    var res = $('#ct-fres'); res.classList.remove('show'); $$('.ct-ab li').forEach(function (l) { l.classList.remove('hit'); });
+    $('#ct-fly').classList.add('on');
+    var iv = setInterval(function () { buzz(8); }, 150);
+    loadBox().then(function (d) {
+      if (!d) { var n = 1 + Math.floor(Math.random() * 6); return n; }
+      d.clear(); return d.roll('1d6').then(pick);
+    }).then(function (n) {
+      clearInterval(iv); if (!(n >= 1 && n <= 6)) n = 1 + Math.floor(Math.random() * 6);
+      light(n);
+      setTimeout(function () { if (box) box.clear(); $('#ct-fly').classList.remove('on'); res.classList.remove('show'); rolling = false; }, 2600);
+    });
   }
+  window.addEventListener('load', function () { setTimeout(loadBox, 800); });
   if ('wakeLock' in navigator) { try { navigator.wakeLock.request('screen').catch(function () {}); } catch (e) {} }
   paint();
 })();
