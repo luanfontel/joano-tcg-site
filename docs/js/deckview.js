@@ -10,6 +10,21 @@
   var lines = d.cartas.map(function (c) { return { c: byFile[c.arquivo] || { nome: c.arquivo, tipo: '?' }, q: c.qtd, f: c.arquivo }; });
   var total = lines.reduce(function (n, l) { return n + l.q; }, 0);
   function count(fn) { var m = {}, o = []; lines.forEach(function (l) { var k = fn(l); if (k == null || k === '') return; if (!(k in m)) { m[k] = 0; o.push(k); } m[k] += l.q; }); return o.map(function (k) { return [k, m[k]]; }); }
+  /* Regras de montagem do deck de 20 cartas */
+  function checkDeck() {
+    var rows = [], one = function (c) { return /somente uma c[óo]pia/i.test([c.efeito, c.habilidade, c.requisito].join(' ')); };
+    var sumV = function (fn) { return lines.reduce(function (n, l) { return n + (l.c.tipo === 'Personagem' && fn(Number(l.c.valor)) ? l.q : 0); }, 0); };
+    var over = lines.filter(function (l) { return l.q > (one(l.c) ? 1 : 3); });
+    var v2 = sumV(function (v) { return v === 2; }), v3 = sumV(function (v) { return v === 3; }), v45 = sumV(function (v) { return v === 4 || v === 5; }), v1 = sumV(function (v) { return v === 1; });
+    rows.push([total === 20, 'Total de 20 cartas', total + ' de 20']);
+    rows.push([!over.length, 'Até 3 cópias de cada carta', over.length ? over.map(function (l) { return l.c.nome + ' (' + l.q + 'x)'; }).join(', ') : 'tudo certo']);
+    rows.push([v2 <= 10, 'Valor 2: no máximo 10 cartas', v2 + ' de 10']);
+    rows.push([v3 <= 2, 'Valor 3: no máximo 2 cartas', v3 + ' de 2']);
+    rows.push([v45 <= 1, 'Valor 4 ou 5: no máximo 1 carta', v45 + ' de 1']);
+    return { ok: rows.every(function (r) { return r[0]; }), rows: rows, v1: v1 };
+  }
+  var chkR = checkDeck();
+  var rulesBox = '<section class="dv-box dv-rules ' + (chkR.ok ? 'ok' : 'bad') + '"><h2 class="dv-lab">Regras do deck de 20 <small>' + (chkR.ok ? 'deck válido' : 'há problemas') + '</small></h2><ul>' + chkR.rows.map(function (r) { return '<li class="' + (r[0] ? 'y' : 'n') + '"><b>' + (r[0] ? '✓' : '✕') + '</b><span>' + esc(r[1]) + '<small>' + esc(r[2]) + '</small></span></li>'; }).join('') + '<li class="i"><b>∞</b><span>Valor 1: sem limite<small>' + chkR.v1 + ' no deck</small></span></li><li class="i"><b>∞</b><span>Efeitos e itens: sem limite<small>salvo se a carta disser o contrário</small></span></li></ul></section>';
   var tipos = count(function (l) { return l.c.tipo === 'Personagem' ? 'Personagens' : l.c.tipo === 'Efeito' ? 'Efeitos' : 'Outras'; });
   var cats = count(function (l) { return l.c.categoria; }).sort(function (a, b) { return b[1] - a[1]; });
   var vals = count(function (l) { return l.c.tipo === 'Personagem' && l.c.valor != null ? l.c.valor : null; }).sort(function (a, b) { return a[0] - b[0]; });
@@ -38,7 +53,7 @@
     '<section class="dv-box"><h2 class="dv-lab">Estratégia do criador</h2><p>' + esc(d.descricao) + '</p></section>' +
     '<section class="dv-box" id="dv-hand" hidden><h2 class="dv-lab">Mão de teste <small>7 cartas sorteadas do deck</small></h2><ul class="dv-cards dv-hand-l" id="dv-hand-l"></ul><button class="btn btn-ghost" data-act="hand">Comprar outra mão</button></section>' +
     '<div class="dv-cols"><main class="dv-main"><div class="dv-head"><h2 class="dv-lab">Deck principal <small>(' + total + ' cartas)</small></h2><div class="dv-toggle" role="group" aria-label="Modo de exibição"><button class="on" data-view="img">Imagens</button><button data-view="tab">Tabela</button></div></div><div id="dv-list">' + imagesView() + '</div></main>' +
-    '<aside class="dv-side"><section class="dv-box"><h2 class="dv-lab">Tipos de carta</h2>' + bars(tipos) + '</section>' +
+    '<aside class="dv-side">' + rulesBox + '<section class="dv-box"><h2 class="dv-lab">Tipos de carta</h2>' + bars(tipos) + '</section>' +
     (cats.length ? '<section class="dv-box"><h2 class="dv-lab">Categorias</h2>' + bars(cats) + '</section>' : '') +
     (vals.length ? '<section class="dv-box"><h2 class="dv-lab">Curva de valor <small>personagens</small></h2>' + bars(vals, 'Valor') + '</section>' : '') +
     (others.length ? '<section class="dv-box"><h2 class="dv-lab">Outros decks</h2><ul class="dv-oth">' + others.map(function (o) { return '<li><a href="deck.html#' + encodeURIComponent(o.id) + '">' + esc(o.nome) + '<small>' + esc(o.criador.nome) + '</small></a></li>'; }).join('') + '</ul></section>' : '') +

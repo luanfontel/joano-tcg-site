@@ -346,6 +346,20 @@ decks = f'''
   <h1>DECKS DA COMUNIDADE</h1>
   <p class="tagline big">Descubra estratégias, conheça os decks que estão em destaque e compartilhe suas combinações com a comunidade.</p>
 </section>
+<section class="section dk-rules">
+  <details class="rules" open>
+    <summary>Como montar um deck de 20 cartas <small>regras oficiais</small></summary>
+    <ul class="rules-grid">
+      <li><b>20</b><span>cartas no deck</span></li>
+      <li><b>até 3</b><span>cópias de cada carta</span></li>
+      <li><b>∞</b><span>cartas de valor 1<br>sem limite</span></li>
+      <li><b>10</b><span>cartas de valor 2<br>no máximo</span></li>
+      <li><b>2</b><span>cartas de valor 3<br>no máximo</span></li>
+      <li><b>1</b><span>carta de valor 4 ou 5<br>no máximo</span></li>
+    </ul>
+    <p class="rules-note">Efeitos e itens não têm limite de quantidade, a menos que a carta diga o contrário (por exemplo, “Somente uma cópia por deck”).</p>
+  </details>
+</section>
 <section class="section g-tools">
   <div class="g-bar dk-bar">
     <input id="dk-q" type="search" placeholder="Buscar deck ou criador…" aria-label="Buscar deck">

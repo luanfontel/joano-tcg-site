@@ -943,3 +943,21 @@ img[src*="assets/cards/"]{aspect-ratio:638/1134;object-fit:fill}
 .d6{--s:clamp(150px,13vw,230px)}
 .d6.d6-3d .cube{display:none}
 .d6 .d6-gl{display:block;width:100%;height:100%}
+
+/* ===== Regras de montagem do deck ===== */
+.dk-rules{padding-bottom:0}
+.rules{border:1.5px solid var(--line);border-radius:var(--r);background:#12142299;padding:1rem 1.4rem}
+.rules summary{cursor:pointer;font:400 clamp(1.4rem,2vw,2.2rem) var(--display);list-style:none}
+.rules summary::-webkit-details-marker{display:none}.rules summary small{font:600 .8rem var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin-left:.8rem}
+.rules summary:after{content:"−";float:right;color:var(--red)}.rules:not([open]) summary:after{content:"+"}
+.rules-grid{list-style:none;margin:1rem 0 .6rem;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.8rem}
+.rules-grid li{border:1.5px solid var(--line);border-radius:14px;padding:.9rem 1rem;display:grid;gap:.2rem;transition:border-color .25s,box-shadow .25s}
+.rules-grid li:hover{border-color:var(--red);box-shadow:var(--glow)}
+.rules-grid b{font:400 clamp(2rem,3vw,3.2rem)/1 var(--display);color:var(--red)}.rules-grid span{font-size:1rem;color:#dcdcea;line-height:1.2}
+.rules-note{color:var(--mute);font-size:.95rem;margin:0}
+.dv-rules ul{list-style:none;margin:0;padding:0;display:grid;gap:.5rem}
+.dv-rules li{display:flex;gap:.7rem;align-items:flex-start}
+.dv-rules li b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;flex:none;font-size:.85rem;background:#3a3d5e}
+.dv-rules li.y b{background:#2f9e63}.dv-rules li.n b{background:var(--red)}
+.dv-rules span{display:grid;line-height:1.15}.dv-rules small{color:var(--mute);font-size:.8rem}
+.dv-rules.bad{border-color:var(--red)}.dv-rules.ok{border-color:#2f9e63}
