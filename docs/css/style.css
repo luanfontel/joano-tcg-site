@@ -1413,3 +1413,20 @@ body:has(#ct) main{padding:0!important;margin:0!important;max-width:none!importa
  .ls-copy h2{font-size:1.9rem}.ls-copy .cta-row{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}.ls-copy .cta-row .btn{padding:.6rem .3rem;font-size:.9rem;text-align:center}
  .order-bar{bottom:calc(86px + env(safe-area-inset-bottom))!important;left:.6rem!important;right:.6rem!important;border-radius:14px;border:1.5px solid var(--red)}
 }
+
+/* Loja: banner modelo 1 (destaque lado a lado) */
+.loja-start .ls-box{position:relative;overflow:hidden;background:radial-gradient(circle at 78% 55%,#e8505b88,#07070b 66%)!important;border:1.5px solid var(--red)}
+.loja-start .ls-img{filter:drop-shadow(0 14px 22px #000c);position:relative;z-index:1}
+.loja-start .ls-copy{position:relative;z-index:2}
+.ls-copy h2{text-transform:uppercase;line-height:.95}
+@media(max-width:900px){
+ .loja-start{padding-top:1rem;padding-bottom:1rem}
+ .loja-start .ls-box{padding:1rem 1rem 1.1rem;gap:.5rem;text-align:left;background:radial-gradient(circle at 50% 22%,#e8505b88,#07070b 62%)!important}
+ .loja-start .ls-img{height:150px;order:-1;margin:0 auto -.2rem}
+ .ls-copy .badge{margin-bottom:.4rem}
+ .ls-copy h2{font-size:2rem;margin:.2rem 0 .1rem}
+ .ls-copy>p:not(.badge){display:none}
+ .ls-copy .ls-price{display:block;font-size:1.5rem;margin:.1rem 0 .7rem}
+}
+.ls-copy .badge.static{background:#fff;color:#07070b;font-weight:700}
+@media(max-width:900px){.loja-start .ls-img{height:210px!important;margin-bottom:-.4rem}.loja-start .ls-box{background:radial-gradient(circle at 50% 28%,#e8505bcc,#07070b 60%)!important}}
