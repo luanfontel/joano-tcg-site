@@ -1375,3 +1375,19 @@ body:has(#ct) main{padding:0!important;margin:0!important;max-width:none!importa
 .ct-dbtn:before{content:"";position:absolute;inset:0;border-radius:50%;padding:3px;background:conic-gradient(from var(--a),#ff1a1a,#4a0000 25%,#ff5a3a 50%,#4a0000 75%,#ff1a1a);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:ctspin 4s linear infinite;filter:drop-shadow(0 0 5px #ff1a1a)}
 .ct-dbtn:after{content:"";position:absolute;width:4px;height:4px;border-radius:50%;background:#ff7a3a;box-shadow:0 0 8px 2px #ff2a1a;left:20px;bottom:7px;animation:ctrise2 2.4s linear infinite}
 .ct-dbtn svg{filter:drop-shadow(0 0 6px #ff2a1a) drop-shadow(0 0 2px #fff);position:relative;z-index:1}
+
+/* contador: registro de rolagens */
+.ct-loglist{list-style:none;margin:0;padding:0;max-height:48vh;overflow:auto;display:grid;gap:.4rem;text-align:left}
+.ct-loglist li{display:flex;align-items:center;gap:.7rem;padding:.55rem .7rem;border:1.5px solid var(--line);border-radius:12px;font:500 1.05rem var(--body)}
+.ct-loglist li.empty{justify-content:center;opacity:.7}
+.ct-loglist em{font:400 1.1rem var(--display);color:#ff8d95;font-style:normal;min-width:2rem}
+.ct-loglist b{color:#fff}.ct-loglist small{opacity:.6}.ct-loglist time{margin-left:auto;opacity:.5;font-size:.85rem}
+.ct-mini .ct-face{display:grid;width:30px;height:30px;background:#fff;border-radius:7px;padding:3px;box-sizing:border-box}
+.ct-mini .ct-face i{width:80%}
+.ct-fres{display:none!important}
+.ct-r{font:400 1.5rem/1.1 var(--display);font-style:normal;letter-spacing:.06em;text-transform:uppercase;color:#fff;text-shadow:0 0 14px #ff2a1a;margin-top:.45rem;min-height:1.7rem;opacity:0;transition:opacity .3s;text-align:center}
+.ct-r.show{opacity:1}.ct-r b{color:#ff8d95}
+.ct-n b{font-size:clamp(5.5rem,30vw,10.5rem)!important}
+.ct-r{font-size:1.25rem;margin-top:.25rem;min-height:1.4rem}
+.ct-n small{margin-top:-.2rem}
+.ct-n .ct-r b{font:inherit!important;font-size:inherit!important;line-height:inherit!important;text-shadow:inherit!important;color:#ff8d95}
