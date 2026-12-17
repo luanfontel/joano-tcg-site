@@ -92,6 +92,20 @@ def page(fname, title, body, desc):
 <main id="main">
 {body}
 </main>
+<nav class="tabbar" aria-label="Navegação rápida">
+  <a href="index.html" data-p="index"><i>⌂</i><span>Início</span></a>
+  <a href="galeria.html" data-p="galeria"><i>▤</i><span>Cartas</span></a>
+  <a href="loja.html" data-p="loja"><i>🛍</i><span>Loja</span></a>
+  <a href="decks.html" data-p="decks deck"><i>♞</i><span>Decks</span></a>
+  <button type="button" id="tab-more" aria-expanded="false" aria-controls="more-sheet"><i>⋯</i><span>Mais</span></button>
+</nav>
+<div class="more-sheet" id="more-sheet" hidden>
+  <div class="more-bg" data-close></div>
+  <div class="more-panel" role="dialog" aria-label="Mais opções">
+    <i class="more-grip"></i>
+    <a href="expansao.html">Expansões</a><a href="como-jogar.html">Como jogar</a><a href="onde-jogar.html">Onde jogar</a><a href="representante.html">Revenda na sua loja</a><a href="conta.html">Minha conta</a><a href="carrinho.html">Meu pedido</a>
+  </div>
+</div>
 <footer class="site-footer">
   <div class="foot-grid">
     <div>
@@ -229,6 +243,7 @@ home = f'''
   {side_html}
 </section>
 
+<section class="home-start"><div class="hs-banner"><div><b>Novo por aqui?</b><span>Monte seu primeiro deck em poucos minutos</span></div><a class="btn btn-red" href="como-jogar.html#monte">Montar meu deck →</a></div></section>
 <section class="section tourneys" id="campeonatos">
   <ul class="tn-grid">{tn_home}</ul>
 </section>
@@ -469,6 +484,7 @@ loja = f'''
   {sec_head('Cartas promocionais', 'Edições limitadas · arraste para o lado')}
   <ul class="cards-grid promo-scroll">{promo_html}</ul>
 </section>
+<div class="order-bar" id="order-bar" hidden><div><b data-n>0 itens</b><span data-total>R$ 0,00</span></div><a class="btn btn-red" href="carrinho.html">Ver pedido →</a></div>
 '''
 
 # ---------- páginas da loja
@@ -695,6 +711,7 @@ rep = f'''
     <p class="form-msg" id="form-msg" role="status"></p>
   </form>
 </section>
+<a class="rep-cta" id="rep-cta" href="#rep-form">Quero ser representante</a>
 '''
 
 home = home.replace('@@PROMO@@', promo_html)

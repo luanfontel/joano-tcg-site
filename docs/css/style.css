@@ -1086,3 +1086,81 @@ a.exp-prev-card:hover{border-color:var(--red);box-shadow:var(--glow)}
 .promo-scroll{display:flex!important;overflow-x:auto;gap:1.1rem;scroll-snap-type:x proximity;padding-bottom:.8rem}
 .promo-scroll>li{flex:0 0 clamp(150px,12vw,230px);scroll-snap-align:start}
 @media(max-width:800px){.loja-start .ls-box{grid-template-columns:1fr}.ls-img{max-width:260px;order:-1}}
+
+/* ================= MOBILE — barra inferior e padrões (opção 1) ================= */
+.tabbar,.more-sheet{display:none}
+@media(max-width:900px){
+ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+ .menu-btn,.topbar{display:none!important}
+ .site-header .menu{display:none!important}
+ .hdr-tools .t-label{display:none}
+ .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:70;background:#0b0c14f5;backdrop-filter:blur(10px);border-top:1.5px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+ .tabbar a,.tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;height:60px;background:none;border:0;color:#a9abc4;font:600 .68rem var(--body);letter-spacing:.05em;text-transform:uppercase;cursor:pointer}
+ .tabbar i{font-style:normal;font-size:1.35rem;line-height:1}
+ .tabbar .on{color:var(--red)}
+ .more-sheet{display:block;position:fixed;inset:0;z-index:90}.more-sheet[hidden]{display:none}
+ .more-bg{position:absolute;inset:0;background:#000a}
+ .more-panel{position:absolute;left:0;right:0;bottom:0;background:#12142a;border-radius:20px 20px 0 0;padding:.6rem 1rem calc(1rem + env(safe-area-inset-bottom));display:grid;gap:.2rem;animation:sheetUp .25s}
+ .more-panel a{padding:.9rem .6rem;border-bottom:1px solid #2b2e4a;font:400 1.4rem var(--display);letter-spacing:.04em}
+ .more-grip{width:44px;height:4px;border-radius:3px;background:#4a4e72;margin:0 auto .4rem}
+ @keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
+ body.sheet-open{overflow:hidden}
+}
+
+/* ---- Início (mobile) ---- */
+.home-start{display:none}
+@media(max-width:900px){
+ .home-start{display:block;padding:.8rem 1rem 0}
+ .hs-banner{display:grid;gap:.6rem;border:1.5px solid var(--red);border-radius:var(--r);background:#e8505b14;padding:.9rem 1rem}
+ .hs-banner b{display:block;font:400 1.5rem var(--display);letter-spacing:.03em}.hs-banner span{color:#cfd0e0;font-size:1rem}
+ .home-top{display:block!important}
+ .home-top .side-slider{display:none!important}
+ .hslider.main-slider{min-height:min(560px,78vh)!important}
+}
+@media(max-width:900px){
+ .tn-grid{display:flex!important;overflow-x:auto;gap:.8rem;scroll-snap-type:x mandatory;padding:0 1rem .8rem;margin:0 -1rem}
+ .tn-grid>li{flex:0 0 82%;scroll-snap-align:start}
+ .promo-row{display:flex!important;overflow-x:auto;gap:.8rem;scroll-snap-type:x proximity;padding-bottom:.8rem}
+ .promo-row>li{flex:0 0 38%;scroll-snap-align:start}
+ .promo-stores{display:flex;overflow-x:auto;gap:.6rem;padding-bottom:.5rem}.promo-stores>li{flex:none}
+}
+@media(max-width:900px){
+ ul.cards-grid.promo-row,ul.cards-grid.promo-scroll,ul.cards-grid.exp-strip{display:flex!important;overflow-x:auto;gap:.8rem;scroll-snap-type:x proximity;padding:0 1rem .8rem;margin:0 -1rem;grid-template-columns:none!important}
+ ul.cards-grid.promo-row>li,ul.cards-grid.promo-scroll>li,ul.cards-grid.exp-strip>li{flex:0 0 40%;scroll-snap-align:start;max-width:none}
+ ul.cards-grid.promo-row.dim>li{opacity:1}
+ ul.promo-stores{flex-wrap:nowrap!important;justify-content:flex-start!important;overflow-x:auto;padding-bottom:.5rem}
+ .promo-hint{display:none}
+ .news-grid{display:flex!important;overflow-x:auto;gap:.8rem;scroll-snap-type:x mandatory;padding-bottom:.6rem}.news-grid>*{flex:0 0 78%;scroll-snap-align:start}
+ .howto .win-row{display:flex!important;overflow-x:auto;gap:.7rem}.howto .win-row>div{flex:0 0 72%;width:auto}
+ .howto .ht-steps{display:flex!important;overflow-x:auto;gap:.7rem;scroll-snap-type:x mandatory;padding-bottom:.5rem}.howto .ht-steps>li{flex:0 0 78%;scroll-snap-align:start}
+}
+
+/* ---- Expansões / Galeria / Decks / Loja / Onde jogar / Revenda (mobile) ---- */
+.order-bar,.rep-cta{display:none}
+@media(max-width:900px){
+ .exp-cover{min-height:300px}.exp-copy h1{font-size:2.6rem}
+ .exp-prev-row{grid-template-columns:1fr}
+ .g-tools{position:sticky;top:0;z-index:30;background:#07070bf0;backdrop-filter:blur(8px);padding:.6rem 1rem!important;margin:0}
+ .g-bar{gap:.5rem}.g-bar input{flex:1 1 100%;max-width:none;padding:.6rem 1rem;font-size:1rem}
+ .filters,.g-jump{flex-wrap:nowrap;overflow-x:auto;margin:0;padding-bottom:.3rem}.filters .chip,.g-jump .chip{flex:none;white-space:nowrap}
+ .g-jump{margin-top:.5rem}
+ .dk-grid{grid-template-columns:1fr!important}
+ .dk-bar{gap:.5rem}.dk-bar select,.dk-bar input{flex:1 1 45%}
+ .product-grid{grid-template-columns:1fr 1fr!important;gap:.7rem!important}
+ .product-grid .product h3{font-size:1.1rem}.product-grid .product p{display:none}
+ .product-grid .p-foot{flex-direction:column;align-items:stretch;gap:.4rem}.product-grid .p-foot .btn{width:100%;text-align:center;padding:.5rem}
+ .order-bar{display:flex;position:fixed;left:0;right:0;bottom:calc(60px + env(safe-area-inset-bottom));z-index:60;align-items:center;justify-content:space-between;gap:1rem;background:#12142af5;border-top:1.5px solid var(--red);padding:.6rem 1rem}
+ .order-bar[hidden]{display:none}.order-bar b{display:block;font-size:1rem}.order-bar span{color:#cfd0e0;font-size:.95rem}
+ .num-grid{grid-template-columns:1fr 1fr!important}.num-grid .hot{grid-column:1/-1}
+ .rep-cta{display:block;position:fixed;left:1rem;right:1rem;bottom:calc(72px + env(safe-area-inset-bottom));z-index:60;text-align:center;background:var(--red);color:#fff;border-radius:999px;padding:.85rem;font:700 1.05rem var(--body);letter-spacing:.05em;text-transform:uppercase;box-shadow:0 8px 24px #000a}
+ .map-col{position:sticky;top:0;z-index:20}
+ .store-side{border-radius:18px 18px 0 0;background:#0b0c14;margin-top:-14px;position:relative;z-index:21;padding-top:.8rem}
+}
+@media(max-width:900px){
+ .g-grid{grid-template-columns:repeat(3,1fr)!important;gap:.5rem!important}
+ .g-exp{padding-left:.8rem;padding-right:.8rem}
+ .g-grid .card-thumb{border-radius:12px}
+ .page-hero.compact{padding:1.4rem 1rem 1rem}.page-hero.compact h1{font-size:2rem}.page-hero.compact .tagline{font-size:1rem;margin-top:.2rem}
+ .g-tools .meta{display:none}
+}
+@media(max-width:900px){.g-jump{display:none}.g-bar input{padding:.45rem .9rem}.g-tools{padding:.45rem .8rem!important}}

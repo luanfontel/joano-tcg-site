@@ -233,3 +233,20 @@
     setTimeout(finish, reduce ? 50 : 1650);
   });
 })();
+
+/* barra inferior mobile: aba ativa + painel "Mais" */
+(function () {
+  var bar = document.querySelector('.tabbar'); if (!bar) return;
+  var pg = document.body.dataset.page, more = document.getElementById('tab-more'), sh = document.getElementById('more-sheet'), hit = false;
+  bar.querySelectorAll('a').forEach(function (a) { if (a.dataset.p.split(' ').indexOf(pg) >= 0) { a.classList.add('on'); hit = true; } });
+  if (!hit) more.classList.add('on');
+  function set(o) { sh.hidden = !o; more.setAttribute('aria-expanded', o); document.body.classList.toggle('sheet-open', o); }
+  more.addEventListener('click', function () { set(sh.hidden); });
+  sh.addEventListener('click', function (e) { if (e.target.closest('[data-close]') || e.target.closest('a')) set(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') set(false); });
+})();
+/* revenda: esconde o botão fixo quando o formulário aparece */
+(function () {
+  var c = document.getElementById('rep-cta'), f = document.getElementById('rep-form'); if (!c || !f || !('IntersectionObserver' in window)) return;
+  new IntersectionObserver(function (es) { c.style.display = es[0].isIntersecting ? 'none' : ''; }, { threshold: .15 }).observe(f);
+})();

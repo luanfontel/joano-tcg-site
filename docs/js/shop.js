@@ -147,6 +147,7 @@
   function ui() {
     var n = Cart.count();
     $$('.cart-count').forEach(function (b) { b.textContent = n; b.hidden = !n; });
+    var ob = $('#order-bar'); if (ob) { ob.hidden = !n; var t = ob.querySelector('[data-n]'); if (t) t.textContent = n + (n === 1 ? ' item' : ' itens'); var v = ob.querySelector('[data-total]'); if (v) v.textContent = brl(Cart.total()); }
     var u = Auth.current(), l = $('#tool-conta .t-label');
     if (l) l.textContent = u ? u.nome.split(' ')[0] : 'Entrar';
   }

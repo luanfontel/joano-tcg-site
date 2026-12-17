@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;500;600;700&family=Lora:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=1797475798">
+<link rel="stylesheet" href="css/style.css?v=1797477281">
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
 </head>
 <body data-page="loja">
@@ -50,8 +50,23 @@
   <div class="sec-head"><h2>Cartas promocionais</h2><p class="tagline">Edições limitadas · arraste para o lado</p></div>
   <ul class="cards-grid promo-scroll"><li class="reveal" data-store=""><button class="card-thumb" data-card="joano-promo" aria-label="Ver detalhes: Joano (11 anos) (Promo)"><img src="assets/cards/joano-promo.jpg" alt="Carta Joano (11 anos) (Promo)" loading="lazy" width="638" height="1134"></button><h3>Joano (11 anos) (Promo)</h3><p class="meta">Esgotada · set/out 2026</p></li><li class="reveal" data-store="heyheropokestore"><button class="card-thumb" data-card="toon-ryzu-copia" aria-label="Ver detalhes: Ryzu (Promo Hey! Hero)"><img src="assets/cards/toon-ryzu-copia.jpg" alt="Carta Ryzu (Promo Hey! Hero)" loading="lazy" width="638" height="1134"></button><h3>Ryzu (Promo Hey! Hero)</h3><p class="meta">Exclusiva para eventos da Hey! Hero Geek Store</p></li><li class="reveal" data-store="supracards_"><button class="card-thumb" data-card="toon-cao-bola-teste" aria-label="Ver detalhes: Cão Bola Marrom (Promo Supra Cards)"><img src="assets/cards/toon-cao-bola-teste.jpg" alt="Carta Cão Bola Marrom (Promo Supra Cards)" loading="lazy" width="638" height="1134"></button><h3>Cão Bola Marrom (Promo Supra Cards)</h3><p class="meta">Exclusiva para eventos da Supra Cards</p></li><li class="reveal" data-store="hitlegendsbelem"><button class="card-thumb" data-card="toon-joano-teste-copia" aria-label="Ver detalhes: Joano (11 anos) (Promo Hit Legends)"><img src="assets/cards/toon-joano-teste-copia.jpg" alt="Carta Joano (11 anos) (Promo Hit Legends)" loading="lazy" width="638" height="1134"></button><h3>Joano (11 anos) (Promo Hit Legends)</h3><p class="meta">Exclusiva para eventos da Hit Legends</p></li><li class="reveal" data-store=""><button class="card-thumb" data-card="carta-esquilograma-da-copa-v2" aria-label="Ver detalhes: Esquilograma (Goleiro)"><img src="assets/cards/carta-esquilograma-da-copa-v2.jpg" alt="Carta Esquilograma (Goleiro)" loading="lazy" width="638" height="1134"></button><h3>Esquilograma (Goleiro)</h3><p class="meta">Esgotada · jun 2026</p></li><li class="reveal" data-store=""><button class="card-thumb" data-card="fuga-promo" aria-label="Ver detalhes: Fuga dos Bichos"><img src="assets/cards/fuga-promo.jpg" alt="Carta Fuga dos Bichos" loading="lazy" width="638" height="1134"></button><h3>Fuga dos Bichos</h3><p class="meta">Set 2026</p></li><li class="reveal" data-store=""><button class="card-thumb" data-card="fofura-extrema-v2" aria-label="Ver detalhes: Fofura Extrema"><img src="assets/cards/fofura-extrema-v2.jpg" alt="Carta Fofura Extrema" loading="lazy" width="638" height="1134"></button><h3>Fofura Extrema</h3><p class="meta">Esgotada · fev/out 2026</p></li></ul>
 </section>
+<div class="order-bar" id="order-bar" hidden><div><b data-n>0 itens</b><span data-total>R$ 0,00</span></div><a class="btn btn-red" href="carrinho.html">Ver pedido →</a></div>
 
 </main>
+<nav class="tabbar" aria-label="Navegação rápida">
+  <a href="index.html" data-p="index"><i>⌂</i><span>Início</span></a>
+  <a href="galeria.html" data-p="galeria"><i>▤</i><span>Cartas</span></a>
+  <a href="loja.html" data-p="loja"><i>🛍</i><span>Loja</span></a>
+  <a href="decks.html" data-p="decks deck"><i>♞</i><span>Decks</span></a>
+  <button type="button" id="tab-more" aria-expanded="false" aria-controls="more-sheet"><i>⋯</i><span>Mais</span></button>
+</nav>
+<div class="more-sheet" id="more-sheet" hidden>
+  <div class="more-bg" data-close></div>
+  <div class="more-panel" role="dialog" aria-label="Mais opções">
+    <i class="more-grip"></i>
+    <a href="expansao.html">Expansões</a><a href="como-jogar.html">Como jogar</a><a href="onde-jogar.html">Onde jogar</a><a href="representante.html">Revenda na sua loja</a><a href="conta.html">Minha conta</a><a href="carrinho.html">Meu pedido</a>
+  </div>
+</div>
 <footer class="site-footer">
   <div class="foot-grid">
     <div>
@@ -67,12 +82,12 @@
 <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-label="Detalhes da carta">
   <div class="modal-box"><button class="modal-x" aria-label="Fechar">×</button><div id="modal-body"></div></div>
 </div>
-<script src="js/config.js?v=1797475798"></script>
-<script src="js/products.js?v=1797475798"></script>
-<script src="js/cards.js?v=1797475798"></script>
-<script src="js/main.js?v=1797475798"></script>
-<script src="js/dice3d.js?v=1797475798"></script>
-<script src="js/cards3d.js?v=1797475798"></script>
-<script src="js/shop.js?v=1797475798"></script>
+<script src="js/config.js?v=1797477281"></script>
+<script src="js/products.js?v=1797477281"></script>
+<script src="js/cards.js?v=1797477281"></script>
+<script src="js/main.js?v=1797477281"></script>
+<script src="js/dice3d.js?v=1797477281"></script>
+<script src="js/cards3d.js?v=1797477281"></script>
+<script src="js/shop.js?v=1797477281"></script>
 </body>
 </html>
