@@ -40,7 +40,7 @@
     var seq = []; ST.forEach(function (st) { st.list.forEach(function (f) { for (var k = 0; k < (S.q[f] || 0); k++) seq.push(f); }); });
     var slots = ''; for (var n = 0; n < 20; n++) slots += seq[n] ? '<span class="f" title="' + esc(by[seq[n]].nome) + '"><img src="assets/cards/' + esc(seq[n]) + '.jpg" alt=""></span>' : '<span></span>';
     return '<aside class="mk-side" aria-label="Resumo do seu deck"><div class="mk-lab">Seu deck</div><div class="mk-big">' + t + ' <small>/ 20 cartas</small></div><div class="mk-bar"><u style="width:' + Math.min(100, t * 5) + '%"></u></div><ul class="mk-sum">' + rows + '</ul><div class="mk-slots" aria-hidden="true">' + slots + '</div>' +
-      '<button type="button" class="mk-clear" data-act="clear">Recomeçar</button></aside>';
+      (S.step < 4 ? '<button type="button" class="mk-next btn btn-red" data-go="' + (S.step + 1) + '">Próximo →</button>' : '') + '<button type="button" class="mk-clear" data-act="clear">Recomeçar</button></aside>';
   }
   function review() {
     var lines = []; ST.forEach(function (s) { s.list.forEach(function (f) { if (S.q[f]) lines.push([s, f]); }); });

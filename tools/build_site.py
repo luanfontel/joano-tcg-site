@@ -732,7 +732,7 @@ comojogar = f'''
 </section>
 <div class="cj-head cj-regras-head"><span>2</span><h2>APRENDA A JOGAR</h2><p class="serif">Rolagem, compra de cartas, armas e efeitos, escolha do guerreiro e duelo.</p></div>
 {howto_block}
-<script src="js/montador.js?v={{VER}}" defer></script>
+<script src="js/montador.js?v={VER}" defer></script>
 '''
 pages = {
     'index.html': ('Início', home, 'Joano TCG — card game de duelos entre guerreiros.'),
