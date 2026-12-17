@@ -221,13 +221,15 @@
     if (busy) return; busy = true; d.classList.add('rolling'); var h = document.getElementById('d6-hint'); if (h) h.textContent = 'Clique para girar de novo';
     tiles.forEach(function (t) { t.classList.remove('hit'); });
     var n = 1 + Math.floor(Math.random() * 6), f = face[n];
-    rx = Math.ceil(rx / 360) * 360 + 720 + f[0]; ry = Math.ceil(ry / 360) * 360 + 1080 + f[1];
     out.textContent = 'Rolando…';
-    cube.style.transform = 'rotateX(' + rx + 'deg) rotateY(' + ry + 'deg)';
-    setTimeout(function () {
+    function finish() {
       out.textContent = 'Caiu ' + n + ': ' + names[n] + '!';
       tiles.forEach(function (t) { t.classList.toggle('hit', +t.dataset.n === n); });
       d.classList.remove('rolling'); busy = false;
-    }, reduce ? 50 : 1650);
+    }
+    if (window.D6 && D6.ready) { D6.roll(n, finish); return; }
+    rx = Math.ceil(rx / 360) * 360 + 720 + f[0]; ry = Math.ceil(ry / 360) * 360 + 1080 + f[1];
+    cube.style.transform = 'rotateX(' + rx + 'deg) rotateY(' + ry + 'deg)';
+    setTimeout(finish, reduce ? 50 : 1650);
   });
 })();

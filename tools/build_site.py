@@ -73,6 +73,7 @@ def page(fname, title, body, desc):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;500;600;700&family=Lora:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css?v={VER}">
+<script type="importmap">{{"imports":{{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}}}</script>
 </head>
 <body data-page="{fname[:-5]}">
 <div class="bg-art" aria-hidden="true"><i style="background-image:url(assets/fundo/cidade-noturna.webp)"></i><i style="background-image:url(assets/fundo/castelo-feno.webp)"></i><i style="background-image:url(assets/fundo/carroca.webp)"></i><i style="background-image:url(assets/fundo/arena-verme.webp)"></i><i style="background-image:url(assets/fundo/estatuas.webp)"></i><i style="background-image:url(assets/fundo/telhados-neblina.webp)"></i><i style="background-image:url(assets/fundo/portal-cristal.webp)"></i><i style="background-image:url(assets/fundo/pixel-art.webp)"></i><i style="background-image:url(assets/fundo/arte-lua.webp)"></i></div>
@@ -111,6 +112,7 @@ def page(fname, title, body, desc):
 <script src="js/products.js?v={VER}"></script>
 <script src="js/cards.js?v={VER}"></script>
 <script src="js/main.js?v={VER}"></script>
+<script src="js/dice3d.js?v={VER}"></script>
 <script src="js/cards3d.js?v={VER}"></script>
 <script src="js/shop.js?v={VER}"></script>
 </body>

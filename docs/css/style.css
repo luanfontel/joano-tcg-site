@@ -939,3 +939,7 @@ img[src*="assets/cards/"]{aspect-ratio:638/1134;object-fit:fill}
 .leaflet-bar a{background:#12142a!important;color:#fff!important;border-color:var(--line)!important}
 .leaflet-control-attribution{background:#07070bcc!important;color:#aaa!important}.leaflet-control-attribution a{color:#e8505b!important}
 .leaflet-control-layers,.leaflet-control-layers label,.leaflet-control-layers span{color:#fff!important;opacity:1!important}
+/* dado 3D (three.js) */
+.d6{--s:clamp(150px,13vw,230px)}
+.d6.d6-3d .cube{display:none}
+.d6 .d6-gl{display:block;width:100%;height:100%}
