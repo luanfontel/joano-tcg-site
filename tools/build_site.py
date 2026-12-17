@@ -475,8 +475,7 @@ loja = f'''
     <img class="ls-img" src="{PRODUCTS[2]['img']}" alt="{PRODUCTS[2]['nome']}" width="1000" height="1000">
   </div>
 </section>
-<section class="section" id="produtos">
-  {sec_head('Todos os produtos', 'Compre direto pelo site')}
+<section class="section shop-sec" id="produtos">
   <div class="shop-chips" id="shop-chips" role="tablist" aria-label="Categorias"></div>
   <ul class="product-grid" id="shop-grid"></ul>
   <p class="fine note">Valores sujeitos a alteração; o pedido é confirmado pelo WhatsApp, onde combinamos pagamento e frete.</p>

@@ -1430,3 +1430,9 @@ body:has(#ct) main{padding:0!important;margin:0!important;max-width:none!importa
 }
 .ls-copy .badge.static{background:#fff;color:#07070b;font-weight:700}
 @media(max-width:900px){.loja-start .ls-img{height:210px!important;margin-bottom:-.4rem}.loja-start .ls-box{background:radial-gradient(circle at 50% 28%,#e8505bcc,#07070b 60%)!important}}
+.shop-sec{padding-top:1.4rem}
+@media(max-width:900px){.shop-sec{padding-top:.6rem}}
+@media(min-width:901px){
+ .loja-start .ls-box{grid-template-columns:1.1fr 1fr;align-items:center;min-height:0}
+ .loja-start .ls-img{width:auto;max-width:100%;max-height:min(380px,42vh);justify-self:center;object-fit:contain}
+}
