@@ -417,14 +417,6 @@ expansao = f'''
   {sec_head('As cartas da expansão', 'Clique para ver atributos, habilidade e requisitos')}
   <ul class="cards-grid exp-strip">{nat_html}</ul>
 </section>
-<section class="section dark">
-  {sec_head('O que muda no baralho', 'Destaques')}
-  <ul class="feat-grid">
-    <li class="feat reveal"><h3>Cartas de grupo</h3><p>Ândria e Andrey, B. B. B. B. e J., Ryzu e Gora e Floristas reúnem personagens em uma única carta — algumas exigem outras cartas no descarte.</p></li>
-    <li class="feat reveal"><h3>Aprendiz</h3><p>Valor 0, todos os atributos 0 e quatro classes ao mesmo tempo. Se vencer o duelo, busca um Humano do descarte.</p></li>
-    <li class="feat reveal"><h3>Efeitos de resgate</h3><p>Convite resgata uma carta com “Joano” no nome; Fofura Extrema fortalece Animais e enfraquece Humanos adversários.</p></li>
-  </ul>
-</section>
 {gal_tools}
 <section class="section exp-prev">
   <div class="exp-prev-row"><div class="exp-prev-card soon"><div><b>Próxima expansão</b><span>Em breve</span></div></div></div>
