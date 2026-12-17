@@ -349,9 +349,14 @@ decks = f'''
   <p class="meta">Quer ver o seu deck aqui? Em breve a comunidade poderá enviar listas, com foto de perfil e explicação da estratégia, para aprovação antes de publicar.</p>
 </section>
 <section class="section"><ul class="dk-grid" id="dk-grid"></ul></section>
-<div class="dk-modal" id="dk-modal" hidden role="dialog" aria-modal="true" aria-label="Detalhes do deck"><div class="dk-box" id="dk-box"></div></div>
+
 <script src="js/decks.js?v={VER}" defer></script>
 <script src="js/deckpage.js?v={VER}" defer></script>
+'''
+
+deck_page = f'''<div id="dv"><div class="dv-wrap"><p class="lead">Carregando deck…</p></div></div>
+<script src="js/decks.js?v={VER}" defer></script>
+<script src="js/deckview.js?v={VER}" defer></script>
 '''
 
 # ------------------------------------------------------------- EXPANSÃO
@@ -629,6 +634,7 @@ pages = {
     'onde-jogar.html': ('Onde Jogar', onde, 'Onde jogar Joano TCG.'),
     'galeria.html': ('Galeria de cartas', galeria, 'Todas as cartas de Joano TCG, por expansão.'),
     'decks.html': ('Decks da Comunidade', decks, 'Biblioteca de decks de Joano TCG compartilhados pela comunidade.'),
+    'deck.html': ('Deck', deck_page, 'Página de um deck da comunidade de Joano TCG.'),
     'carrinho.html': ('Meu pedido', carrinho, 'Seu pedido Joano TCG.'),
     'checkout.html': ('Finalizar pedido', checkout, 'Finalizar pedido Joano TCG.'),
     'entrar.html': ('Entrar', entrar, 'Entrar ou criar conta.'),
