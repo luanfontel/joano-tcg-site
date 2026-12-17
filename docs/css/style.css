@@ -1391,3 +1391,11 @@ body:has(#ct) main{padding:0!important;margin:0!important;max-width:none!importa
 .ct-r{font-size:1.25rem;margin-top:.25rem;min-height:1.4rem}
 .ct-n small{margin-top:-.2rem}
 .ct-n .ct-r b{font:inherit!important;font-size:inherit!important;line-height:inherit!important;text-shadow:inherit!important;color:#ff8d95}
+
+/* contador: menu na lateral, dado grande no centro */
+.ct-mid{left:14px;transform:translateY(-50%)}
+.ct-dbtn{left:50%!important;right:auto!important;top:50%;transform:translate(-50%,-50%)!important;width:96px!important;height:96px!important;z-index:7}
+.ct-dbtn:active{transform:translate(-50%,-50%) scale(.92)!important}
+.ct-dbtn svg{width:46px;height:46px}
+.ct-dbtn:before{padding:4px}
+.ct-dbtn:after{left:30px;bottom:10px}
