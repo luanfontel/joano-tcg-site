@@ -2259,3 +2259,30 @@ body[data-page="como-jogar"] .win-row > div{gap:var(--cj-gap)!important}
   .more-panel a.more-play:hover,.more-panel a.more-play:focus-visible,
   .foot-grid .nav-play a:hover,.foot-grid .nav-play a:focus-visible{transform:none!important}
 }
+
+/* ===== espaçamento e alinhamento entre Revenda e JOGAR ONLINE ===== */
+@media (min-width:1181px){
+  .menu .nav-cta a,.menu .nav-play a{display:inline-flex!important;align-items:center!important;justify-content:center!important;min-height:48px!important}
+  .menu .nav-play{margin-left:13px!important}
+}
+@media (min-width:1181px) and (max-width:1960px){
+  .menu .nav-cta a,.menu .nav-play a{min-height:44px!important}
+}
+@media (max-width:1180px){
+  .menu .nav-cta a{display:flex!important;align-items:center!important;justify-content:center!important;min-height:54px!important;padding:.65rem 1rem!important}
+  .menu .nav-play{margin-top:8px!important}
+}
+.more-panel a.more-play{margin:.45rem 0!important}
+.foot-grid li.nav-play{margin-top:6px!important}
+@media (max-width:900px){
+  .foot-grid li.nav-play{margin-top:4px!important}
+}
+@media (min-width:1181px){
+  .menu .nav-cta a,.menu .nav-play a{height:48px!important;min-height:48px!important;padding-top:0!important;padding-bottom:0!important}
+}
+@media (min-width:1181px) and (max-width:1960px){
+  .menu .nav-cta a,.menu .nav-play a{height:44px!important;min-height:44px!important}
+}
+@media (max-width:1180px){
+  .menu .nav-play a{margin-top:0!important}
+}
