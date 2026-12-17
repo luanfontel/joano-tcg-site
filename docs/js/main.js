@@ -209,3 +209,25 @@
   });
   document.addEventListener('touchstart', function (e) { if (!e.target.closest('.pp,.promo-row li')) set(null, false); }, { passive: true });
 })();
+
+/* Dado D6: rola e acende o atributo sorteado */
+(function () {
+  var d = document.getElementById('d6'); if (!d) return;
+  var cube = d.querySelector('.cube'), out = document.getElementById('d6-result'), tiles = [].slice.call(document.querySelectorAll('.dice li[data-n]'));
+  var face = { 1: [0, 0], 2: [0, -90], 3: [-90, 0], 4: [90, 0], 5: [0, 90], 6: [0, 180] }, rx = -24, ry = -32, busy = false;
+  var names = { 1: 'Força', 2: 'Agilidade', 3: 'Inteligência', 4: 'Resistência', 5: 'Carisma', 6: 'Alma' };
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  d.addEventListener('click', function () {
+    if (busy) return; busy = true; d.classList.add('rolling');
+    tiles.forEach(function (t) { t.classList.remove('hit'); });
+    var n = 1 + Math.floor(Math.random() * 6), f = face[n];
+    rx = Math.ceil(rx / 360) * 360 + 720 + f[0]; ry = Math.ceil(ry / 360) * 360 + 1080 + f[1];
+    out.textContent = 'Rolando…';
+    cube.style.transform = 'rotateX(' + rx + 'deg) rotateY(' + ry + 'deg)';
+    setTimeout(function () {
+      out.textContent = 'Caiu ' + n + ': ' + names[n] + '!';
+      tiles.forEach(function (t) { t.classList.toggle('hit', +t.dataset.n === n); });
+      d.classList.remove('rolling'); busy = false;
+    }, reduce ? 50 : 1650);
+  });
+})();

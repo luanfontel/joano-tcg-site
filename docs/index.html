@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;500;600;700&family=Lora:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=1797469613">
+<link rel="stylesheet" href="css/style.css?v=1797469937">
 </head>
 <body data-page="index">
 <div class="bg-art" aria-hidden="true"><i style="background-image:url(assets/fundo/cidade-noturna.webp)"></i><i style="background-image:url(assets/fundo/castelo-feno.webp)"></i><i style="background-image:url(assets/fundo/carroca.webp)"></i><i style="background-image:url(assets/fundo/arena-verme.webp)"></i><i style="background-image:url(assets/fundo/estatuas.webp)"></i><i style="background-image:url(assets/fundo/telhados-neblina.webp)"></i><i style="background-image:url(assets/fundo/portal-cristal.webp)"></i><i style="background-image:url(assets/fundo/pixel-art.webp)"></i><i style="background-image:url(assets/fundo/arte-lua.webp)"></i></div>
@@ -76,8 +76,9 @@
     <ol class="ht-steps"><li class="ht-step s1"><span class="ht-n">1</span><div><h3>Rolagem de dados</h3><p>Role 1d6: o resultado define o atributo do duelo.</p></div></li><li class="ht-step s2"><span class="ht-n">2</span><div><h3>Compra de cartas</h3><p>7 cartas no primeiro turno, depois 1 por turno.</p></div></li><li class="ht-step s3"><span class="ht-n">3</span><div><h3>Armas e efeitos</h3><p>Revele uma arma ou efeito por turno.</p></div></li><li class="ht-step s4"><span class="ht-n">4</span><div><h3>Escolha do guerreiro</h3><p>Coloque um guerreiro virado para baixo.</p></div></li><li class="ht-step s5"><span class="ht-n">5</span><div><h3>Duelo</h3><p>Revele junto, aplique os modificadores e compare o atributo: o maior vence.</p></div></li></ol>
   </div>
   <div class="ht-dice">
-    <div class="ht-dice-text"><h3>O dado decide</h3><p>Cada resultado do 1d6 corresponde a um atributo da carta.</p></div>
-    <ul class="dice"><li><span class="die">1</span><b>FOR</b><em>Força</em></li><li><span class="die">2</span><b>AGI</b><em>Agilidade</em></li><li><span class="die">3</span><b>INT</b><em>Inteligência</em></li><li><span class="die">4</span><b>RES</b><em>Resistência</em></li><li><span class="die">5</span><b>CAR</b><em>Carisma</em></li><li><span class="die">6</span><b>ALM</b><em>Alma</em></li></ul>
+    <div class="ht-dice-text"><h3>O dado decide</h3><p>Cada resultado do 1d6 corresponde a um atributo da carta.</p><p class="d6-result" id="d6-result" role="status" aria-live="polite">Clique no dado para rolar</p></div>
+    <button class="d6" id="d6" type="button" aria-label="Rolar o dado de 6 lados"><span class="cube"><div class="f f1"><i style="grid-area:2/2"></i></div><div class="f f2"><i style="grid-area:1/1"></i><i style="grid-area:3/3"></i></div><div class="f f3"><i style="grid-area:1/1"></i><i style="grid-area:2/2"></i><i style="grid-area:3/3"></i></div><div class="f f4"><i style="grid-area:1/1"></i><i style="grid-area:1/3"></i><i style="grid-area:3/1"></i><i style="grid-area:3/3"></i></div><div class="f f5"><i style="grid-area:1/1"></i><i style="grid-area:1/3"></i><i style="grid-area:2/2"></i><i style="grid-area:3/1"></i><i style="grid-area:3/3"></i></div><div class="f f6"><i style="grid-area:1/1"></i><i style="grid-area:1/3"></i><i style="grid-area:2/1"></i><i style="grid-area:2/3"></i><i style="grid-area:3/1"></i><i style="grid-area:3/3"></i></div></span></button>
+    <ul class="dice"><li data-n="1"><span class="die">1</span><b>FOR</b><em>Força</em></li><li data-n="2"><span class="die">2</span><b>AGI</b><em>Agilidade</em></li><li data-n="3"><span class="die">3</span><b>INT</b><em>Inteligência</em></li><li data-n="4"><span class="die">4</span><b>RES</b><em>Resistência</em></li><li data-n="5"><span class="die">5</span><b>CAR</b><em>Carisma</em></li><li data-n="6"><span class="die">6</span><b>ALM</b><em>Alma</em></li></ul>
   </div>
   <div class="win-row">
     <div><b>10</b><span>pontos para vencer<br>partida rápida · deck de 20</span></div>
@@ -127,11 +128,11 @@
 <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-label="Detalhes da carta">
   <div class="modal-box"><button class="modal-x" aria-label="Fechar">×</button><div id="modal-body"></div></div>
 </div>
-<script src="js/config.js?v=1797469613"></script>
-<script src="js/products.js?v=1797469613"></script>
-<script src="js/cards.js?v=1797469613"></script>
-<script src="js/main.js?v=1797469613"></script>
-<script src="js/cards3d.js?v=1797469613"></script>
-<script src="js/shop.js?v=1797469613"></script>
+<script src="js/config.js?v=1797469937"></script>
+<script src="js/products.js?v=1797469937"></script>
+<script src="js/cards.js?v=1797469937"></script>
+<script src="js/main.js?v=1797469937"></script>
+<script src="js/cards3d.js?v=1797469937"></script>
+<script src="js/shop.js?v=1797469937"></script>
 </body>
 </html>

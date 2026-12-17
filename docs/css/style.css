@@ -876,3 +876,23 @@ img[src*="assets/cards/"]{aspect-ratio:638/1134;object-fit:fill}
 .main-slider .hs-prods img{max-height:78%;height:auto;width:auto;max-width:46%;object-fit:contain;box-shadow:none;border-radius:0;filter:drop-shadow(0 26px 34px #000d)}
 .main-slider .hs-prods img[src*="assets/cards/"]{height:80%!important;max-height:none;max-width:none}
 }
+
+/* ===== DADO D6 preto e branco (Como jogar) ===== */
+.ht-dice{grid-template-columns:1fr auto 1.7fr!important}
+.d6{--s:clamp(86px,8vw,150px);width:var(--s);height:var(--s);background:none;border:0;padding:0;cursor:pointer;perspective:700px;justify-self:center;-webkit-tap-highlight-color:transparent}
+.d6 .cube{position:relative;display:block;width:100%;height:100%;transform-style:preserve-3d;transform:rotateX(-24deg) rotateY(-32deg);transition:transform 1.6s cubic-bezier(.15,.8,.2,1)}
+.d6 .f{position:absolute;inset:0;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:15%;background:linear-gradient(145deg,#2a2a31,#050507);border:2px solid #ffffff30;border-radius:16%;backface-visibility:hidden}
+.d6 .f i{place-self:center;width:72%;aspect-ratio:1;border-radius:50%;background:#fff;box-shadow:0 0 6px #fff9}
+.d6 .f1{transform:translateZ(calc(var(--s)/2))}.d6 .f6{transform:rotateY(180deg) translateZ(calc(var(--s)/2))}
+.d6 .f2{transform:rotateY(90deg) translateZ(calc(var(--s)/2))}.d6 .f5{transform:rotateY(-90deg) translateZ(calc(var(--s)/2))}
+.d6 .f3{transform:rotateX(90deg) translateZ(calc(var(--s)/2))}.d6 .f4{transform:rotateX(-90deg) translateZ(calc(var(--s)/2))}
+.d6:hover:not(.rolling) .cube{animation:d6idle 1.2s ease-in-out infinite alternate}
+@keyframes d6idle{to{translate:0 -8px}}
+.d6:focus-visible{outline:2px solid var(--red);outline-offset:8px;border-radius:12px}
+.d6-result{margin-top:.8rem;font:400 clamp(1.1rem,1.5vw,1.9rem) var(--display);color:var(--red);letter-spacing:.03em;min-height:1.2em}
+.dice li{transition:box-shadow .3s,border-color .3s,transform .3s,background .3s}
+.dice li.hit{border-color:var(--red)!important;background:#e8505b33;transform:scale(1.07);animation:dieHit 1s ease-in-out 3}
+@keyframes dieHit{50%{box-shadow:0 0 0 2px #fff,0 0 34px 8px #e8505b}}
+@media (max-width:900px){.ht-dice{grid-template-columns:1fr!important;justify-items:center;text-align:center}.howto .dice{width:100%}}
+@media (prefers-reduced-motion:reduce){.d6 .cube{transition:none}.dice li.hit{animation:none;box-shadow:0 0 0 2px var(--red)}}
+.dice li.hit{background:#e8505b40!important;box-shadow:0 0 0 2px var(--red),0 0 26px 4px #e8505bbb!important}

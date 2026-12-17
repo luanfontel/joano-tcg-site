@@ -147,7 +147,9 @@ steps_html2 = ''.join(f'<li class="ht-step s{n}"><span class="ht-n">{n}</span><d
 
 dice = [('1', 'FOR', 'Força'), ('2', 'AGI', 'Agilidade'), ('3', 'INT', 'Inteligência'),
         ('4', 'RES', 'Resistência'), ('5', 'CAR', 'Carisma'), ('6', 'ALM', 'Alma')]
-dice_html = ''.join(f'<li><span class="die">{n}</span><b>{s}</b><em>{l}</em></li>' for n, s, l in dice)
+PIPS = {1: [5], 2: [1, 9], 3: [1, 5, 9], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9]}
+d6_faces = ''.join(f'<div class="f f{n}">' + ''.join(f'<i style="grid-area:{(k-1)//3+1}/{(k-1)%3+1}"></i>' for k in PIPS[n]) + '</div>' for n in range(1, 7))
+dice_html = ''.join(f'<li data-n="{n}"><span class="die">{n}</span><b>{s}</b><em>{l}</em></li>' for n, s, l in dice)
 
 feat = [('Fácil de aprender', 'Cinco passos por turno e regras que cabem em um vídeo de três minutos.'),
         ('Duelos rápidos', 'Partida rápida com deck de 20 cartas, ou partida longa com 50.'),
@@ -238,7 +240,8 @@ home = f'''
     <ol class="ht-steps">{steps_html2}</ol>
   </div>
   <div class="ht-dice">
-    <div class="ht-dice-text"><h3>O dado decide</h3><p>Cada resultado do 1d6 corresponde a um atributo da carta.</p></div>
+    <div class="ht-dice-text"><h3>O dado decide</h3><p>Cada resultado do 1d6 corresponde a um atributo da carta.</p><p class="d6-result" id="d6-result" role="status" aria-live="polite">Clique no dado para rolar</p></div>
+    <button class="d6" id="d6" type="button" aria-label="Rolar o dado de 6 lados"><span class="cube">{d6_faces}</span></button>
     <ul class="dice">{dice_html}</ul>
   </div>
   <div class="win-row">
