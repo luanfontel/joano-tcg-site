@@ -463,11 +463,6 @@ PRODUCTS = [
 open(S + '/js/products.js', 'w').write('window.PRODUCTS = ' + json.dumps(PRODUCTS, ensure_ascii=False) + ';\n')
 
 loja = f'''
-<section class="page-hero">
-  <div class="ink ink-b"></div>
-  <h1>LOJA</h1>
-  <p class="tagline big">Cartas, caixas e o Joano Party</p>
-</section>
 <section class="section loja-start" id="loja-start">
   <div class="ls-box">
     <div class="ls-copy"><p class="badge static">Mais vendido</p><h2>{PRODUCTS[2]['nome']}</h2><p>{PRODUCTS[2]['desc']}</p><b class="ls-price">R$ {PRODUCTS[2]['preco']:.2f}</b>
