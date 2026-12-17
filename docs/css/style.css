@@ -621,7 +621,7 @@ body{background:transparent}
 
 /* mapa das lojas */
 .store-map{height:clamp(320px,38vw,620px);border:1.5px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:.6rem;background:#111;z-index:0}
-.store-map .leaflet-tile-pane{filter:invert(.92) hue-rotate(180deg) brightness(.95) contrast(.9) saturate(.6)}
+
 .map-note{margin-bottom:1.5rem}
 .pin span{display:block;width:26px;height:26px;background:var(--red);border:2px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 0 14px #e8505b99}
 .leaflet-popup-content{font:500 .95rem var(--body);color:#111}.leaflet-popup-content a{color:#c2323d}
@@ -920,3 +920,22 @@ img[src*="assets/cards/"]{aspect-ratio:638/1134;object-fit:fill}
 .sl h3{margin:0 0 .2rem}.sl p{margin:.15rem 0;font-size:.95rem}
 .sl-act{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;margin-top:.6rem}
 @media (max-width:900px){.map-split{grid-template-columns:1fr}.map-col{position:sticky;top:64px;z-index:5;background:var(--ink,#07070b);padding-bottom:.4rem}.map-col .store-map{height:38vh;min-height:240px}.map-note{display:none}}
+
+/* lojas: modelo mínimo (pílulas em 2 colunas + cartão de detalhes) */
+.store-side{display:grid;gap:1rem;align-content:start}
+.store-list{grid-template-columns:1fr 1fr!important;gap:.6rem!important}
+.store.sl{display:flex!important;align-items:center;gap:.6rem;padding:.35rem .8rem .35rem .4rem!important;border-radius:60px!important;min-height:46px}
+.store.sl .gc-logo{width:34px;height:34px;margin:0;flex:none}
+.store.sl b{font:400 1.05rem var(--display);letter-spacing:.03em;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sl-go{display:grid;place-items:center;width:26px;height:26px;border:1.5px solid var(--red);border-radius:50%;color:var(--red);font-size:.85rem;flex:none}
+.store-detail{border:1.5px solid var(--red);border-radius:var(--r);background:#12142299;padding:1.2rem 1.4rem;display:grid;gap:.6rem;box-shadow:var(--glow)}
+.sd-tag{font:700 .75rem var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--red)}
+.sd-head{display:flex;gap:1rem;align-items:center}.sd-head img{width:56px;height:56px;border-radius:50%;object-fit:cover;border:1.5px solid var(--line)}
+.sd-head h3{margin:0}.store-detail p{margin:0;font-size:1rem}
+.sd-act{display:flex;gap:1.2rem;align-items:center;flex-wrap:wrap;margin-top:.3rem}
+@media (max-width:520px){.store-list{grid-template-columns:1fr!important}}
+.leaflet-control-layers{background:#12142ae6!important;border:1.5px solid var(--line)!important;border-radius:12px!important;color:#fff;font:600 .85rem var(--body);box-shadow:none!important}
+.leaflet-control-layers label{margin:.1rem 0;cursor:pointer}.leaflet-control-layers-selector{accent-color:var(--red)}
+.leaflet-bar a{background:#12142a!important;color:#fff!important;border-color:var(--line)!important}
+.leaflet-control-attribution{background:#07070bcc!important;color:#aaa!important}.leaflet-control-attribution a{color:#e8505b!important}
+.leaflet-control-layers,.leaflet-control-layers label,.leaflet-control-layers span{color:#fff!important;opacity:1!important}
