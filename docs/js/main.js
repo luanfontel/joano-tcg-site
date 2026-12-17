@@ -218,7 +218,7 @@
   var names = { 1: 'Força', 2: 'Agilidade', 3: 'Inteligência', 4: 'Resistência', 5: 'Carisma', 6: 'Alma' };
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   d.addEventListener('click', function () {
-    if (busy) return; busy = true; d.classList.add('rolling');
+    if (busy) return; busy = true; d.classList.add('rolling'); var h = document.getElementById('d6-hint'); if (h) h.textContent = 'Clique para girar de novo';
     tiles.forEach(function (t) { t.classList.remove('hit'); });
     var n = 1 + Math.floor(Math.random() * 6), f = face[n];
     rx = Math.ceil(rx / 360) * 360 + 720 + f[0]; ry = Math.ceil(ry / 360) * 360 + 1080 + f[1];

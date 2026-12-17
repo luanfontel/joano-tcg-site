@@ -240,8 +240,8 @@ home = f'''
     <ol class="ht-steps">{steps_html2}</ol>
   </div>
   <div class="ht-dice">
-    <div class="ht-dice-text"><h3>O dado decide</h3><p>Cada resultado do 1d6 corresponde a um atributo da carta.</p><p class="d6-result" id="d6-result" role="status" aria-live="polite">Clique no dado para rolar</p></div>
-    <button class="d6" id="d6" type="button" aria-label="Rolar o dado de 6 lados"><span class="cube">{d6_faces}</span></button>
+    <div class="ht-dice-text"><h3>O dado decide</h3><p>Cada resultado do 1d6 corresponde a um atributo da carta.</p><p class="d6-result" id="d6-result" role="status" aria-live="polite">O resultado aparece aqui</p></div>
+    <div class="d6-wrap"><button class="d6" id="d6" type="button" aria-label="Rolar o dado de 6 lados"><span class="cube">{d6_faces}</span></button><span class="d6-hint" id="d6-hint">Clique para girar o dado</span></div>
     <ul class="dice">{dice_html}</ul>
   </div>
   <div class="win-row">

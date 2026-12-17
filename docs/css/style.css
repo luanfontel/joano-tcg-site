@@ -896,3 +896,14 @@ img[src*="assets/cards/"]{aspect-ratio:638/1134;object-fit:fill}
 @media (max-width:900px){.ht-dice{grid-template-columns:1fr!important;justify-items:center;text-align:center}.howto .dice{width:100%}}
 @media (prefers-reduced-motion:reduce){.d6 .cube{transition:none}.dice li.hit{animation:none;box-shadow:0 0 0 2px var(--red)}}
 .dice li.hit{background:#e8505b40!important;box-shadow:0 0 0 2px var(--red),0 0 26px 4px #e8505bbb!important}
+/* dado invertido: branco com bolinhas pretas, brilhando */
+.d6-wrap{display:grid;justify-items:center;gap:.9rem}
+.d6 .f{background:linear-gradient(145deg,#ffffff,#d7d8e2);border:2px solid #ffffffcc}
+.d6 .f i{background:#07070b;box-shadow:inset 0 2px 3px #000}
+.d6{filter:drop-shadow(0 0 14px #ffffffaa) drop-shadow(0 0 30px #e8505b88);animation:d6glow 2s ease-in-out infinite alternate}
+@keyframes d6glow{to{filter:drop-shadow(0 0 24px #fff) drop-shadow(0 0 48px #e8505b)}}
+.d6.rolling{animation:none}
+.d6-hint{font:600 .8rem var(--body);letter-spacing:.16em;text-transform:uppercase;color:#fff;opacity:.85;animation:hintPulse 1.8s ease-in-out infinite}
+@keyframes hintPulse{50%{opacity:.4}}
+@media (prefers-reduced-motion:reduce){.d6,.d6-hint{animation:none}}
+.d6-wrap{gap:1.6rem}.d6-hint{position:relative;z-index:2;text-shadow:0 0 8px #000,0 0 14px #000}
