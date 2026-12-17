@@ -855,3 +855,24 @@ img[src*="assets/cards/"]{aspect-ratio:638/1134;object-fit:fill}
 .main-slider .hs-dots{left:auto;right:1.2vw;bottom:.9vw}.main-slider .hs-dots button{width:2.2vw;height:.45vw;min-height:5px}
 .hero-big{width:31%;right:4%}
 }
+
+/* ===== BANNER PRINCIPAL — MODELO 4 (painel sólido + arte em diagonal), lugares fixos ===== */
+@media (min-width:901px){
+.main-slider{container-type:inline-size}
+.main-slider .hs-slide{background:#171829;display:block}
+.main-slider .hs-art{right:0;left:auto;width:62%;height:100%;opacity:1;clip-path:polygon(18% 0,100% 0,100% 100%,0 100%);z-index:0}
+.main-slider .hs-shade{display:none}
+.main-slider .hs-copy{position:static;max-width:none;padding:0;display:block}
+.main-slider .hs-copy .badge{position:absolute;left:4.4cqw;top:6cqw;margin:0;z-index:3;background:var(--red);color:#fff;font-size:1.3cqw;letter-spacing:.14em;padding:.5cqw 1.2cqw;border-radius:0}
+.main-slider .hs-copy h1{position:absolute;left:4.4cqw;top:10.5cqw;margin:0;z-index:3;font-size:6.1cqw!important;line-height:.92;white-space:nowrap}
+.main-slider .hs-copy .serif{display:block!important;position:absolute;left:4.4cqw;top:23.3cqw;margin:0;z-index:3;font-size:1.9cqw;white-space:nowrap}
+.main-slider .hs-copy .cta-row{position:absolute;left:4.4cqw;bottom:3cqw;margin:0;z-index:3;display:flex;gap:1cqw}
+.main-slider .hs-copy .btn{padding:.95cqw 2.4cqw;font-size:1.6cqw;white-space:nowrap}
+.main-slider .hs-dots{left:auto;right:2cqw;bottom:1.4cqw}
+.main-slider .hero-big{right:0;left:auto;top:0;bottom:0;width:38cqw;z-index:3}
+.main-slider .hero-big .hb1{left:2%;top:9%;width:46%;transform:rotate(-6deg)}
+.main-slider .hero-big .hb2{left:auto;right:6%;top:16%;width:46%;transform:rotate(7deg)}
+.main-slider .hs-prods{position:absolute;right:3cqw;left:auto;top:0;bottom:0;width:36cqw;height:100%!important;translate:none;display:flex;align-items:center;justify-content:center;gap:2cqw;z-index:3}
+.main-slider .hs-prods img{max-height:78%;height:auto;width:auto;max-width:46%;object-fit:contain;box-shadow:none;border-radius:0;filter:drop-shadow(0 26px 34px #000d)}
+.main-slider .hs-prods img[src*="assets/cards/"]{height:80%!important;max-height:none;max-width:none}
+}

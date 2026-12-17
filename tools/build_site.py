@@ -199,7 +199,7 @@ home = f'''
         <p class="serif">7 cartas novas já disponíveis</p>
         <div class="cta-row"><a class="btn btn-red" href="expansao.html">Ver as cartas</a><a class="btn btn-ghost" href="loja.html">Comprar</a></div>
       </div>
-      <div class="hero-big" aria-hidden="true"><img class="hb1" src="assets/cards/ryzu-e-gora.jpg" alt=""><img class="hb2" src="assets/verso.jpg?v=2" alt=""></div>
+      <div class="hero-big" aria-hidden="true"><img class="hb1" src="assets/cards/ryzu-e-gora.jpg" alt=""><img class="hb2" src="assets/cards/andria-e-andrey.jpg" alt=""></div>
     </div>
     <div class="hs-slide">
       <img class="hs-art" src="assets/arte/maldita-caixa.webp" alt="" aria-hidden="true"><div class="hs-shade"></div>
