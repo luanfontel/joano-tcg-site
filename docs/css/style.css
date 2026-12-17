@@ -1468,3 +1468,10 @@ body:has(#ct) main{padding:0!important;margin:0!important;max-width:none!importa
 @media(max-width:700px){.tx-body{padding:.1rem .7rem .8rem}.product.tx h3{font-size:1.2rem}.tx-foot{flex-direction:column;align-items:stretch;gap:.4rem}.tx-foot b{font-size:1.4rem}.btn.tx-add{width:100%;text-align:center;padding:.5rem}}
 .tx-foot b{white-space:nowrap}
 @media(min-width:701px){.tx-foot{flex-direction:column;align-items:stretch;gap:.5rem}.btn.tx-add{width:100%;text-align:center}}
+/* barra de menus maior */
+.site-header{padding-block:1rem}
+.brand img{height:clamp(42px,3.8vw,68px)}
+.menu a{font-size:1.2rem;padding:.7rem 1.05rem}
+.tool{font-size:1.05rem;padding:.6rem .8rem}.tool svg{width:26px;height:26px}
+.menu-btn{width:52px;height:52px}
+@media(max-width:900px){.site-header{padding-block:.8rem}.brand img{height:46px}.menu a{font-size:1.3rem;padding:1rem 1.1rem}.tool svg{width:28px;height:28px}}
