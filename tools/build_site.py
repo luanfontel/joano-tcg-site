@@ -388,15 +388,18 @@ nat_html = ''.join(f'<li class="reveal">{card_btn(a)}<h3>{html.escape(by[a]["nom
                    f'{" · valor " + str(by[a]["valor"]) if by[a]["tipo"] == "Personagem" and by[a]["valor"] is not None else ""}</p></li>'
                    for a in NATAL)
 expansao = f'''
-<section class="page-hero">
-  <div class="ink ink-a"></div>
-  <p class="badge static">Expansão atual</p>
-  <h1>JOANO ESPECIAL DE NATAL</h1>
-  <p class="tagline big">Natal · 2026</p>
+<section class="exp-cover">
+  <img class="exp-art" src="assets/arte/grande-cristal.webp" alt="" aria-hidden="true"><div class="exp-shade"></div>
+  <div class="exp-copy">
+    <p class="badge static">Expansão atual · Natal 2026</p>
+    <h1>JOANO ESPECIAL DE NATAL</h1>
+    <p class="serif">7 cartas novas · disponível agora</p>
+    <div class="cta-row"><a class="btn btn-red" href="loja.html">Ver na loja</a><a class="btn btn-ghost" href="#cartas-exp">Ver as cartas</a></div>
+  </div>
 </section>
-<section class="section">
+<section class="section" id="cartas-exp">
   {sec_head('As cartas da expansão', 'Clique para ver atributos, habilidade e requisitos')}
-  <ul class="cards-grid">{nat_html}</ul>
+  <ul class="cards-grid exp-strip">{nat_html}</ul>
 </section>
 <section class="section dark">
   {sec_head('O que muda no baralho', 'Destaques')}
@@ -406,8 +409,12 @@ expansao = f'''
     <li class="feat reveal"><h3>Efeitos de resgate</h3><p>Convite resgata uma carta com “Joano” no nome; Fofura Extrema fortalece Animais e enfraquece Humanos adversários.</p></li>
   </ul>
 </section>
-<section class="section center">
-  <a class="btn btn-red" href="loja.html">Ver na loja</a>
+<section class="section exp-prev">
+  {sec_head('Expansões anteriores e próximas')}
+  <div class="exp-prev-row">
+    <a class="exp-prev-card" href="galeria.html"><img class="card-thumb-img" src="assets/cards/carta-ryzu-v2.jpg" alt=""><div><b>Ver. 1.0 — O Emblema do Rei Solitário</b><span>Coleção base · ver todas as cartas →</span></div></a>
+    <div class="exp-prev-card soon"><div><b>Próxima expansão</b><span>Em breve</span></div></div>
+  </div>
 </section>
 '''
 

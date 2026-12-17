@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;500;600;700&family=Lora:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=1797475031">
+<link rel="stylesheet" href="css/style.css?v=1797475316">
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
 </head>
 <body data-page="expansao">
@@ -28,15 +28,18 @@
 </header>
 <main id="main">
 
-<section class="page-hero"><img class="deco deco-l" src="assets/arte/viola.webp" alt="" aria-hidden="true"><img class="deco deco-r" src="assets/arte/grande-cristal.webp" alt="" aria-hidden="true">
-  <div class="ink ink-a"></div>
-  <p class="badge static">Expansão atual</p>
-  <h1>JOANO ESPECIAL DE NATAL</h1>
-  <p class="tagline big">Natal · 2026</p>
+<section class="exp-cover">
+  <img class="exp-art" src="assets/arte/grande-cristal.webp" alt="" aria-hidden="true"><div class="exp-shade"></div>
+  <div class="exp-copy">
+    <p class="badge static">Expansão atual · Natal 2026</p>
+    <h1>JOANO ESPECIAL DE NATAL</h1>
+    <p class="serif">7 cartas novas · disponível agora</p>
+    <div class="cta-row"><a class="btn btn-red" href="loja.html">Ver na loja</a><a class="btn btn-ghost" href="#cartas-exp">Ver as cartas</a></div>
+  </div>
 </section>
-<section class="section">
+<section class="section" id="cartas-exp">
   <div class="sec-head"><h2>As cartas da expansão</h2><p class="tagline">Clique para ver atributos, habilidade e requisitos</p></div>
-  <ul class="cards-grid"><li class="reveal"><button class="card-thumb" data-card="aprendiz" aria-label="Ver detalhes: Aprendiz (Escola de Ancab)"><img src="assets/cards/aprendiz.jpg" alt="Carta Aprendiz (Escola de Ancab)" loading="lazy" width="638" height="1134"></button><h3>Aprendiz (Escola de Ancab)</h3><p class="meta">Esgrimista/Ladrão/Caçador/Arqueiro · valor 0</p></li><li class="reveal"><button class="card-thumb" data-card="andria-e-andrey" aria-label="Ver detalhes: Ândria e Andrey (filhos do rei)"><img src="assets/cards/andria-e-andrey.jpg" alt="Carta Ândria e Andrey (filhos do rei)" loading="lazy" width="638" height="1134"></button><h3>Ândria e Andrey (filhos do rei)</h3><p class="meta">Humano · valor 2</p></li><li class="reveal"><button class="card-thumb" data-card="bhanda-bhenda-bhinda-bhonda-e-januario" aria-label="Ver detalhes: B. B. B. B. e J. (Irmãos Caçadores)"><img src="assets/cards/bhanda-bhenda-bhinda-bhonda-e-januario.jpg" alt="Carta B. B. B. B. e J. (Irmãos Caçadores)" loading="lazy" width="638" height="1134"></button><h3>B. B. B. B. e J. (Irmãos Caçadores)</h3><p class="meta">Caçador · valor 2</p></li><li class="reveal"><button class="card-thumb" data-card="ryzu-e-gora" aria-label="Ver detalhes: Ryzu e Gora (Sequestradores)"><img src="assets/cards/ryzu-e-gora.jpg" alt="Carta Ryzu e Gora (Sequestradores)" loading="lazy" width="638" height="1134"></button><h3>Ryzu e Gora (Sequestradores)</h3><p class="meta">Ladrão · valor 3</p></li><li class="reveal"><button class="card-thumb" data-card="floriano-e-cao-bola" aria-label="Ver detalhes: Floristas (Floriano e Cão Bola Marrom)"><img src="assets/cards/floriano-e-cao-bola.jpg" alt="Carta Floristas (Floriano e Cão Bola Marrom)" loading="lazy" width="638" height="1134"></button><h3>Floristas (Floriano e Cão Bola Marrom)</h3><p class="meta">Animal · valor 3</p></li><li class="reveal"><button class="card-thumb" data-card="convite" aria-label="Ver detalhes: Convite"><img src="assets/cards/convite.jpg" alt="Carta Convite" loading="lazy" width="638" height="1134"></button><h3>Convite</h3><p class="meta">Resgate de pobre.</p></li><li class="reveal"><button class="card-thumb" data-card="fofura-extrema-esquilograma" aria-label="Ver detalhes: Fofura Extrema (arte Esquilograma)"><img src="assets/cards/fofura-extrema-esquilograma.jpg" alt="Carta Fofura Extrema (arte Esquilograma)" loading="lazy" width="638" height="1134"></button><h3>Fofura Extrema (arte Esquilograma)</h3><p class="meta">Alteração de status</p></li></ul>
+  <ul class="cards-grid exp-strip"><li class="reveal"><button class="card-thumb" data-card="aprendiz" aria-label="Ver detalhes: Aprendiz (Escola de Ancab)"><img src="assets/cards/aprendiz.jpg" alt="Carta Aprendiz (Escola de Ancab)" loading="lazy" width="638" height="1134"></button><h3>Aprendiz (Escola de Ancab)</h3><p class="meta">Esgrimista/Ladrão/Caçador/Arqueiro · valor 0</p></li><li class="reveal"><button class="card-thumb" data-card="andria-e-andrey" aria-label="Ver detalhes: Ândria e Andrey (filhos do rei)"><img src="assets/cards/andria-e-andrey.jpg" alt="Carta Ândria e Andrey (filhos do rei)" loading="lazy" width="638" height="1134"></button><h3>Ândria e Andrey (filhos do rei)</h3><p class="meta">Humano · valor 2</p></li><li class="reveal"><button class="card-thumb" data-card="bhanda-bhenda-bhinda-bhonda-e-januario" aria-label="Ver detalhes: B. B. B. B. e J. (Irmãos Caçadores)"><img src="assets/cards/bhanda-bhenda-bhinda-bhonda-e-januario.jpg" alt="Carta B. B. B. B. e J. (Irmãos Caçadores)" loading="lazy" width="638" height="1134"></button><h3>B. B. B. B. e J. (Irmãos Caçadores)</h3><p class="meta">Caçador · valor 2</p></li><li class="reveal"><button class="card-thumb" data-card="ryzu-e-gora" aria-label="Ver detalhes: Ryzu e Gora (Sequestradores)"><img src="assets/cards/ryzu-e-gora.jpg" alt="Carta Ryzu e Gora (Sequestradores)" loading="lazy" width="638" height="1134"></button><h3>Ryzu e Gora (Sequestradores)</h3><p class="meta">Ladrão · valor 3</p></li><li class="reveal"><button class="card-thumb" data-card="floriano-e-cao-bola" aria-label="Ver detalhes: Floristas (Floriano e Cão Bola Marrom)"><img src="assets/cards/floriano-e-cao-bola.jpg" alt="Carta Floristas (Floriano e Cão Bola Marrom)" loading="lazy" width="638" height="1134"></button><h3>Floristas (Floriano e Cão Bola Marrom)</h3><p class="meta">Animal · valor 3</p></li><li class="reveal"><button class="card-thumb" data-card="convite" aria-label="Ver detalhes: Convite"><img src="assets/cards/convite.jpg" alt="Carta Convite" loading="lazy" width="638" height="1134"></button><h3>Convite</h3><p class="meta">Resgate de pobre.</p></li><li class="reveal"><button class="card-thumb" data-card="fofura-extrema-esquilograma" aria-label="Ver detalhes: Fofura Extrema (arte Esquilograma)"><img src="assets/cards/fofura-extrema-esquilograma.jpg" alt="Carta Fofura Extrema (arte Esquilograma)" loading="lazy" width="638" height="1134"></button><h3>Fofura Extrema (arte Esquilograma)</h3><p class="meta">Alteração de status</p></li></ul>
 </section>
 <section class="section dark">
   <div class="sec-head"><h2>O que muda no baralho</h2><p class="tagline">Destaques</p></div>
@@ -46,8 +49,12 @@
     <li class="feat reveal"><h3>Efeitos de resgate</h3><p>Convite resgata uma carta com “Joano” no nome; Fofura Extrema fortalece Animais e enfraquece Humanos adversários.</p></li>
   </ul>
 </section>
-<section class="section center">
-  <a class="btn btn-red" href="loja.html">Ver na loja</a>
+<section class="section exp-prev">
+  <div class="sec-head"><h2>Expansões anteriores e próximas</h2></div>
+  <div class="exp-prev-row">
+    <a class="exp-prev-card" href="galeria.html"><img class="card-thumb-img" src="assets/cards/carta-ryzu-v2.jpg" alt=""><div><b>Ver. 1.0 — O Emblema do Rei Solitário</b><span>Coleção base · ver todas as cartas →</span></div></a>
+    <div class="exp-prev-card soon"><div><b>Próxima expansão</b><span>Em breve</span></div></div>
+  </div>
 </section>
 
 </main>
@@ -66,12 +73,12 @@
 <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-label="Detalhes da carta">
   <div class="modal-box"><button class="modal-x" aria-label="Fechar">×</button><div id="modal-body"></div></div>
 </div>
-<script src="js/config.js?v=1797475031"></script>
-<script src="js/products.js?v=1797475031"></script>
-<script src="js/cards.js?v=1797475031"></script>
-<script src="js/main.js?v=1797475031"></script>
-<script src="js/dice3d.js?v=1797475031"></script>
-<script src="js/cards3d.js?v=1797475031"></script>
-<script src="js/shop.js?v=1797475031"></script>
+<script src="js/config.js?v=1797475316"></script>
+<script src="js/products.js?v=1797475316"></script>
+<script src="js/cards.js?v=1797475316"></script>
+<script src="js/main.js?v=1797475316"></script>
+<script src="js/dice3d.js?v=1797475316"></script>
+<script src="js/cards3d.js?v=1797475316"></script>
+<script src="js/shop.js?v=1797475316"></script>
 </body>
 </html>
