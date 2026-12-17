@@ -125,6 +125,7 @@
   var layers = [].slice.call(document.querySelectorAll('.bg-art i'));
   if (!layers.length) return;
   var n = layers.length, off = 0, name = document.body.dataset.page || '';
+  if (name === 'deck' || name === 'decks') { layers.forEach(function (el, i) { el.style.opacity = i === 0 ? .6 : 0; el.style.transform = 'scale(1.04)'; }); return; } /* decks: uma única imagem de fundo, sem trocar na rolagem */
   for (var k = 0; k < name.length; k++) off = (off + name.charCodeAt(k)) % n;
   var ticking = false, MAX = .72;
   function update() {
@@ -166,4 +167,20 @@
   document.querySelectorAll('[data-t]').forEach(function (b) { b.addEventListener('click', function () {
     document.querySelectorAll('[data-t]').forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); t = b.dataset.t; run(); }); });
   run();
+})();
+
+/* Galeria de fotos (slides que passam sozinhos) */
+(function () {
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('.photo-slider').forEach(function (sl) {
+    var slides = [].slice.call(sl.querySelectorAll('.ps-slide')), i = 0, t, paused = false, cnt = sl.querySelector('.ps-count');
+    function show(n) { i = (n + slides.length) % slides.length; slides.forEach(function (s, k) { s.classList.toggle('on', k === i); }); if (cnt) cnt.textContent = (i + 1) + ' / ' + slides.length; var im = slides[(i + 1) % slides.length].querySelector('.ps-img'); if (im) im.loading = 'eager'; }
+    function start() { clearInterval(t); if (reduce) return; t = setInterval(function () { if (!paused) show(i + 1); }, +sl.dataset.interval || 4500); }
+    sl.querySelector('.prev').addEventListener('click', function () { show(i - 1); start(); });
+    sl.querySelector('.next').addEventListener('click', function () { show(i + 1); start(); });
+    sl.addEventListener('mouseenter', function () { paused = true; }); sl.addEventListener('mouseleave', function () { paused = false; });
+    var x0 = null; sl.addEventListener('pointerdown', function (e) { x0 = e.clientX; });
+    sl.addEventListener('pointerup', function (e) { if (x0 == null) return; var dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 40) { show(i + (dx < 0 ? 1 : -1)); start(); } });
+    show(0); start();
+  });
 })();

@@ -775,3 +775,22 @@ body{background:transparent}
 .dv-bars b{text-align:right}
 .dv-oth{list-style:none;margin:.6rem 0 0;padding:0;display:grid;gap:.5rem}.dv-oth a{color:#fff;display:grid}.dv-oth small{color:var(--mute)}
 @media (max-width:900px){.dv-cols{grid-template-columns:1fr}}
+
+/* ===== Revenda: números e galeria ===== */
+.num-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:1rem}
+.num{border:1.5px solid var(--line);border-radius:var(--r);background:#12142299;padding:1.4rem 1.2rem;display:grid;gap:.4rem;align-content:start;transition:box-shadow .25s,border-color .25s}
+.num:hover{border-color:var(--red);box-shadow:var(--glow)}
+.num b{font:400 clamp(2.6rem,4vw,4.2rem)/1 var(--display);color:var(--red)}
+.num span{font-size:1.05rem;color:#d9dbec;line-height:1.3}
+.num.hot{background:#e8505b22}.num.hot b{font-size:clamp(1.9rem,2.8vw,2.8rem);color:#fff}
+.photo-slider{position:relative;border:1.5px solid var(--line);border-radius:var(--r);overflow:hidden;background:#07070b;aspect-ratio:16/9;max-height:78vh}
+.ps-track{list-style:none;margin:0;padding:0;position:absolute;inset:0}
+.ps-slide{position:absolute;inset:0;opacity:0;transition:opacity .7s;pointer-events:none}
+.ps-slide.on{opacity:1;pointer-events:auto}
+.ps-bg{position:absolute;inset:-6%;width:112%;height:112%;object-fit:cover;filter:blur(26px) brightness(.55)}
+.ps-img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.ps-nav{position:absolute;top:50%;translate:0 -50%;z-index:3;width:48px;height:64px;font-size:2.2rem;line-height:1;color:#fff;background:#07070bb3;border:1.5px solid var(--line);cursor:pointer}
+.ps-nav:hover{border-color:var(--red);box-shadow:var(--glow)}.ps-nav.prev{left:.8rem}.ps-nav.next{right:.8rem}
+.ps-count{position:absolute;right:1rem;bottom:.8rem;z-index:3;background:#07070bb3;padding:.15rem .6rem;font:600 .9rem var(--body);color:#fff}
+@media (max-width:700px){.photo-slider{aspect-ratio:4/5}.ps-nav{width:38px;height:52px}}
+@media (max-width:1100px){body[data-page="onde-jogar"] .tn-grid{grid-template-columns:1fr}body[data-page="onde-jogar"] .tn-home{min-height:300px}}

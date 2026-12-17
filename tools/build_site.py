@@ -552,12 +552,12 @@ STORES = [('Hey! Hero Geek Store', 'heyheropokestore', 'Travessa Mauriti, 1426, 
 COORDS = {'heyheropokestore': (-1.4291032, -48.4707157), 'hitlegendsbelem': (-1.4549349, -48.4873763), 'verobrick': (-1.4475285, -48.4662336),
           'supracards_': (-1.4022386, -48.4493434), 'imperiumcard.games': (-1.4461525, -48.4870308), 'corujao.geek': (-1.4581865, -48.489231)}
 MAP_DATA = json.dumps([{'n': n, 'a': a, 'ig': h, 'p': COORDS[h]} for n, h, a, d in STORES], ensure_ascii=False)
-st_html = ''.join(f'<li class="gc store"><img class="gc-logo" src="assets/lojas/{h}.jpg" alt="Logo {html.escape(n)}" width="52" height="52" loading="lazy"><p class="gc-eyebrow">Belém · PA</p><h3 class="gc-title">{n}</h3><p class="gc-text">{a}</p><p class="gc-text gc-sub">{d}</p><a class="gc-link" href="https://www.instagram.com/{h}/" target="_blank" rel="noopener">@{h} <span>→</span></a></li>' for n, h, a, d in STORES)
-ev_html = ''.join(f'<li class="gc ev"><img class="gc-logo" src="assets/lojas/{h}.jpg" alt="Logo {html.escape(l)}" width="52" height="52" loading="lazy"><p class="gc-eyebrow">{d}</p><h3 class="gc-title">{t}</h3><p class="gc-text">{l}</p><p class="gc-text gc-sub">{i}</p><a class="gc-link" href="{POSTS[h][1]}" target="_blank" rel="noopener">Participar <span>→</span></a></li>' for d, l, t, i, h in EVENTS)
+st_html = ''.join(f'<li class="store reveal"><img class="gc-logo" src="assets/lojas/{h}.jpg" alt="Logo {html.escape(n)}" width="52" height="52" loading="lazy"><div class="label-bar">Belém · PA</div><h3>{n}</h3><p class="addr">{a}</p><p>{d}</p>{ig(h)}</li>' for n, h, a, d in STORES)
+ev_html = tn_home
 onde = f'''
-<section class="section first">
+<section class="section first tourneys">
   {sec_head('Próximos campeonatos', 'Agenda de Joano')}
-  <ul class="gc-grid">{ev_html}</ul>
+  <ul class="tn-grid">{ev_html}</ul>
 </section>
 <section class="section">
   {sec_head('Lojas com Joano', 'Onde jogar em Belém')}
@@ -572,7 +572,7 @@ onde = f'''
     D.forEach(function(s){{ b.push(s.p); L.marker(s.p,{{icon:ic}}).addTo(map).bindPopup('<b>'+s.n+'</b><br>'+s.a+'<br><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+s.p[0]+','+s.p[1]+'">Como chegar</a> · <a target="_blank" rel="noopener" href="https://www.instagram.com/'+s.ig+'/">@'+s.ig+'</a>'); }});
     map.fitBounds(b,{{padding:[40,40]}}); map.on('focus',function(){{map.scrollWheelZoom.enable()}}); }} go(); }})();
   </script>
-  <ul class="gc-grid">{st_html}</ul>
+  <ul class="store-grid">{st_html}</ul>
 </section>
 <section class="section">
   {sec_head('Compre online', 'Loja parceira')}
@@ -603,6 +603,24 @@ rep = f'''
   <div class="ink ink-a"></div>
   <h1>SEJA UM REPRESENTANTE JOANO!</h1>
   <p class="tagline big">Leve o jogo para a sua cidade</p>
+</section>
+<section class="section">
+  {sec_head('Joano em números', 'Um jogo que cresce com a comunidade')}
+  <ul class="num-grid">
+    <li class="num"><b>12+</b><span>idade indicativa</span></li>
+    <li class="num"><b>115</b><span>cartas ilustradas</span></li>
+    <li class="num"><b>5</b><span>expansões lançadas</span></li>
+    <li class="num"><b>6</b><span>lojas em Belém que acreditam no Joano</span></li>
+    <li class="num hot"><b>Toda semana</b><span>uma comunidade jogando, com campeonatos nas lojas</span></li>
+  </ul>
+</section>
+<section class="section">
+  {sec_head('Joano acontece nas lojas', 'Fotos da comunidade')}
+  <div class="photo-slider" data-interval="4500" aria-roledescription="carrossel" aria-label="Fotos da comunidade Joano">
+    <ul class="ps-track"><li class="ps-slide on"><img class="ps-bg" src="assets/comunidade/foto-01.webp" alt="" aria-hidden="true"><img class="ps-img" src="assets/comunidade/foto-01.webp" alt="Jogadores da comunidade Joano reunidos"></li><li class="ps-slide"><img class="ps-bg" src="assets/comunidade/foto-02.webp" alt="" aria-hidden="true"><img class="ps-img" src="assets/comunidade/foto-02.webp" alt="Jogadores da comunidade Joano reunidos" loading="lazy"></li><li class="ps-slide"><img class="ps-bg" src="assets/comunidade/foto-03.webp" alt="" aria-hidden="true"><img class="ps-img" src="assets/comunidade/foto-03.webp" alt="Jogadores da comunidade Joano reunidos" loading="lazy"></li><li class="ps-slide"><img class="ps-bg" src="assets/comunidade/foto-04.webp" alt="" aria-hidden="true"><img class="ps-img" src="assets/comunidade/foto-04.webp" alt="Jogadores da comunidade Joano reunidos" loading="lazy"></li><li class="ps-slide"><img class="ps-bg" src="assets/comunidade/foto-05.webp" alt="" aria-hidden="true"><img class="ps-img" src="assets/comunidade/foto-05.webp" alt="Jogadores da comunidade Joano reunidos" loading="lazy"></li><li class="ps-slide"><img class="ps-bg" src="assets/comunidade/foto-06.webp" alt="" aria-hidden="true"><img class="ps-img" src="assets/comunidade/foto-06.webp" alt="Jogadores da comunidade Joano reunidos" loading="lazy"></li><li class="ps-slide"><img class="ps-bg" src="assets/comunidade/foto-07.webp" alt="" aria-hidden="true"><img class="ps-img" src="assets/comunidade/foto-07.webp" alt="Jogadores da comunidade Joano reunidos" loading="lazy"></li><li class="ps-slide"><img class="ps-bg" src="assets/comunidade/foto-08.webp" alt="" aria-hidden="true"><img class="ps-img" src="assets/comunidade/foto-08.webp" alt="Jogadores da comunidade Joano reunidos" loading="lazy"></li><li class="ps-slide"><img class="ps-bg" src="assets/comunidade/foto-09.webp" alt="" aria-hidden="true"><img class="ps-img" src="assets/comunidade/foto-09.webp" alt="Jogadores da comunidade Joano reunidos" loading="lazy"></li><li class="ps-slide"><img class="ps-bg" src="assets/comunidade/foto-10.webp" alt="" aria-hidden="true"><img class="ps-img" src="assets/comunidade/foto-10.webp" alt="Jogadores da comunidade Joano reunidos" loading="lazy"></li><li class="ps-slide"><img class="ps-bg" src="assets/comunidade/foto-11.webp" alt="" aria-hidden="true"><img class="ps-img" src="assets/comunidade/foto-11.webp" alt="Jogadores da comunidade Joano reunidos" loading="lazy"></li><li class="ps-slide"><img class="ps-bg" src="assets/comunidade/foto-12.webp" alt="" aria-hidden="true"><img class="ps-img" src="assets/comunidade/foto-12.webp" alt="Jogadores da comunidade Joano reunidos" loading="lazy"></li><li class="ps-slide"><img class="ps-bg" src="assets/comunidade/foto-13.webp" alt="" aria-hidden="true"><img class="ps-img" src="assets/comunidade/foto-13.webp" alt="Jogadores da comunidade Joano reunidos" loading="lazy"></li><li class="ps-slide"><img class="ps-bg" src="assets/comunidade/foto-14.webp" alt="" aria-hidden="true"><img class="ps-img" src="assets/comunidade/foto-14.webp" alt="Jogadores da comunidade Joano reunidos" loading="lazy"></li><li class="ps-slide"><img class="ps-bg" src="assets/comunidade/foto-15.webp" alt="" aria-hidden="true"><img class="ps-img" src="assets/comunidade/foto-15.webp" alt="Jogadores da comunidade Joano reunidos" loading="lazy"></li><li class="ps-slide"><img class="ps-bg" src="assets/comunidade/foto-16.webp" alt="" aria-hidden="true"><img class="ps-img" src="assets/comunidade/foto-16.webp" alt="Jogadores da comunidade Joano reunidos" loading="lazy"></li></ul>
+    <button class="ps-nav prev" type="button" aria-label="Foto anterior">‹</button><button class="ps-nav next" type="button" aria-label="Próxima foto">›</button>
+    <div class="ps-count" aria-live="off"></div>
+  </div>
 </section>
 <section class="section">
   {sec_head('O que faz um representante', 'Papel')}
