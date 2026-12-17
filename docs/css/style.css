@@ -1300,3 +1300,22 @@ body:has(#ct) main{padding:0!important;margin:0!important;max-width:none!importa
 .ct{height:100dvh;bottom:auto;box-sizing:border-box}
 .ct .ct-p{flex:1 1 0;min-height:0;margin:0;padding:0;max-height:none}
 .ct-n b{font-size:clamp(8rem,46vw,17rem)}
+
+/* contador v2: atributos nos dois lados + dado 3D */
+.ct-p{grid-template-rows:1fr auto;padding:0}
+.ct-p>.ct-m,.ct-p>.ct-n,.ct-p>.ct-pl{grid-row:1}
+.ct-ab{grid-column:1/-1;grid-row:2;list-style:none;margin:0;padding:0 .7rem .7rem;display:grid;grid-template-columns:repeat(6,1fr);gap:.4rem}
+.ct-ab li{background:#000;color:#fff;border-radius:12px;text-align:center;padding:.8rem 0;font:400 1.2rem var(--display);transition:.25s;opacity:.92}
+.ct-ab li.hit{background:#fff;color:#000;box-shadow:0 0 0 3px #000,0 0 26px 6px #fff;transform:translateY(-4px) scale(1.08);opacity:1}
+.ct-dbtn{position:absolute;right:12px;top:50%;left:auto;transform:translateY(-50%);width:64px;height:64px;font-size:2.1rem;z-index:6;background:#000;border:4px solid #ffffff55;box-shadow:0 0 18px #0008;transition:transform .15s}
+.ct-dbtn:active{transform:translateY(-50%) scale(.9)}
+.ct-fly{position:fixed;inset:0;z-index:90;pointer-events:none;display:none;place-items:center;perspective:700px;background:radial-gradient(#0000,#0006)}
+.ct-fly.on{display:grid}
+.ct-cube{--s:120px;width:var(--s);height:var(--s);position:relative;transform-style:preserve-3d}
+.ct-fly.go .ct-cube{animation:ctfly 1.5s cubic-bezier(.3,.6,.3,1)}
+@keyframes ctfly{0%{translate:180px 36vh}35%{translate:-90px -10vh}65%{translate:40px 12vh}85%{translate:-10px -3vh}100%{translate:0 0}}
+.cf{position:absolute;inset:0;background:#fff;border-radius:22px;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:14px;box-sizing:border-box;backface-visibility:hidden;box-shadow:inset 0 0 18px #0003;transform:var(--t) translateZ(60px)}
+.cf i{background:#07070b;border-radius:50%;place-self:center;width:78%;aspect-ratio:1}
+.cf1{--t:rotateY(0)}.cf2{--t:rotateY(90deg)}.cf3{--t:rotateX(-90deg)}.cf4{--t:rotateX(90deg)}.cf5{--t:rotateY(-90deg)}.cf6{--t:rotateY(180deg)}
+.ct-fres{position:absolute;top:calc(50% + 100px);font:400 2.6rem var(--display);color:#fff;text-shadow:0 0 18px #000;opacity:0;transition:opacity .25s;text-transform:uppercase;letter-spacing:.08em}
+.ct-fres.show{opacity:1}
