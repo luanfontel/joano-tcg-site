@@ -217,6 +217,28 @@
     var sum = lonely.length ? '<p class="dkc-sum"><b>Sem reforço de efeito neste deck (' + lonely.length + '):</b> ' + lonely.map(function (x) { return esc(x.info.nome); }).join(', ') + '.</p>' : '<p class="dkc-sum">Todos os personagens do deck são reforçados por pelo menos um efeito.</p>';
     return '<section class="dkd-box dkc"><h3 class="dkd-lab">Conexões do deck <small>(quem cada efeito reforça ou enfraquece)</small></h3>' + html + sum + '</section>';
   }
+  /* Fundo do banner do deck conforme a composição dos personagens */
+  function deckBannerBg(d) {
+    var tot = 0, c = { animal: 0, mistico: 0, ladrao: 0, caravaneiro: 0, etheri: 0, humano: 0 };
+    function nn(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim(); }
+    d.cartas.forEach(function (x) {
+      var i = byFile[x.arquivo]; if (!i || i.tipo !== 'Personagem') return; tot += x.qtd;
+      var cats = String(i.categoria || '').split('/').map(nn);
+      if (i.raca === 'Animal' || cats.indexOf('animal') >= 0) c.animal += x.qtd;
+      if (cats.indexOf('mistico') >= 0) c.mistico += x.qtd;
+      if (cats.indexOf('ladrao') >= 0) c.ladrao += x.qtd;
+      if (cats.indexOf('caravaneiro') >= 0) c.caravaneiro += x.qtd;
+      if (i.raca === 'Étheri') c.etheri += x.qtd;
+      if (i.raca === 'Humano') c.humano += x.qtd;
+    });
+    if (!tot) return '';
+    var s = {}; Object.keys(c).forEach(function (k) { s[k] = c[k] / tot; });
+    if (s.humano >= 0.3 && s.etheri >= 0.3) return 'pixel';
+    var ordem = [['animal', 'arena'], ['mistico', 'cemiterio'], ['ladrao', 'muro'], ['caravaneiro', 'caravana'], ['etheri', 'caverna'], ['humano', 'castelo']];
+    var best = '', bv = 0.4;
+    ordem.forEach(function (o) { if (s[o[0]] > bv + 1e-9) { bv = s[o[0]]; best = o[1]; } });
+    return best;
+  }
   /* Bolinhas do hero: rosto de cada personagem do deck, com a quantidade ao lado */
   function deckBubblesHtml(d) {
     var items = d.cartas.filter(function (c) { var i = byFile[c.arquivo]; return i && i.tipo === 'Personagem'; });
@@ -261,7 +283,7 @@
     return '<div class="dkd-wrap">' +
       '<nav class="dkd-crumb" aria-label="Você está em"><a href="decks.html" data-dk-back>Decks</a><i>›</i><span>' + esc(d.nome) + '</span></nav>' +
       '<header class="dkd-hero">' +
-        '<img class="dkd-cover" src="assets/cards/' + esc(d.capa) + '.jpg" alt="" loading="lazy">' +
+        (function () { var bg = deckBannerBg(d); var POS = { arena: 63, pixel: 30, cemiterio: 58, muro: 42, caverna: 45, castelo: 36, caravana: 70 }; return bg ? '<img class="dkd-cover dkd-cover-bg" style="object-position:50% ' + POS[bg] + '%" src="assets/bg/' + bg + '.jpg" alt="" decoding="async">' : '<img class="dkd-cover" src="assets/cards/' + esc(d.capa) + '.jpg" alt="" loading="lazy">'; })() +
         '<div class="dkd-hero-in"><div class="dkd-hero-l">' +
           (d.exemplo ? '<p class="dkd-demo">DECK DE EXEMPLO · demonstração da comunidade</p>' : '') +
           '<h2 class="dkd-title">' + esc(d.nome) + '</h2>' +
@@ -592,7 +614,7 @@
   function valueUsed(v) { var n = 0; Object.keys(builder.qty).forEach(function (f) { if (valOf(f) === v) n += builder.qty[f]; }); return n; }
   function renderValueLimits() {
     var el = $('#dk-valor-limits'); if (!el) return;
-    el.innerHTML = [2, 3, 4, 5, 6, 7].map(function (v) {
+    el.innerHTML = [2, 3, 4, 5].map(function (v) {
       var l = Store.valueLimit(v), u = valueUsed(v);
       return '<span class="dk-vl-chip' + (u >= l ? ' full' : '') + '">Valor ' + v + ': ' + u + '/' + l + '</span>';
     }).join('') + '<span class="dk-vl-chip free">Valor 0, 1 e armas: sem limite</span>';
