@@ -16,6 +16,12 @@
   try { var sv = JSON.parse(localStorage.getItem(KEY) || 'null'); if (sv && sv.q) { S = sv; hasSaved = true; } } catch (e) {}
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]; }); }
+  /* Limites por valor (mesmas regras dos decks da comunidade): valor 2 até 10; 3 até 2; 4 a 7 até 1 de cada; valor 0, 1 e efeitos sem limite. */
+  var LIM = { 2: 10, 3: 2, 4: 1, 5: 1, 6: 1, 7: 1 };
+  function valUsed(v) { return Object.keys(S.q).reduce(function (n, f) { var c = by[f]; return n + (c && c.tipo === 'Personagem' && c.valor === v ? S.q[f] : 0); }, 0); }
+  function rulesHtml() {
+    return '<ul class="mk-lim" aria-label="Limites por valor">' + [[1, 'sem limite'], [2, 10], [3, 2], [4, 1], [5, 1]].map(function (r) { var n = valUsed(r[0]), full = typeof r[1] === 'number' && n >= r[1]; return '<li class="' + (full ? 'full' : '') + '"><span>Valor ' + r[0] + '</span><b>' + (typeof r[1] === 'number' ? n + '/' + r[1] : n + ' · ∞') + '</b></li>'; }).join('') + '</ul>';
+  }
   function sum(list) { return list.reduce(function (n, f) { return n + (S.q[f] || 0); }, 0); }
   function tot() { return Object.keys(S.q).reduce(function (n, f) { return n + S.q[f]; }, 0); }
   function stage(i) { return sum(ST[i].list); }
@@ -45,7 +51,7 @@
     var seq = []; ST.forEach(function (st) { st.list.forEach(function (f) { for (var k = 0; k < (S.q[f] || 0); k++) seq.push(f); }); });
     var slots = ''; for (var n = 0; n < 20; n++) slots += seq[n] ? '<span class="f" title="' + esc(by[seq[n]].nome) + '">' + pic(seq[n], '', false, false, '48px') + '</span>' : '<span></span>';
     return '<aside class="mk-side" aria-label="Resumo do seu deck"><div class="mk-lab">Seu deck</div><div class="mk-big">' + t + ' <small>/ 20 cartas</small></div><div class="mk-bar"><u style="width:' + Math.min(100, t * 5) + '%"></u></div><ul class="mk-sum">' + rows + '</ul><div class="mk-slots" aria-hidden="true">' + slots + '</div>' +
-      (S.step < 4 ? '<button type="button" class="mk-next btn btn-red" data-go="' + (S.step + 1) + '">Próximo →</button>' : '') + '<button type="button" class="mk-clear" data-act="clear">Recomeçar</button></aside>';
+      rulesHtml() + (S.step < 4 ? '<button type="button" class="mk-next btn btn-red" data-go="' + (S.step + 1) + '">Próximo →</button>' : '') + '<button type="button" class="mk-clear" data-act="clear">Recomeçar</button></aside>';
   }
   function review() {
     var lines = []; ST.forEach(function (s) { s.list.forEach(function (f) { if (S.q[f]) lines.push([s, f]); }); });
@@ -61,7 +67,7 @@
     var i = S.step, last = i === 4, h = '<div class="mk-wrap">' + trail() + '<div class="mk-row"><div class="mk-main">';
     if (!last) {
       var s = ST[i], m = msgFor(i);
-      h += '<div class="mk-tip"><b>Passo ' + (i + 1) + ' — escolha ' + esc(s.rec) + '</b><p>' + esc(s.help) + ' Cada carta pode entrar até 3 vezes.</p></div><p class="mk-msg ' + m[0] + '" role="status">' + esc(m[1]) + '</p><ul class="mk-grid">' + s.list.map(function (f, idx) { return cardHtml(f, i, idx); }).join('') + '</ul>';
+      h += '<div class="mk-tip"><b>Passo ' + (i + 1) + ' — escolha ' + esc(s.rec) + '</b><p>' + esc(s.help) + ' Cada carta pode entrar até 3 vezes.</p><p class="mk-rule">Regras do deck: valor 2 até 10 · valor 3 até 2 · valor 4 e 5 até 1 de cada · valor 1 e mágicas sem limite.</p></div><p class="mk-msg ' + m[0] + '" role="status">' + esc(m[1]) + '</p><ul class="mk-grid">' + s.list.map(function (f, idx) { return cardHtml(f, i, idx); }).join('') + '</ul>';
     } else h += '<div class="mk-tip"><b>Passo 5 — revise seu deck</b><p>Confira o resumo. Você pode voltar a qualquer etapa para ajustar.</p></div>' + review();
     h += '<div class="mk-nav">' + (i > 0 ? '<button class="btn btn-ghost" type="button" data-go="' + (i - 1) + '">← Voltar</button>' : '<span></span>') + (last ? '' : '<button class="btn btn-red" type="button" data-go="' + (i + 1) + '">Próximo: ' + (i === 3 ? 'revisar' : ST[i + 1].t.toLowerCase()) + ' →</button>') + '</div></div>' + side() + '</div></div>';
     root.innerHTML = h; save();
@@ -73,7 +79,7 @@
     if (b) {
       var li = b.closest('.mk-c'), f = li.dataset.f, d = +b.dataset.d, q = S.q[f] || 0, i = S.step, s = ST[i], m = root.querySelector('.mk-msg');
       var why = '';
-      if (d > 0) { if (q >= 3) why = 'Cada carta pode ter no máximo 3 cópias.'; else if (stage(i) >= s.max) why = 'Você já chegou ao limite de ' + s.max + ' cartas de ' + s.t.toLowerCase() + '.'; else if (i === 2 && tot() >= 17) why = 'Deixe espaço no deck: as cartas mágicas (recomendado de 3 a 6) ainda entram.'; else if (tot() >= 20) why = 'O deck já tem 20 cartas. Tire uma para trocar.'; }
+      if (d > 0) { var cc = by[f], lm = cc && cc.tipo === 'Personagem' ? LIM[cc.valor] : 0; if (q >= 3) why = 'Cada carta pode ter no máximo 3 cópias.'; else if (lm && valUsed(cc.valor) >= lm) why = 'Regra do deck: no máximo ' + lm + (lm === 1 ? ' carta' : ' cartas') + ' de valor ' + cc.valor + '.'; else if (stage(i) >= s.max) why = 'Você já chegou ao limite de ' + s.max + ' cartas de ' + s.t.toLowerCase() + '.'; else if (i === 2 && tot() >= 17) why = 'Deixe espaço no deck: as cartas mágicas (recomendado de 3 a 6) ainda entram.'; else if (tot() >= 20) why = 'O deck já tem 20 cartas. Tire uma para trocar.'; }
       if (why) { m.className = 'mk-msg bad'; m.textContent = why; return; }
       S.q[f] = Math.max(0, q + d); if (!S.q[f]) delete S.q[f];
       var sc = window.scrollY; render(); window.scrollTo(0, sc); return;
