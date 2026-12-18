@@ -12,8 +12,8 @@
     { k: 'n1', t: 'Nível 1', list: L1, max: 99, rec: 'o resto do deck', help: 'Cartas de nível 1 não têm limite. Use-as para completar as 20 cartas do deck.' },
     { k: 'mg', t: 'Cartas mágicas', list: MG, max: 99, rec: '3 a 6 cartas mágicas', help: 'Cartas mágicas não têm limite, mas o recomendado é ter de 3 a 6 no deck. Leia o efeito de cada uma.' }
   ];
-  var KEY = 'joano-montador-v1', S = { step: 0, q: {} };
-  try { var sv = JSON.parse(localStorage.getItem(KEY) || 'null'); if (sv && sv.q) S = sv; } catch (e) {}
+  var KEY = 'joano-montador-v1', S = { step: 0, q: {} }, hasSaved = false;
+  try { var sv = JSON.parse(localStorage.getItem(KEY) || 'null'); if (sv && sv.q) { S = sv; hasSaved = true; } } catch (e) {}
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]; }); }
   function sum(list) { return list.reduce(function (n, f) { return n + (S.q[f] || 0); }, 0); }
@@ -26,9 +26,14 @@
     if (i === 2) { var f = 20 - tot(); return f > 0 ? ['', 'Ainda faltam ' + f + ' cartas para fechar 20. Deixe pelo menos 3 espaços para as mágicas.'] : ['ok', 'O deck já tem 20 cartas.']; }
     return (n >= 3 && n <= 6) ? ['ok', 'Ótimo! ' + n + ' cartas mágicas está dentro do recomendado (3 a 6).'] : ['', n < 3 ? 'Recomendado: de 3 a 6 cartas mágicas (você tem ' + n + ').' : 'Você tem ' + n + ' mágicas, mais que as 6 recomendadas. Pode, mas tente equilibrar.'];
   }
-  function cardHtml(f, i) {
+  function pic(f, alt, eager, high, sizes) {
+    var b = 'assets/cards/' + esc(f), ss = b + '-256.webp 256w, ' + b + '-320.webp 320w, ' + b + '-480.webp 480w, ' + b + '.webp 638w';
+    sizes = sizes || '(max-width: 900px) 43vw, (max-width: 1760px) 14vw, 185px';
+    return '<picture><source type="image/webp" srcset="' + ss + '" sizes="' + sizes + '"><img src="' + b + '.jpg" alt="' + alt + '" width="638" height="1134"' + (eager ? '' : ' loading="lazy"') + (high ? ' fetchpriority="high"' : '') + ' decoding="async"></picture>';
+  }
+  function cardHtml(f, i, idx) {
     var c = by[f]; if (!c) return ''; var q = S.q[f] || 0, mg = i === 3;
-    return '<li class="mk-c' + (q ? ' on' : '') + '" data-f="' + esc(f) + '"><div class="card-thumb"><img src="assets/cards/' + esc(f) + '.jpg" alt="' + esc(c.nome) + '" loading="lazy"></div><b class="mk-nm">' + esc(c.nome) + '</b>' + (mg && c.efeito ? '<small class="mk-fx">' + esc(c.efeito) + '</small>' : '') + '<div class="mk-qty"><button type="button" data-d="-1" aria-label="Tirar uma cópia de ' + esc(c.nome) + '"' + (q ? '' : ' disabled') + '>−</button><span>' + q + '</span><button type="button" data-d="1" aria-label="Pôr uma cópia de ' + esc(c.nome) + '">+</button></div></li>';
+    return '<li class="mk-c' + (q ? ' on' : '') + '" data-f="' + esc(f) + '"><div class="card-thumb">' + pic(f, esc(c.nome), idx < 4, idx < 2) + '</div><b class="mk-nm">' + esc(c.nome) + '</b>' + (mg && c.efeito ? '<small class="mk-fx">' + esc(c.efeito) + '</small>' : '') + '<div class="mk-qty"><button type="button" data-d="-1" aria-label="Tirar uma cópia de ' + esc(c.nome) + '"' + (q ? '' : ' disabled') + '>−</button><span>' + q + '</span><button type="button" data-d="1" aria-label="Pôr uma cópia de ' + esc(c.nome) + '">+</button></div></li>';
   }
   function trail() {
     var labs = ST.map(function (s) { return s.t; }).concat(['Revisar']);
@@ -38,7 +43,7 @@
     var t = tot();
     var rows = ST.map(function (s, i) { var n = stage(i), goal = i === 0 ? ' de 2' : i === 1 ? ' de 10' : i === 3 ? ' (ideal 3–6)' : ''; return '<li class="' + (i === S.step ? 'cur' : '') + '"><span>' + s.t + '</span><b>' + n + goal + '</b></li>'; }).join('');
     var seq = []; ST.forEach(function (st) { st.list.forEach(function (f) { for (var k = 0; k < (S.q[f] || 0); k++) seq.push(f); }); });
-    var slots = ''; for (var n = 0; n < 20; n++) slots += seq[n] ? '<span class="f" title="' + esc(by[seq[n]].nome) + '"><img src="assets/cards/' + esc(seq[n]) + '.jpg" alt=""></span>' : '<span></span>';
+    var slots = ''; for (var n = 0; n < 20; n++) slots += seq[n] ? '<span class="f" title="' + esc(by[seq[n]].nome) + '">' + pic(seq[n], '', false, false, '48px') + '</span>' : '<span></span>';
     return '<aside class="mk-side" aria-label="Resumo do seu deck"><div class="mk-lab">Seu deck</div><div class="mk-big">' + t + ' <small>/ 20 cartas</small></div><div class="mk-bar"><u style="width:' + Math.min(100, t * 5) + '%"></u></div><ul class="mk-sum">' + rows + '</ul><div class="mk-slots" aria-hidden="true">' + slots + '</div>' +
       (S.step < 4 ? '<button type="button" class="mk-next btn btn-red" data-go="' + (S.step + 1) + '">Próximo →</button>' : '') + '<button type="button" class="mk-clear" data-act="clear">Recomeçar</button></aside>';
   }
@@ -49,14 +54,14 @@
     var ok = chk.every(function (r) { return r[0]; });
     var tips = []; if (n3 < 2) tips.push('Você tem menos que 2 cartas de nível 3.'); if (n2 < 10) tips.push('Você tem menos que 10 cartas de nível 2.'); if (mg < 3) tips.push('Recomendado ter ao menos 3 cartas mágicas.'); if (mg > 6) tips.push('Você passou das 6 cartas mágicas recomendadas.');
     return '<div class="mk-rev ' + (ok ? 'ok' : 'bad') + '"><h3>' + (ok ? 'Seu deck está pronto!' : 'Quase lá') + '</h3><p>' + (ok ? 'Ele segue as regras do deck de 20 cartas. Boa partida!' : 'Ainda falta ajustar algo para fechar um deck de 20 cartas.') + '</p><ul class="mk-chk">' + chk.map(function (r) { return '<li class="' + (r[0] ? 'y' : 'n') + '"><b>' + (r[0] ? '✓' : '✕') + '</b><span>' + esc(r[1]) + '<small>' + esc(r[2]) + '</small></span></li>'; }).join('') + '</ul>' + (tips.length ? '<ul class="mk-tips">' + tips.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') + '</div>' +
-      '<ul class="mk-final">' + lines.map(function (l) { var c = by[l[1]]; return '<li><div class="card-thumb"><img src="assets/cards/' + esc(l[1]) + '.jpg" alt="' + esc(c.nome) + '"></div><b>' + (S.q[l[1]]) + '× ' + esc(c.nome) + '</b></li>'; }).join('') + '</ul>' +
+      '<ul class="mk-final">' + lines.map(function (l) { var c = by[l[1]]; return '<li><div class="card-thumb">' + pic(l[1], esc(c.nome), false, false, '(max-width: 900px) 28vw, 150px') + '</div><b>' + (S.q[l[1]]) + '× ' + esc(c.nome) + '</b></li>'; }).join('') + '</ul>' +
       '<div class="mk-actions"><button class="btn btn-red" type="button" data-act="copy">Copiar lista</button><button class="btn btn-ghost" type="button" data-act="txt">Baixar (.txt)</button><a class="btn btn-ghost" href="decks.html">Ver decks da comunidade</a><span class="meta" id="mk-msg" role="status"></span></div>';
   }
   function render() {
     var i = S.step, last = i === 4, h = '<div class="mk-wrap">' + trail() + '<div class="mk-row"><div class="mk-main">';
     if (!last) {
       var s = ST[i], m = msgFor(i);
-      h += '<div class="mk-tip"><b>Passo ' + (i + 1) + ' — escolha ' + esc(s.rec) + '</b><p>' + esc(s.help) + ' Cada carta pode entrar até 3 vezes.</p></div><p class="mk-msg ' + m[0] + '" role="status">' + esc(m[1]) + '</p><ul class="mk-grid">' + s.list.map(function (f) { return cardHtml(f, i); }).join('') + '</ul>';
+      h += '<div class="mk-tip"><b>Passo ' + (i + 1) + ' — escolha ' + esc(s.rec) + '</b><p>' + esc(s.help) + ' Cada carta pode entrar até 3 vezes.</p></div><p class="mk-msg ' + m[0] + '" role="status">' + esc(m[1]) + '</p><ul class="mk-grid">' + s.list.map(function (f, idx) { return cardHtml(f, i, idx); }).join('') + '</ul>';
     } else h += '<div class="mk-tip"><b>Passo 5 — revise seu deck</b><p>Confira o resumo. Você pode voltar a qualquer etapa para ajustar.</p></div>' + review();
     h += '<div class="mk-nav">' + (i > 0 ? '<button class="btn btn-ghost" type="button" data-go="' + (i - 1) + '">← Voltar</button>' : '<span></span>') + (last ? '' : '<button class="btn btn-red" type="button" data-go="' + (i + 1) + '">Próximo: ' + (i === 3 ? 'revisar' : ST[i + 1].t.toLowerCase()) + ' →</button>') + '</div></div>' + side() + '</div></div>';
     root.innerHTML = h; save();
@@ -78,5 +83,7 @@
     if (a.dataset.act === 'copy') { (navigator.clipboard ? navigator.clipboard.writeText(text()) : Promise.reject()).then(function () { msg.textContent = 'Lista copiada!'; }, function () { msg.textContent = 'Não foi possível copiar.'; }); }
     if (a.dataset.act === 'txt') { var l = document.createElement('a'); l.href = URL.createObjectURL(new Blob([text()], { type: 'text/plain' })); l.download = 'meu-deck-joano.txt'; l.click(); }
   });
-  render();
+  /* O HTML inicial do passo 1 já vem renderizado no build (evita CLS e antecipa o LCP). */
+  if (!hasSaved && root.querySelector('.mk-wrap')) save();
+  else render();
 })();

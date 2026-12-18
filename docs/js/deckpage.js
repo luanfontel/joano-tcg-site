@@ -1,44 +1,711 @@
-/* Decks da Comunidade: lista com filtros. Detalhe em deck.html (js/deckview.js). Dados: js/decks.js */
+/* Decks da Comunidade — lista, gate de login, registro, detalhe e avaliação.
+   Dados: js/decks-store.js (localStorage ou Supabase REST). Auth: js/auth.js.
+   Todo texto vindo de usuário é escapado com esc() antes de entrar no innerHTML. */
 (function () {
-  var grid = document.getElementById('dk-grid'); if (!grid) return;
-  var DECKS = (window.DECKS || []).filter(function (d) { return d.status !== 'rascunho'; });
-  var byFile = {}; (window.CARDS || []).forEach(function (c) { byFile[c.arquivo] = c; });
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]; }); }
-  function total(d) { return d.cartas.reduce(function (n, c) { return n + c.qtd; }, 0); }
-  function fdate(s) { var p = s.split('-'); return p[2] + '/' + p[1] + '/' + p[0]; }
-  var STATUS = { demonstracao: 'Demonstração', publicado: 'Comunidade' };
-  var q = document.getElementById('dk-q'), fs = { estrategia: 'dk-f-est', formato: 'dk-f-fmt', categoria: 'dk-f-cat' }, sort = document.getElementById('dk-sort'), cnt = document.getElementById('dk-count');
-  Object.keys(fs).forEach(function (k) {
-    var el = document.getElementById(fs[k]), vals = [];
-    DECKS.forEach(function (d) { if (d[k] && vals.indexOf(d[k]) < 0) vals.push(d[k]); });
-    vals.sort().forEach(function (v) { var o = document.createElement('option'); o.value = v; o.textContent = v; el.appendChild(o); });
-    el.addEventListener('change', draw);
-  });
-  (function () {
-    var box = document.getElementById('dk-tabs'), sel = document.getElementById('dk-f-est'); if (!box || !sel) return;
-    var ests = []; DECKS.forEach(function (d) { if (d.estrategia && ests.indexOf(d.estrategia) < 0) ests.push(d.estrategia); });
-    box.innerHTML = ['Todos'].concat(ests.sort()).map(function (e, i) { return '<button type="button" class="pill-tab' + (i ? '' : ' on') + '" data-e="' + (i ? esc(e) : '') + '">' + esc(e) + '</button>'; }).join('');
-    box.addEventListener('click', function (e) { var b = e.target.closest('[data-e]'); if (!b) return; box.querySelectorAll('.pill-tab').forEach(function (x) { x.classList.toggle('on', x === b); }); sel.value = b.dataset.e; sel.dispatchEvent(new Event('change')); });
-  })();
-  q.addEventListener('input', draw); sort.addEventListener('change', draw);
-  function cardHtml(d) {
-    return '<li><a class="dk-card" href="deck.html#' + encodeURIComponent(d.id) + '" aria-label="Abrir deck ' + esc(d.nome) + '">' +
-      '<img class="dk-bg" src="assets/cards/' + esc(d.capa) + '.jpg" alt="" loading="lazy">' +
-      '<span class="dk-badge">' + esc(STATUS[d.status] || d.status) + '</span>' +
-      '<span class="dk-info"><b class="dk-name">' + esc(d.nome) + '</b>' +
-      '<span class="dk-sub">' + esc(d.resumo) + '</span>' +
-      '<span class="dk-row"><span>' + total(d) + ' cartas</span><span>' + esc(d.formato) + '</span><span>Atualizado em ' + fdate(d.atualizado) + '</span></span>' +
-      '<span class="dk-row dk-pilot"><span>criado por</span><img src="' + esc(d.criador.foto) + '" alt="" width="22" height="22"><span>' + esc(d.criador.nome) + '</span></span></span></a></li>';
-  }
-  function draw() {
-    var term = q.value.trim().toLowerCase(), by = sort.value;
-    var list = DECKS.filter(function (d) {
-      return (!term || (d.nome + ' ' + d.criador.nome).toLowerCase().indexOf(term) >= 0) &&
-        Object.keys(fs).every(function (k) { var v = document.getElementById(fs[k]).value; return !v || d[k] === v; });
+  'use strict';
+  var Store = window.JoanoDecks, Auth = window.JoanoAuth;
+  var grid = document.getElementById('dk-grid');
+  if (!Store || !Auth || !grid) return;
+
+  var CARDS = window.CARDS || [];
+  var byFile = {};
+  CARDS.forEach(function (c) { byFile[c.arquivo] = c; });
+  var listView = document.getElementById('dk-list-view');
+  var detailView = document.getElementById('dk-detail-view');
+  var authModal = document.getElementById('dk-auth-modal');
+  var formModal = document.getElementById('dk-form-modal');
+  var robotsMeta = document.querySelector('meta[name="robots"]');
+  var robotsOrig = robotsMeta ? robotsMeta.getAttribute('content') : '';
+
+  var pendingAfterLogin = null;
+  var onlyMine = false;
+  var listSeq = 0, detailSeq = 0;
+  var gateMode = 'login', gateGoogleReady = false, gateGoogleLoading = false;
+  var toastEl = null;
+
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (m) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
     });
-    if (by === 'recentes') list.sort(function (a, b) { return b.atualizado.localeCompare(a.atualizado); });
-    grid.innerHTML = list.map(cardHtml).join('') || '<li class="empty">Nenhum deck encontrado.</li>';
-    cnt.textContent = list.length + (list.length === 1 ? ' deck' : ' decks');
   }
-  draw();
+  function normEmail(e) { return String(e == null ? '' : e).trim().toLowerCase(); }
+  function fmtNota(n) { return n == null ? '—' : (+n).toFixed(1).replace('.', ',') + ' ★'; }
+  function fmtDate(iso) {
+    var d = new Date(iso); if (isNaN(d)) return '';
+    return ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + d.getFullYear();
+  }
+  function starsHtml(nota) {
+    var n = nota == null ? 0 : Math.max(0, Math.min(5, Math.round(nota)));
+    var out = '';
+    for (var i = 1; i <= 5; i++) out += i <= n ? '★' : '☆';
+    return '<span class="stars read" aria-hidden="true">' + out + '</span>';
+  }
+  function user() { return Auth.currentUser(); }
+  function isAdmin(u) {
+    if (!u) return false;
+    var raw = window.ADMIN_EMAILS || [];
+    var list = Array.isArray(raw) ? raw : String(raw).split(',');
+    var em = normEmail(u.email);
+    return list.some(function (e) { return normEmail(e) === em; });
+  }
+  function toast(msg) {
+    if (!toastEl) { toastEl = document.createElement('div'); toastEl.className = 'toast'; toastEl.setAttribute('role', 'status'); document.body.appendChild(toastEl); }
+    toastEl.textContent = msg; toastEl.classList.add('on');
+    clearTimeout(toast.t); toast.t = setTimeout(function () { toastEl.classList.remove('on'); }, 2400);
+  }
+  function parseHash() {
+    var h = (location.hash || '').replace(/^#/, '');
+    try { h = decodeURIComponent(h); } catch (e) { /* mantém */ }
+    if (h.indexOf('deck=') === 0) return { view: 'deck', id: h.slice(5) };
+    if (h === 'registrar') return { view: 'registrar' };
+    return { view: 'list' };
+  }
+  function setRobotsForRoute(view) {
+    if (!robotsMeta) return;
+    robotsMeta.setAttribute('content', view === 'list' ? robotsOrig : 'noindex, follow');
+  }
+
+  /* ---------- cabeçalho / linha do usuário ---------- */
+  function updateHeaderUser() {
+    var u = user(), l = $('#tool-conta .t-label');
+    if (l) l.textContent = u ? String(u.nome || '').split(' ')[0] || 'Conta' : 'Entrar';
+    try {
+      var c = JSON.parse(localStorage.getItem('joano_cart') || '[]'), n = 0;
+      for (var i = 0; i < c.length; i++) if (c[i] && c[i].q) n += +c[i].q || 0;
+      $$('.cart-count').forEach(function (b) { b.textContent = n; b.hidden = !n; });
+    } catch (e) { /* ignore */ }
+  }
+  function renderUserLine(myCount) {
+    var el = $('#dk-user-line'); if (!el) return;
+    var u = user();
+    if (!u) {
+      el.innerHTML = '<span class="meta">Você pode navegar e ver todos os decks. Entre para registrar um deck ou avaliar.</span>';
+      return;
+    }
+    var nome = esc(String(u.nome || '').split(' ')[0] || u.email || '');
+    el.innerHTML = '<span class="dk-logged">Logado como <b>' + nome + '</b> <span class="meta">(' + esc(u.email) + ')</span></span>' +
+      '<span class="dk-logged-actions">' +
+      '<button type="button" class="link" id="dk-my-toggle" aria-pressed="' + (onlyMine ? 'true' : 'false') + '">' + (onlyMine ? 'Ver todos os decks' : 'Meus decks (' + (+myCount || 0) + ')') + '</button>' +
+      (isAdmin(u) ? ' <a class="link" href="decks-meta.html">Painel do Meta</a>' : '') +
+      ' <button type="button" class="link" id="dk-logout">Sair</button></span>';
+  }
+  function refreshMyCount() {
+    return Store.myDecks().then(function (mine) {
+      renderUserLine(mine.length);
+      return mine;
+    }).catch(function () { renderUserLine(0); return []; });
+  }
+
+  /* ---------- lista pública ---------- */
+  var q = $('#dk-q'), sortSel = $('#dk-sort'), fEst = $('#dk-f-est'), fFmt = $('#dk-f-fmt'), countEl = $('#dk-count'), tabs = $('#dk-tabs'), storeNote = $('#dk-store-note');
+  var strategiesFilled = false;
+  function fillStrategies(decks) {
+    if (strategiesFilled || !fEst) return;
+    var vals = [];
+    decks.forEach(function (d) { if (d.estrategia && vals.indexOf(d.estrategia) < 0) vals.push(d.estrategia); });
+    vals.sort();
+    vals.forEach(function (v) { var o = document.createElement('option'); o.value = v; o.textContent = v; fEst.appendChild(o); });
+    if (tabs) {
+      tabs.innerHTML = ['Todos'].concat(vals).map(function (v, i) {
+        return '<button type="button" class="pill-tab' + (i === 0 ? ' on' : '') + '" data-dk-est="' + esc(i === 0 ? '' : v) + '">' + esc(v) + '</button>';
+      }).join('');
+    }
+    strategiesFilled = true;
+  }
+  function cardHtml(d) {
+    var capa = esc(d.capa || (d.cartas[0] && d.cartas[0].arquivo) || '');
+    var nota = d.notaMedia != null
+      ? starsHtml(d.notaMedia) + ' <b>' + fmtNota(d.notaMedia) + '</b> · ' + d.totalAvaliacoes + (d.totalAvaliacoes === 1 ? ' avaliação' : ' avaliações')
+      : '<span class="meta">Sem avaliações da comunidade ainda</span>';
+    return '<li><a class="dk-card" href="#deck=' + encodeURIComponent(d.id) + '" data-deck-id="' + esc(d.id) + '" aria-label="Abrir deck ' + esc(d.nome) + '">' +
+      '<img class="dk-bg" src="assets/cards/' + capa + '.jpg" alt="" loading="lazy" decoding="async">' +
+      '<span class="dk-badge' + (d.exemplo ? ' dk-example' : '') + '">' + (d.exemplo ? 'Exemplo' : 'Comunidade') + '</span>' +
+      '<span class="dk-info"><b class="dk-name">' + esc(d.nome) + '</b>' +
+      '<span class="dk-sub">' + esc(d.estrategia) + '</span>' +
+      '<span class="dk-rating">' + nota + '</span>' +
+      '<span class="dk-author-rating">Nota do autor: ' + starsHtml(d.notaAutor) + ' <b>' + fmtNota(d.notaAutor) + '</b></span>' +
+      '<span class="dk-row"><span>' + d.formatoLabel + '</span><span>' + d.usos + ' usos</span><span>' + fmtDate(d.criadoEm) + '</span></span>' +
+      '<span class="dk-row dk-pilot"><span>por</span><b>' + esc(d.autor.nome) + '</b></span></span></a></li>';
+  }
+  function renderList() {
+    var seq = ++listSeq;
+    var opts = { sort: sortSel ? sortSel.value : 'rating', search: q ? q.value.trim() : '', estrategia: fEst ? fEst.value : '', formato: fFmt ? fFmt.value : '', mine: onlyMine };
+    if (storeNote) storeNote.textContent = Store.isSupabase ? 'Dados públicos via Supabase.' : 'Dados locais deste navegador (localStorage) · os decks marcados como Exemplo são demonstração.';
+    return Store.listDecks(opts).then(function (decks) {
+      if (seq !== listSeq) return;
+      grid.innerHTML = decks.length ? decks.map(cardHtml).join('') : '<li class="dk-empty">Nenhum deck encontrado com esses filtros.' + (onlyMine ? ' <button type="button" class="link" id="dk-my-empty-all">Ver todos os decks</button>' : '') + '</li>';
+      if (countEl) countEl.textContent = (onlyMine ? 'Meus decks: ' : '') + decks.length + (decks.length === 1 ? ' deck' : ' decks') + ' · todos públicos';
+      if (!strategiesFilled) {
+        return Store.listDecks({ sort: 'recent' }).then(function (all) { if (seq === listSeq) { fillStrategies(all); } });
+      }
+    }).catch(function (err) {
+      if (seq !== listSeq) return;
+      grid.innerHTML = '<li class="dk-empty">Não foi possível carregar os decks: ' + esc(err && err.message || err) + '</li>';
+    });
+  }
+  if (q) q.addEventListener('input', renderList);
+  if (sortSel) sortSel.addEventListener('change', renderList);
+  if (fFmt) fFmt.addEventListener('change', renderList);
+  if (fEst) fEst.addEventListener('change', function () {
+    if (tabs) $$('[data-dk-est]', tabs).forEach(function (b) { b.classList.toggle('on', b.dataset.dkEst === fEst.value); });
+    renderList();
+  });
+  if (tabs) tabs.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-dk-est]'); if (!b) return;
+    if (fEst) { fEst.value = b.dataset.dkEst; }
+    $$('[data-dk-est]', tabs).forEach(function (x) { x.classList.toggle('on', x === b); });
+    renderList();
+  });
+  document.addEventListener('click', function (e) {
+    var my = e.target.closest('#dk-my-toggle'); if (my) {
+      onlyMine = !onlyMine; refreshMyCount(); renderList(); return;
+    }
+    var logout = e.target.closest('#dk-logout'); if (logout) {
+      Auth.logout(); onlyMine = false; closeModals(); updateHeaderUser(); refreshMyCount(); route();
+      toast('Você saiu da conta.'); return;
+    }
+    var emptyAll = e.target.closest('#dk-my-empty-all'); if (emptyAll) { onlyMine = false; refreshMyCount(); renderList(); return; }
+  });
+
+  /* ---------- detalhe do deck (#deck=ID) ---------- */
+  var detail = { id: null, data: null, selection: 0 };
+  function selectorOptions(groups) { return groups; }
+  function detailHtml(d) {
+    var grupos = { Personagens: [], Efeitos: [], Outras: [] };
+    d.cartas.forEach(function (c) {
+      var info = byFile[c.arquivo] || { nome: c.arquivo, tipo: '?' };
+      var k = info.tipo === 'Personagem' ? 'Personagens' : (info.tipo === 'Efeito' ? 'Efeitos' : 'Outras');
+      grupos[k].push({ arquivo: c.arquivo, qtd: c.qtd, info: info });
+    });
+    var cardsHtml = ['Personagens', 'Efeitos', 'Outras'].filter(function (k) { return grupos[k].length; }).map(function (k) {
+      var n = grupos[k].reduce(function (a, x) { return a + x.qtd; }, 0);
+      return '<h3 class="dkd-h">' + k + ' <small>(' + n + ')</small></h3><ul class="dkd-cards">' + grupos[k].map(function (x) {
+        return '<li class="dkd-c"><button type="button" class="card-thumb" data-card="' + esc(x.arquivo) + '" aria-label="Ver ' + esc(x.info.nome) + '">' +
+          '<img src="assets/cards/' + esc(x.arquivo) + '-256.webp" alt="Carta ' + esc(x.info.nome) + '" loading="lazy" width="638" height="1134"></button>' +
+          '<b class="dkd-cname">' + x.qtd + '× ' + esc(x.info.nome) + '</b><small class="meta">' + esc(x.info.categoria || x.info.tipo || '') + (x.info.valor != null ? ' · valor ' + esc(x.info.valor) : '') + '</small></li>';
+      }).join('') + '</ul>';
+    }).join('');
+
+    var mediaTxt = d.notaMedia != null ? fmtNota(d.notaMedia) + ' <small>· ' + d.totalAvaliacoes + (d.totalAvaliacoes === 1 ? ' avaliação da comunidade' : ' avaliações da comunidade') + '</small>' : '<small>Sem avaliações da comunidade ainda</small>';
+    var rateHtml = '';
+    if (d.proprio) {
+      rateHtml = '<p class="dkd-mine">Você não pode avaliar o seu próprio deck. A sua nota de autor (' + fmtNota(d.notaAutor) + ') aparece separada da média da comunidade.</p>';
+    } else if (!user()) {
+      rateHtml = '<p class="dkd-mine">Entre na sua conta para avaliar este deck (1 avaliação por usuário; você pode alterar depois).</p>' +
+        '<button type="button" class="btn btn-red btn-sm" id="dkd-login-rate">Entrar para avaliar</button>';
+    } else {
+      var sel = detail.selection || 0;
+      rateHtml = '<div class="stars dkd-stars" id="dkd-stars" role="group" aria-label="Sua avaliação de 1 a 5 estrelas">' +
+        [1, 2, 3, 4, 5].map(function (i) { return '<button type="button" data-dk-star="' + i + '" class="' + (i <= sel ? 'on' : '') + '" aria-label="' + i + ' estrela' + (i > 1 ? 's' : '') + '" aria-pressed="' + (sel === i ? 'true' : 'false') + '">★</button>'; }).join('') +
+        '</div><p class="dkd-mine" id="dkd-mine-msg">' + (d.minhaAvaliacao ? 'Sua avaliação atual: ' + fmtNota(d.minhaAvaliacao) + ' (você pode alterar e enviar de novo).' : 'Escolha de 1 a 5 estrelas e envie sua avaliação.') + '</p>' +
+        '<div class="row"><button type="button" class="btn btn-red btn-sm" id="dkd-rate-submit"' + (sel ? '' : ' disabled') + '>' + (d.minhaAvaliacao ? 'Atualizar avaliação' : 'Enviar avaliação') + '</button><span class="form-status" id="dkd-rate-msg" role="status" aria-live="polite"></span></div>';
+    }
+
+    return '<div class="dkd-wrap">' +
+      '<nav class="dkd-crumb" aria-label="Você está em"><a href="decks.html" data-dk-back>Decks</a><i>›</i><span>' + esc(d.nome) + '</span></nav>' +
+      '<header class="dkd-hero">' +
+        '<img class="dkd-cover" src="assets/cards/' + esc(d.capa) + '.jpg" alt="" loading="lazy">' +
+        '<div class="dkd-hero-in">' +
+          (d.exemplo ? '<p class="dkd-demo">DECK DE EXEMPLO · demonstração da comunidade</p>' : '') +
+          '<h2 class="dkd-title">' + esc(d.nome) + '</h2>' +
+          '<p class="dkd-by">por <b>' + esc(d.autor.nome) + '</b> · ' + esc(d.formatoLabel) + '</p>' +
+          '<ul class="dkd-tags"><li>' + d.formatoLabel + '</li>' + (d.estrategia ? '<li>' + esc(d.estrategia) + '</li>' : '') + '<li>Publicado em ' + fmtDate(d.criadoEm) + '</li><li>' + d.usos + ' usos</li></ul>' +
+        '</div>' +
+      '</header>' +
+      '<div class="dkd-actions"><a class="btn btn-ghost btn-sm" href="decks.html" data-dk-back>← Todos os decks</a><button type="button" class="btn btn-ghost btn-sm" id="dkd-copy">Copiar lista</button><span class="meta" id="dkd-msg" role="status"></span></div>' +
+      '<div class="dkd-cols"><main class="dkd-main">' +
+        '<section class="dkd-box"><h3 class="dkd-lab">Estratégia do autor</h3><p>' + esc(d.estrategia) + '</p>' + (d.resultados ? '<p class="dkd-results"><b>Resultados recentes:</b> ' + esc(d.resultados) + '</p>' : '') + '</section>' +
+        '<section class="dkd-box dkd-rate" id="dkd-rate-block"><h3 class="dkd-lab">Avalie este deck</h3>' +
+          '<div class="dkd-rate-grid"><div class="dkd-avg"><div class="dkd-avg-num">' + (d.notaMedia != null ? fmtNota(d.notaMedia) : '—') + '</div><div>' + mediaTxt + '</div></div>' +
+          '<div class="dkd-rate-form">' + rateHtml + '</div></div>' +
+          '<p class="dkd-author-note">Nota do autor (separada da média da comunidade): ' + starsHtml(d.notaAutor) + ' <b>' + fmtNota(d.notaAutor) + '</b></p>' +
+        '</section>' +
+        '<section class="dkd-box"><h3 class="dkd-lab">Lista de cartas <small>(' + d.totalCartas + ' cartas)</small></h3>' + cardsHtml + '</section>' +
+      '</main><aside class="dkd-side">' +
+        '<section class="dkd-box"><h3 class="dkd-lab">Média da comunidade</h3><div class="dkd-side-avg">' + (d.notaMedia != null ? '<b>' + fmtNota(d.notaMedia) + '</b> ' + starsHtml(d.notaMedia) + '<small>' + d.totalAvaliacoes + ' avaliações de outros usuários</small>' : '<span class="meta">Ainda sem avaliações da comunidade.</span>') + '</div><p class="dkd-side-note">A média considera somente as avaliações dos outros usuários. A nota do autor aparece separada.</p></section>' +
+        '<section class="dkd-box"><h3 class="dkd-lab">Como funciona</h3><p class="dkd-side-note">1 avaliação por usuário logado por deck. Você pode alterar a sua nota depois. O autor não pode avaliar o próprio deck.</p></section>' +
+      '</aside></div></div>';
+  }
+  function renderDetail(id, opts) {
+    var seq = ++detailSeq;
+    detail.id = id; detail.selection = 0;
+    setRobotsForRoute('deck');
+    document.body.classList.add('dk-detail-mode');
+    if (listView) listView.hidden = true;
+    if (detailView) { detailView.hidden = false; detailView.innerHTML = '<p class="lead">Carregando deck…</p>'; }
+    var track = !(opts && opts.track === false);
+    return Store.getDeck(id, { track: track }).then(function (d) {
+      if (seq !== detailSeq) return;
+      if (!d) {
+        detail.data = null;
+        detailView.innerHTML = '<div class="dkd-wrap"><p class="lead">Deck não encontrado.</p><a class="btn btn-red" href="decks.html" data-dk-back>Ver todos os decks</a></div>';
+        return;
+      }
+      detail.data = d; detail.selection = d.minhaAvaliacao || 0;
+      detailView.innerHTML = detailHtml(d);
+      detailView.dataset.deckId = d.id;
+    }).catch(function (err) {
+      if (seq !== detailSeq) return;
+      detailView.innerHTML = '<div class="dkd-wrap"><p class="lead">Não foi possível abrir o deck: ' + esc(err && err.message || err) + '</p><a class="btn btn-red" href="decks.html" data-dk-back>Ver todos os decks</a></div>';
+    });
+  }
+  function showList() {
+    detailSeq++;
+    setRobotsForRoute('list');
+    document.body.classList.remove('dk-detail-mode');
+    if (detailView) { detailView.hidden = true; detailView.innerHTML = ''; }
+    if (listView) listView.hidden = false;
+    refreshMyCount();
+    renderList();
+  }
+  function paintDetailStars(n) {
+    $$('#dkd-stars [data-dk-star]').forEach(function (b) {
+      b.classList.toggle('on', (+b.dataset.dkStar) <= n);
+      b.setAttribute('aria-pressed', (+b.dataset.dkStar === n) ? 'true' : 'false');
+    });
+  }
+  document.addEventListener('click', function (e) {
+    var back = e.target.closest('[data-dk-back]'); if (back) {
+      e.preventDefault();
+      if (location.hash) { try { history.pushState(null, '', location.pathname + location.search); } catch (er) { location.hash = ''; } route(); }
+      else route();
+      return;
+    }
+    var star = e.target.closest('#dkd-stars [data-dk-star]'); if (star) {
+      detail.selection = +star.dataset.dkStar;
+      paintDetailStars(detail.selection);
+      var sub = $('#dkd-rate-submit'); if (sub) sub.disabled = false;
+      var m = $('#dkd-mine-msg'); if (m) m.textContent = 'Sua avaliação selecionada: ' + fmtNota(detail.selection) + '. Clique em enviar para confirmar.';
+      return;
+    }
+    var loginRate = e.target.closest('#dkd-login-rate'); if (loginRate) {
+      pendingAfterLogin = { action: 'rate', deckId: detail.id };
+      openAuth('login');
+      return;
+    }
+    var submit = e.target.closest('#dkd-rate-submit'); if (submit) {
+      var d = detail.data; if (!d || !detail.selection) return;
+      var msg = $('#dkd-rate-msg'); submit.disabled = true;
+      Store.rateDeck(d.id, detail.selection).then(function () {
+        toast('Avaliação enviada. Obrigado!');
+        renderDetail(d.id, { track: false });
+      }).catch(function (err) {
+        submit.disabled = false;
+        if (msg) { msg.className = 'form-status bad'; msg.textContent = (err && err.message) || String(err) || 'Não foi possível enviar a avaliação.'; }
+      });
+      return;
+    }
+    var copy = e.target.closest('#dkd-copy'); if (copy) {
+      var dd = detail.data; if (!dd) return;
+      var lines = [dd.nome + ' · por ' + dd.autor.nome + ' · ' + dd.formatoLabel, ''];
+      dd.cartas.forEach(function (c) { lines.push(c.qtd + 'x ' + ((byFile[c.arquivo] && byFile[c.arquivo].nome) || c.arquivo)); });
+      var txt = lines.join('\n');
+      var msg2 = $('#dkd-msg');
+      (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () { if (msg2) msg2.textContent = 'Lista copiada!'; }, function () { if (msg2) msg2.textContent = 'Não foi possível copiar automaticamente.'; });
+    }
+  });
+
+  /* ---------- roteamento por hash ---------- */
+  function route() {
+    if (authModal && !authModal.hidden) return; /* não troca de tela enquanto o gate está aberto */
+    var r = parseHash();
+    if (r.view === 'deck') { renderDetail(r.id); return; }
+    if (r.view === 'registrar') {
+      if (user()) { showList(); openForm(); }
+      else { showList(); pendingAfterLogin = { action: 'register' }; openAuth('login'); }
+      return;
+    }
+    showList();
+  }
+  window.addEventListener('hashchange', route);
+
+  /* ---------- modais ---------- */
+  function closeModals() {
+    [authModal, formModal].forEach(function (m) { if (m) m.hidden = true; });
+    document.body.style.overflow = '';
+  }
+  function closeModal(name) {
+    var m = name === 'auth' ? authModal : formModal;
+    if (m) m.hidden = true;
+    if ((!authModal || authModal.hidden) && (!formModal || formModal.hidden)) document.body.style.overflow = '';
+  }
+  document.addEventListener('click', function (e) {
+    var c = e.target.closest('[data-dk-close]'); if (!c) return;
+    closeModal(c.dataset.dkClose);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if (authModal && !authModal.hidden) { closeModal('auth'); return; }
+    if (formModal && !formModal.hidden) closeModal('form');
+  });
+
+  /* ---------- gate de login (Google + e-mail/senha + criar conta) ---------- */
+  function setGateView(mode) {
+    gateMode = mode === 'create' ? 'create' : 'login';
+    var lv = $('#dk-gate-view'), cv = $('#dk-gate-create');
+    if (lv) lv.hidden = gateMode !== 'login';
+    if (cv) cv.hidden = gateMode !== 'create';
+    var lf = $('#dk-login-form'), cf = $('#dk-create-form');
+    if (lf) clearFormErrors(lf);
+    if (cf) clearFormErrors(cf);
+    ['#dk-login-msg', '#dk-create-msg'].forEach(function (s) { var x = $(s); if (x) x.textContent = ''; });
+  }
+  function setMsg(sel, msg, kind) {
+    var el = $(sel); if (!el) return;
+    el.textContent = msg || '';
+    el.className = kind ? 'err form-status ' + kind : (el.classList.contains('err') ? 'err' : 'form-status');
+  }
+  function setFieldError(form, name, msg) {
+    var el = form.elements[name]; if (!el) return;
+    var p = el.closest('label') || el.parentNode;
+    p.querySelectorAll('small.err').forEach(function (m) { m.remove(); });
+    if (msg) { var m = document.createElement('small'); m.className = 'err'; m.textContent = msg; p.appendChild(m); el.setAttribute('aria-invalid', 'true'); }
+    else el.removeAttribute('aria-invalid');
+  }
+  function clearFormErrors(form) {
+    if (!form) return;
+    form.querySelectorAll('small.err').forEach(function (m) { m.remove(); });
+    form.querySelectorAll('[aria-invalid]').forEach(function (el) { el.removeAttribute('aria-invalid'); });
+  }
+  function wireStrength(form) {
+    var inp = form.querySelector('input[data-pw-strength]'); if (!inp) return;
+    var group = inp.closest('.pw-group'), bar = group && group.querySelector('.pw-meter i'), txt = group && group.querySelector('.pw-strength');
+    function upd() {
+      var r = Auth.passwordStrength ? Auth.passwordStrength(inp.value) : { score: inp.value.length >= 8 ? 2 : 0, label: inp.value.length >= 8 ? 'Senha válida' : 'Curta' };
+      if (bar) { bar.style.width = Math.round((r.score / 4) * 100) + '%'; bar.setAttribute('data-score', String(r.score)); }
+      if (txt) { txt.textContent = inp.value ? r.label : 'Mínimo de 8 caracteres.'; txt.setAttribute('data-score', String(r.score)); }
+    }
+    inp.addEventListener('input', upd); upd();
+  }
+  function gateGoogleConfigured() {
+    var id = '';
+    try { id = typeof GOOGLE_CLIENT_ID !== 'undefined' ? GOOGLE_CLIENT_ID : (window.GOOGLE_CLIENT_ID || ''); } catch (e) { id = window.GOOGLE_CLIENT_ID || ''; }
+    return !!id && id.indexOf('COLE_SEU') !== 0 && /\.apps\.googleusercontent\.com$/.test(id);
+  }
+  function gateIsLocal() { return /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname); }
+  function setupGateGoogle() {
+    var wrap = $('#dk-google-btn'), btn = $('#dk-google-disabled'), note = $('#dk-google-note');
+    if (!wrap || !btn || !note) return;
+    if (!gateGoogleConfigured()) {
+      btn.disabled = true; note.hidden = false; note.textContent = 'Login Google ainda não configurado. Use e-mail e senha.';
+      return;
+    }
+    if (gateIsLocal()) {
+      btn.disabled = false; btn.style.display = '';
+      btn.onclick = function () {
+        note.hidden = false;
+        note.textContent = 'O login Google real funciona no domínio publicado (joano.com.br). Neste ambiente local, use e-mail e senha.';
+      };
+      return;
+    }
+    if (gateGoogleReady || gateGoogleLoading) return;
+    gateGoogleLoading = true;
+    wrap.hidden = false; btn.style.display = 'none';
+    var load = function () {
+      if (window.google && window.google.accounts && window.google.accounts.id) return Promise.resolve();
+      return new Promise(function (resolve, reject) {
+        var s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true; s.defer = true;
+        s.onload = resolve; s.onerror = function () { reject(new Error('Não foi possível carregar o Google.')); };
+        document.head.appendChild(s);
+      });
+    };
+    load().then(function () {
+      gateGoogleLoading = false; gateGoogleReady = true;
+      var raw = '';
+      try { raw = typeof GOOGLE_CLIENT_ID !== 'undefined' ? GOOGLE_CLIENT_ID : (window.GOOGLE_CLIENT_ID || ''); } catch (e) { raw = window.GOOGLE_CLIENT_ID || ''; }
+      window.google.accounts.id.initialize({
+        client_id: String(raw).trim(),
+        callback: function (res) {
+          try {
+            var p = decodeJwt(res && res.credential);
+            if (!p || !p.email) throw new Error('Token sem e-mail.');
+            Auth.loginWithGoogle({ email: p.email, nome: p.name || String(p.email).split('@')[0], foto: p.picture || '', sub: p.sub || '' }).then(function (u) {
+              finishLogin(u);
+            }).catch(function (err) { note.hidden = false; note.textContent = (err && err.message) || 'Não foi possível entrar com Google.'; });
+          } catch (e) { note.hidden = false; note.textContent = 'Não foi possível entrar com Google. Tente novamente.'; }
+        },
+        auto_select: false, cancel_on_tap_outside: true, ux_mode: 'popup', context: 'signin', hl: 'pt-BR'
+      });
+      wrap.innerHTML = '';
+      window.google.accounts.id.renderButton(wrap, { theme: 'outline', size: 'large', type: 'standard', text: 'signin_with', shape: 'pill', logo_alignment: 'left', width: 280 });
+    }).catch(function () {
+      gateGoogleLoading = false; wrap.hidden = true; btn.style.display = ''; btn.disabled = true;
+      note.hidden = false; note.textContent = 'Não foi possível carregar o login Google agora. Use e-mail e senha.';
+    });
+  }
+  function decodeJwt(token) {
+    var parts = String(token || '').split('.'); if (parts.length < 2) throw new Error('Token inválido.');
+    var b64 = parts[1].replace(/-/g, '+').replace(/_/g, '/'); while (b64.length % 4) b64 += '=';
+    var bin = atob(b64), bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    var json = (typeof TextDecoder !== 'undefined') ? new TextDecoder('utf-8').decode(bytes) : decodeURIComponent(escape(bin));
+    return JSON.parse(json);
+  }
+  function openAuth(mode) {
+    if (formModal) formModal.hidden = true;
+    if (!authModal) return;
+    authModal.hidden = false; document.body.style.overflow = 'hidden';
+    setGateView(mode || 'login');
+    setupGateGoogle();
+    setTimeout(function () {
+      var f = gateMode === 'create' ? $('#dk-create-form') : $('#dk-login-form');
+      var inp = f && f.querySelector('input'); if (inp) { try { inp.focus({ preventScroll: true }); } catch (e) { inp.focus(); } }
+    }, 50);
+  }
+  function finishLogin(u) {
+    closeModal('auth');
+    updateHeaderUser();
+    var pending = pendingAfterLogin; pendingAfterLogin = null;
+    if (pending && pending.action === 'register') {
+      refreshMyCount();
+      if (parseHash().view === 'deck') {
+        try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { location.hash = ''; }
+        showList();
+      }
+      openForm();
+      return;
+    }
+    if (pending && pending.action === 'rate') {
+      var r = parseHash();
+      if (r.view === 'deck' && r.id === pending.deckId) renderDetail(pending.deckId, { track: false });
+      else location.hash = 'deck=' + encodeURIComponent(pending.deckId);
+      refreshMyCount();
+      return;
+    }
+    refreshMyCount();
+    route();
+    toast('Você entrou na sua conta.');
+  }
+  var dkShowCreate = $('#dk-show-create'), dkShowLogin = $('#dk-show-login');
+  if (dkShowCreate) dkShowCreate.addEventListener('click', function () { setGateView('create'); });
+  if (dkShowLogin) dkShowLogin.addEventListener('click', function () { setGateView('login'); });
+  var gateLoginForm = $('#dk-login-form');
+  if (gateLoginForm) {
+    gateLoginForm.addEventListener('input', function (e) { if (e.target && e.target.name) setFieldError(gateLoginForm, e.target.name, ''); });
+    gateLoginForm.addEventListener('submit', function (e) {
+      e.preventDefault(); clearFormErrors(gateLoginForm);
+      var f = gateLoginForm, em = f.elements.email.value.trim().toLowerCase(), pw = f.elements.senha.value, ok = true;
+      if (!Auth.validEmail(em)) { setFieldError(f, 'email', 'Digite um e-mail válido.'); ok = false; }
+      if (!pw) { setFieldError(f, 'senha', 'Digite sua senha.'); ok = false; }
+      if (!ok) return;
+      var btn = f.querySelector('button[type="submit"]'); if (btn) btn.disabled = true;
+      setMsg('#dk-login-msg', '');
+      Auth.login(em, pw).then(function (u) { if (btn) btn.disabled = false; f.reset(); finishLogin(u); })
+        .catch(function (err) {
+          if (btn) btn.disabled = false;
+          setMsg('#dk-login-msg', (err && err.message) ? err.message : (typeof err === 'string' ? err : 'Não foi possível entrar.'), 'bad');
+        });
+    });
+  }
+  var gateCreateForm = $('#dk-create-form');
+  if (gateCreateForm) {
+    wireStrength(gateCreateForm);
+    gateCreateForm.addEventListener('input', function (e) { if (e.target && e.target.name) setFieldError(gateCreateForm, e.target.name, ''); });
+    gateCreateForm.addEventListener('submit', function (e) {
+      e.preventDefault(); clearFormErrors(gateCreateForm);
+      var f = gateCreateForm, ok = true;
+      var nome = f.elements.nome.value.trim(), em = f.elements.email.value.trim().toLowerCase(), pw = f.elements.senha.value, pw2 = f.elements.senha2.value;
+      if (nome.split(/\s+/).filter(Boolean).length < 2) { setFieldError(f, 'nome', 'Informe nome e sobrenome.'); ok = false; }
+      if (!Auth.validEmail(em)) { setFieldError(f, 'email', 'Digite um e-mail válido.'); ok = false; }
+      if (pw.length < 8) { setFieldError(f, 'senha', 'Use ao menos 8 caracteres.'); ok = false; }
+      if (pw2 !== pw) { setFieldError(f, 'senha2', 'As senhas não coincidem.'); ok = false; }
+      if (!ok) return;
+      var btn = f.querySelector('button[type="submit"]'); if (btn) { btn.disabled = true; btn.textContent = 'Criando conta…'; }
+      setMsg('#dk-create-msg', '');
+      Auth.register({ nome: nome, email: em, senha: pw }).then(function (u) {
+        if (btn) { btn.disabled = false; btn.textContent = 'Criar conta e continuar'; }
+        f.reset(); finishLogin(u);
+      }).catch(function (err) {
+        if (btn) { btn.disabled = false; btn.textContent = 'Criar conta e continuar'; }
+        var m = (err && err.message) ? err.message : (typeof err === 'string' ? err : 'Não foi possível criar a conta.');
+        if (/e-mail/i.test(m)) setFieldError(f, 'email', m); else setMsg('#dk-create-msg', m, 'bad');
+      });
+    });
+  }
+
+  /* ---------- formulário de registro + montador ---------- */
+  var builder = { built: false, rows: {}, qty: {}, total: 0, target: 20, authorRating: 0 };
+  function shortVersao(v) {
+    v = String(v || '');
+    var m = v.match(/^Ver\.\s*(\d+\.\d+)/); if (m) return 'Ver. ' + m[1];
+    return v || 'Joano TCG';
+  }
+  function maxCopies(arquivo) { return Store.copyLimit(arquivo); }
+  function updateCounter() {
+    if (!builder.built) return;
+    builder.total = Object.keys(builder.qty).reduce(function (n, k) { return n + builder.qty[k]; }, 0);
+    var cnt = $('#dk-deck-count'), tgt = $('#dk-deck-target'), box = $('#dk-deck-counter'), msg = $('#dk-builder-msg');
+    if (cnt) cnt.textContent = builder.total;
+    if (tgt) tgt.textContent = builder.target;
+    if (box) { box.classList.toggle('over', builder.total > builder.target); box.classList.toggle('ok', builder.total === builder.target); }
+    Object.keys(builder.rows).forEach(function (f) {
+      var q = builder.qty[f] || 0, lim = maxCopies(f), row = builder.rows[f];
+      if (!row) return;
+      var span = row.querySelector('[data-qty]'); if (span) span.textContent = q;
+      var minus = row.querySelector('[data-d="-1"]'), plus = row.querySelector('[data-d="1"]');
+      if (minus) minus.disabled = q <= 0;
+      if (plus) plus.disabled = q >= lim;
+      row.classList.toggle('on', q > 0);
+    });
+    if (msg) {
+      msg.className = 'dk-builder-msg';
+      if (builder.total === builder.target) msg.textContent = '✓ Deck completo: ' + builder.total + '/' + builder.target + ' cartas. Dê sua nota e publique.';
+      else if (builder.total > builder.target) { msg.classList.add('error'); msg.textContent = 'O deck passou do limite do formato (' + builder.target + ' cartas). Tire ' + (builder.total - builder.target) + '.'; }
+      else msg.textContent = 'Faltam ' + (builder.target - builder.total) + (builder.target - builder.total === 1 ? ' carta' : ' cartas') + ' para fechar o deck de ' + builder.target + '.';
+    }
+  }
+  function flashBuilder(text) {
+    var msg = $('#dk-builder-msg'); if (!msg) return;
+    msg.className = 'dk-builder-msg error'; msg.textContent = text;
+    clearTimeout(flashBuilder.t);
+    flashBuilder.t = setTimeout(updateCounter, 1800);
+  }
+  function applyBuilderFilter() {
+    if (!builder.built) return;
+    var qq = ($('#dk-card-search') && $('#dk-card-search').value || '').trim().toLowerCase();
+    var exp = $('#dk-card-exp') ? $('#dk-card-exp').value : '';
+    var typ = $('#dk-card-type') ? $('#dk-card-type').value : '';
+    var shown = 0;
+    CARDS.forEach(function (c) {
+      var row = builder.rows[c.arquivo]; if (!row) return;
+      var ok = (!qq || String(c.nome).toLowerCase().indexOf(qq) >= 0) &&
+        (!exp || shortVersao(c.versao) === exp) && (!typ || c.tipo === typ);
+      row.hidden = !ok; if (ok) shown++;
+    });
+    var empty = $('#dk-builder-empty'); if (empty) empty.hidden = shown > 0;
+  }
+  function buildBuilderOnce() {
+    if (builder.built) return;
+    var list = $('#dk-builder-list'), expSel = $('#dk-card-exp'); if (!list) return;
+    var exps = [];
+    CARDS.forEach(function (c) { var v = shortVersao(c.versao); if (exps.indexOf(v) < 0) exps.push(v); });
+    exps.sort();
+    if (expSel) exps.forEach(function (v) { var o = document.createElement('option'); o.value = v; o.textContent = v; expSel.appendChild(o); });
+    list.innerHTML = CARDS.map(function (c) {
+      var lim = maxCopies(c.arquivo);
+      var meta = [shortVersao(c.versao), c.tipo, c.categoria, (c.tipo === 'Personagem' && c.valor != null) ? ('valor ' + c.valor) : ''].filter(Boolean).join(' · ');
+      return '<li class="dk-card-row" data-arquivo="' + esc(c.arquivo) + '">' +
+        '<img class="dk-card-mini" src="assets/cards/' + esc(c.arquivo) + '-256.webp" alt="" loading="lazy" width="36" height="64">' +
+        '<div class="dk-card-line"><b>' + esc(c.nome) + '</b><small>' + esc(meta) + '</small><small>máx. ' + lim + (lim === 1 ? ' cópia' : ' cópias') + '</small></div>' +
+        '<div class="dk-card-qty"><button type="button" data-d="-1" aria-label="Tirar uma cópia de ' + esc(c.nome) + '" disabled>−</button><span data-qty>0</span><button type="button" data-d="1" aria-label="Pôr uma cópia de ' + esc(c.nome) + '">+</button></div>' +
+        '</li>';
+    }).join('') + '<li class="dk-builder-empty" id="dk-builder-empty" hidden>Nenhuma carta encontrada com essa busca/filtro.</li>';
+    CARDS.forEach(function (c) { builder.rows[c.arquivo] = list.querySelector('[data-arquivo="' + (window.CSS && CSS.escape ? CSS.escape(c.arquivo) : c.arquivo) + '"]'); });
+    builder.built = true;
+    updateCounter();
+  }
+  function resetForm() {
+    var f = $('#dk-deck-form'); if (!f) return;
+    f.reset(); clearFormErrors(f);
+    builder.qty = {}; builder.authorRating = 0;
+    var radios = $$('input[name="formato"]', f); if (radios[0]) radios[0].checked = true;
+    if (radios[1]) radios[1].checked = false;
+    builder.target = 20;
+    paintAuthorStars(0);
+    var rr = $('#dk-author-rating-read'); if (rr) rr.textContent = 'Sua nota: —';
+    var cnt = $('#dk-strategy-count'); if (cnt) cnt.textContent = '0/180 caracteres';
+    var ps = $('#dk-publish-status'); if (ps) { ps.textContent = ''; ps.className = 'form-status'; }
+    var se = $('#dk-card-search'), ex = $('#dk-card-exp'), ty = $('#dk-card-type');
+    if (se) se.value = ''; if (ex) ex.value = ''; if (ty) ty.value = '';
+    applyBuilderFilter();
+    updateCounter();
+  }
+  function paintAuthorStars(n) {
+    $$('#dk-author-stars [data-star]').forEach(function (b) { b.classList.toggle('on', +b.dataset.star <= n); b.setAttribute('aria-pressed', (+b.dataset.star === n) ? 'true' : 'false'); });
+  }
+  function openForm() {
+    var u = user();
+    if (!u) { pendingAfterLogin = { action: 'register' }; openAuth('login'); return; }
+    if (authModal) authModal.hidden = true;
+    if (!formModal) return;
+    formModal.hidden = false; document.body.style.overflow = 'hidden';
+    buildBuilderOnce();
+    updateCounter();
+    setTimeout(function () { var n = $('#dk-deck-name'); if (n) { try { n.focus({ preventScroll: true }); } catch (e) { n.focus(); } } }, 60);
+  }
+  var regBtn = $('#dk-register-btn');
+  if (regBtn) regBtn.addEventListener('click', function () {
+    if (user()) openForm();
+    else { pendingAfterLogin = { action: 'register' }; openAuth('login'); }
+  });
+  var deckForm = $('#dk-deck-form');
+  if (deckForm) {
+    deckForm.addEventListener('input', function (e) {
+      if (e.target && e.target.name) setFieldError(deckForm, e.target.name, '');
+      if (e.target && e.target.id === 'dk-deck-strategy') {
+        var c = $('#dk-strategy-count'); if (c) c.textContent = e.target.value.length + '/180 caracteres';
+      }
+      if (e.target && e.target.name === 'formato') {
+        builder.target = +e.target.value === 50 ? 50 : 20;
+        updateCounter();
+      }
+    });
+    $$('#dk-author-stars [data-star]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        builder.authorRating = +b.dataset.star;
+        paintAuthorStars(builder.authorRating);
+        var rr = $('#dk-author-rating-read'); if (rr) rr.textContent = 'Sua nota: ' + builder.authorRating + ' de 5 ★';
+      });
+    });
+    var blist = $('#dk-builder-list');
+    if (blist) blist.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-d]'); if (!btn) return;
+      var row = btn.closest('.dk-card-row'); if (!row) return;
+      var f = row.dataset.arquivo, step = +btn.dataset.d, q = builder.qty[f] || 0, lim = maxCopies(f);
+      if (step > 0) {
+        if (q >= lim) { flashBuilder('Limite de ' + lim + (lim === 1 ? ' cópia' : ' cópias') + ' por carta atingido em “' + ((byFile[f] && byFile[f].nome) || f) + '”.'); return; }
+        if (builder.total >= builder.target) { flashBuilder('Limite do formato: ' + builder.target + ' cartas. Tire uma carta ou mude para Longa (50).'); return; }
+        builder.qty[f] = q + 1;
+      } else {
+        if (q <= 0) return;
+        builder.qty[f] = q - 1; if (!builder.qty[f]) delete builder.qty[f];
+      }
+      updateCounter();
+    });
+    ['#dk-card-search', '#dk-card-exp', '#dk-card-type'].forEach(function (sel) {
+      var el = $(sel); if (el) { el.addEventListener('input', applyBuilderFilter); el.addEventListener('change', applyBuilderFilter); }
+    });
+    deckForm.addEventListener('submit', function (e) {
+      e.preventDefault(); clearFormErrors(deckForm);
+      var ps = $('#dk-publish-status'); if (ps) { ps.textContent = ''; ps.className = 'form-status'; }
+      var nome = deckForm.elements.nome.value.trim(), est = deckForm.elements.estrategia.value.trim();
+      var resultados = deckForm.elements.resultados ? deckForm.elements.resultados.value.trim() : '';
+      var faltas = [];
+      if (nome.length < 3) { setFieldError(deckForm, 'nome', 'Dê um nome ao deck (mínimo 3 caracteres).'); faltas.push('nome do deck'); }
+      if (est.length > 180) { setFieldError(deckForm, 'estrategia', 'Máximo de 180 caracteres.'); faltas.push('estratégia curta (até 180 caracteres)'); }
+      if (!est) { setFieldError(deckForm, 'estrategia', 'Escreva a estratégia/descrição curta.'); faltas.push('estratégia'); }
+      if (builder.total !== builder.target) faltas.push('fechar o deck em ' + builder.target + ' cartas (está com ' + builder.total + ')');
+      if (!builder.authorRating) faltas.push('escolher sua nota de 1 a 5 estrelas');
+      if (faltas.length) {
+        if (ps) { ps.className = 'form-status bad'; ps.textContent = 'Falta: ' + faltas.join('; ') + '.'; }
+        return;
+      }
+      var btn = $('#dk-publish-btn'); if (btn) { btn.disabled = true; btn.textContent = 'Publicando…'; }
+      var cartas = Object.keys(builder.qty).filter(function (k) { return builder.qty[k] > 0; }).map(function (k) { return { arquivo: k, qtd: builder.qty[k] }; });
+      Store.createDeck({ nome: nome, estrategia: est, formato: builder.target, cartas: cartas, notaAutor: builder.authorRating, resultados: resultados })
+        .then(function (deck) {
+          if (btn) { btn.disabled = false; btn.textContent = 'Publicar deck'; }
+          closeModal('form'); resetForm();
+          refreshMyCount();
+          toast('Deck publicado! Ele é público e já aparece na lista.');
+          if (('#deck=' + encodeURIComponent(deck.id)) === location.hash) renderDetail(deck.id, { track: false });
+          else location.hash = 'deck=' + encodeURIComponent(deck.id);
+        }).catch(function (err) {
+          if (btn) { btn.disabled = false; btn.textContent = 'Publicar deck'; }
+          if (ps) { ps.className = 'form-status bad'; ps.textContent = (err && err.message) ? err.message : (typeof err === 'string' ? err : 'Não foi possível publicar o deck.'); }
+        });
+    });
+    var cancel = deckForm.querySelector('[data-dk-close="form"]');
+  }
+
+  /* ---------- init ---------- */
+  updateHeaderUser();
+  route();
+  refreshMyCount();
+  window.JoanoDecksUI = {
+    openAuth: openAuth, openForm: openForm, finishLogin: finishLogin, refresh: route, refreshList: renderList, refreshMyCount: refreshMyCount,
+    simulateGoogle: function (profile) { return Auth.loginWithGoogle(profile).then(finishLogin); }
+  };
 })();

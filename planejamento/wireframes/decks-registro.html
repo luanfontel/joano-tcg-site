@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wireframe — Decks da comunidade: registro, avaliação e painel do meta</title>
+<style>
+  :root{
+    --bg:#e9e9e7; --paper:#fafafa; --panel:#f1f1ef; --line:#3b3b3b; --line-soft:#b9b9b6;
+    --ink:#222; --muted:#666; --fill:#d5d5d2; --fill-dark:#8a8a87; --white:#fff;
+    --note:#fff3b0; --note-line:#cfba5a; --radius:3px;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 var(--sans);-webkit-font-smoothing:antialiased}
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer}
+  :focus-visible{outline:3px solid #111;outline-offset:2px}
+  h1,h2,h3,h4,p{margin:0}
+  ul,ol{margin:0;padding:0;list-style:none}
+
+  /* ---------- moldura da página do wireframe ---------- */
+  .wf-top{max-width:1500px;margin:0 auto;padding:22px 20px 10px;display:flex;gap:20px;justify-content:space-between;align-items:flex-end;flex-wrap:wrap}
+  .kicker{font:700 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#555;margin-bottom:8px}
+  .wf-top h1{font-size:clamp(22px,2.6vw,32px);line-height:1.08;letter-spacing:-.02em;max-width:820px}
+  .wf-sub{color:#555;margin-top:6px;max-width:760px}
+  .legend{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:12px var(--mono);color:#444}
+  .legend span{border:1px solid var(--line-soft);background:#f5f5f3;border-radius:99px;padding:4px 9px;white-space:nowrap}
+  .legend .lg-note{background:var(--note);border-color:var(--note-line)}
+
+  .tabs-wrap{position:sticky;top:0;z-index:20;background:rgba(233,233,231,.94);backdrop-filter:blur(6px);border-block:1px solid var(--line-soft)}
+  .tabs{max-width:1500px;margin:0 auto;padding:9px 20px;display:flex;gap:7px;overflow-x:auto;scrollbar-width:thin}
+  .tabs button{flex:none;border:1.5px solid var(--line);background:#f7f7f5;color:#222;border-radius:999px;padding:7px 12px;font:600 12.5px/1 var(--mono);letter-spacing:.01em;white-space:nowrap}
+  .tabs button:hover{background:#dededb}
+  .tabs button.active{background:var(--line);color:#fff}
+  .tabs .tab-all{border-style:dashed}
+
+  .canvas{max-width:1500px;margin:0 auto;padding:18px 20px 36px}
+  .canvas.layout-all{display:flex;gap:18px;align-items:flex-start;overflow-x:auto;padding-bottom:24px;scroll-snap-type:x proximity}
+  .canvas.layout-all .screen{flex:0 0 min(540px,86vw);max-width:540px;scroll-snap-align:start}
+  .canvas:not(.layout-all){display:block}
+  .canvas:not(.layout-all) .screen{display:none}
+  .canvas:not(.layout-all) .screen.active{display:flex;max-width:1120px;margin:0 auto}
+  .hint-all{display:none;font:12px var(--mono);color:#555;margin:0 0 10px}
+  .canvas.layout-all + .hint-all,.canvas.layout-all ~ .hint-all{display:block}
+  .canvas.layout-all .hint-all{display:block}
+  .scroll-hint{max-width:1500px;margin:-8px auto 0;padding:0 20px 26px;font:12px var(--mono);color:#555}
+  .canvas:not(.layout-all) ~ .scroll-hint{display:none}
+
+  /* ---------- tela / frame ---------- */
+  .screen{display:flex;flex-direction:column;background:var(--paper);border:2px solid var(--line);border-radius:6px;box-shadow:4px 4px 0 rgba(0,0,0,.12);overflow:hidden}
+  .screen-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--line);color:#fff;padding:8px 12px;font:600 12px/1.2 var(--mono);letter-spacing:.02em}
+  .screen-bar .num{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#fff;color:#222;font-weight:800;flex:none}
+  .screen-bar .tag{margin-left:auto;font-weight:500;font-size:10.5px;border:1px solid #ffffff77;border-radius:99px;padding:2px 7px;white-space:nowrap}
+  .screen-body{padding:14px;display:grid;gap:14px;align-content:start;flex:1}
+
+  .browser-bar{display:flex;align-items:center;gap:6px;background:#e4e4e1;border:1px solid var(--line-soft);border-radius:999px;padding:5px 9px}
+  .browser-bar i{width:9px;height:9px;border-radius:50%;background:#a9a9a6;display:block;flex:none}
+  .browser-bar span{margin-left:6px;flex:1;background:#f7f7f5;border:1px solid #c8c8c4;border-radius:99px;padding:2px 9px;font:11px var(--mono);color:#555;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  .mini-site-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1.5px solid var(--line);background:#f3f3f0;padding:7px 9px;border-radius:var(--radius)}
+  .logo-box{font:800 11px/1 var(--mono);letter-spacing:.08em;border:1.5px solid var(--line);padding:5px 7px;background:#e1e1de;white-space:nowrap}
+  .mini-nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto;font:11px var(--mono);color:#444}
+  .mini-nav span{border-bottom:2px solid transparent;padding:2px 4px;white-space:nowrap}
+  .mini-nav .on{border-color:#222;color:#111;font-weight:700}
+
+  .placeholder-line{height:7px;border-radius:2px;background:var(--fill);display:block}
+  .w40{width:40%}.w55{width:55%}.w70{width:70%}.w85{width:85%}.w100{width:100%}
+  .muted{color:var(--muted)}
+  .tiny{font-size:11.5px;line-height:1.35}
+  .mono{font-family:var(--mono)}
+  .tag{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line-soft);background:#ececea;border-radius:99px;padding:2px 7px;font:600 10.5px/1.3 var(--mono);color:#444;white-space:nowrap}
+  .tag.dark{background:#3b3b3b;border-color:#3b3b3b;color:#fff}
+  .pill{display:inline-flex;align-items:center;gap:4px;border:1.5px solid var(--line);border-radius:999px;padding:6px 11px;background:#f4f4f1;font:600 12px/1 var(--sans)}
+  .pill.on{background:var(--line);color:#fff}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1.5px solid var(--line);border-radius:99px;background:#f3f3f0;color:#222;padding:8px 14px;font:700 12.5px/1.1 var(--sans);letter-spacing:.02em;text-align:center}
+  .btn:hover{background:#e1e1de}
+  .btn.primary{background:var(--line);color:#fff;box-shadow:2px 2px 0 rgba(0,0,0,.18)}
+  .btn.primary:hover{background:#111}
+  .btn.ghost{background:transparent}
+  .btn.small{padding:6px 10px;font-size:11.5px}
+  .btn.big{min-height:48px;padding:12px 18px;font-size:14px;letter-spacing:.04em;text-transform:uppercase}
+  .btn.block{width:100%}
+  .btn[disabled]{opacity:.45;cursor:not-allowed}
+
+  .box{border:1.5px solid var(--line-soft);background:var(--white);border-radius:var(--radius);padding:10px}
+  .box.strong{border-color:var(--line);border-width:1.5px}
+  .box.soft{background:var(--panel)}
+  .stack{display:grid;gap:10px}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .row.between{justify-content:space-between}
+  .row.top{align-items:flex-start}
+  .divider{height:1px;background:var(--line-soft);border:0;margin:0}
+  .sec-title{display:flex;align-items:center;gap:6px;font:700 11px/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#444}
+  .sec-title::before{content:"";width:10px;height:10px;border:1.5px solid var(--line);display:inline-block;flex:none;background:#dcdcd9}
+  .page-h{font-size:clamp(19px,2vw,25px);line-height:1.08;letter-spacing:-.015em}
+  .h3{font-size:16px;line-height:1.15;letter-spacing:-.01em}
+  .h4{font-size:13.5px;line-height:1.2;font-weight:700}
+  .lead{font-size:13px;color:#555}
+
+  /* campo de formulário low-fi */
+  .field{display:grid;gap:4px}
+  .field>label,.label{font:700 11px/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#444}
+  .input{width:100%;border:1.5px solid var(--line);background:#fff;border-radius:var(--radius);padding:9px 10px;font:13px/1.3 var(--sans);color:#222}
+  .input::placeholder{color:#8b8b87}
+  textarea.input{resize:vertical;min-height:62px}
+  select.input{appearance:auto}
+  .help{font-size:11.5px;color:#666;line-height:1.35}
+
+  /* estrelas */
+  .stars{display:inline-flex;align-items:center;gap:2px;line-height:1}
+  .stars button{border:0;background:none;padding:2px 1px;font-size:19px;line-height:1;color:#8d8d89;border-radius:2px}
+  .stars button.on{color:#2b2b2b}
+  .stars button:hover{color:#111;background:#e4e4e1}
+  .stars.read button{font-size:14px;cursor:default;padding:0}
+  .stars.read button:hover{background:none;color:inherit}
+  .rating-line{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:#555}
+  .rating-line b{color:#222}
+
+  /* caixinha amarela de decisão */
+  .note{position:relative;background:var(--note);border:1px solid var(--note-line);border-left:4px solid var(--note-line);border-radius:2px;padding:8px 10px 8px 11px;font-size:11.8px;line-height:1.38;color:#3b3412;box-shadow:1px 2px 0 rgba(0,0,0,.08)}
+  .note b{font:700 10.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;display:block;margin-bottom:3px;color:#51470f}
+  .note::after{content:"";position:absolute;right:6px;top:-1px;width:11px;height:11px;background:linear-gradient(225deg,#d8c463 0 48%,transparent 50%)}
+  .notes{display:grid;gap:7px}
+
+  /* ---------- tela 1: lista de decks ---------- */
+  .cta-register{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border:2px solid var(--line);border-radius:var(--radius);background:#efefec;padding:10px 11px}
+  .cta-register .cta-copy{display:grid;gap:2px;min-width:160px;flex:1}
+  .cta-register .cta-copy b{font-size:13px}
+  .toolbar-decks{display:grid;gap:8px;border:1.5px dashed var(--line-soft);border-radius:var(--radius);padding:9px;background:#f5f5f2}
+  .search-row{display:flex;gap:7px;flex-wrap:wrap}
+  .search-row .input{flex:1 1 150px;min-width:0}
+  .sort-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .sort-row .label{margin-right:2px}
+  .deck-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:10px}
+  .deck-card{border:1.5px solid var(--line);background:#fff;border-radius:var(--radius);padding:9px;display:grid;gap:7px;align-content:start}
+  .deck-cover{position:relative;height:86px;border:1px solid var(--line-soft);background:repeating-linear-gradient(135deg,#e1e1de 0 8px,#ececea 8px 16px);display:grid;place-items:center;font:10px var(--mono);color:#666;letter-spacing:.06em;text-transform:uppercase}
+  .deck-cover::before,.deck-cover::after{content:"";position:absolute;width:26px;height:38px;border:1.5px solid #9c9c98;background:#d0d0cc;border-radius:3px}
+  .deck-cover::before{left:18%;transform:rotate(-8deg)}
+  .deck-cover::after{right:18%;transform:rotate(7deg)}
+  .deck-cover span{position:relative;z-index:1;background:#f7f7f5;border:1px solid #c4c4c0;padding:2px 5px}
+  .deck-title{font-size:14.5px;line-height:1.15;font-weight:800;letter-spacing:-.01em}
+  .deck-meta{font-size:11.5px;color:#555;line-height:1.35}
+  .deck-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;border-top:1px dashed var(--line-soft);padding-top:7px}
+  .empty-state{display:none;border:1.5px dashed var(--line-soft);padding:12px;text-align:center;color:#555;font-size:12px}
+
+  /* ---------- tela 2: gate de login ---------- */
+  .gate{max-width:360px;margin:0 auto;width:100%;display:grid;gap:11px;text-align:center}
+  .gate-icon{width:44px;height:44px;margin:0 auto;border:2px solid var(--line);border-radius:50%;display:grid;place-items:center;font:700 18px var(--mono);background:#e8e8e5}
+  .gate-box{border:1.5px solid var(--line);background:#fff;border-radius:var(--radius);padding:14px;display:grid;gap:9px;text-align:left}
+  .gate-box h3{font-size:17px;line-height:1.15;text-align:center}
+  .gate-box .lead{text-align:center}
+  .btn-google{display:flex;align-items:center;gap:8px;justify-content:center;border:1.5px solid var(--line);border-radius:var(--radius);background:#fff;padding:9px 11px;font-weight:700;font-size:12.5px}
+  .btn-google i{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--line);font:800 11px/1 var(--mono);font-style:normal;background:#f0f0ed;flex:none}
+  .or{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;color:#666;font:11px var(--mono)}
+  .or::before,.or::after{content:"";height:1px;background:var(--line-soft)}
+  .login-email .input{border-radius:var(--radius)}
+  .context-back{display:flex;gap:7px;align-items:center;border:1.5px dashed var(--line-soft);background:#f2f2ef;padding:7px 9px;border-radius:var(--radius);font-size:11.5px;color:#555}
+  .context-back b{color:#222}
+
+  /* ---------- tela 3: formulário + montador ---------- */
+  .form-grid{display:grid;gap:10px}
+  .form-2col{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .segmented{display:flex;gap:0;border:1.5px solid var(--line);border-radius:var(--radius);overflow:hidden;width:fit-content;max-width:100%}
+  .segmented label{flex:1;display:flex;align-items:center;gap:6px;padding:8px 10px;font-size:12px;font-weight:600;background:#fff;border-right:1px solid var(--line);cursor:pointer;white-space:nowrap}
+  .segmented label:last-child{border-right:0}
+  .segmented input{accent-color:#222;margin:0}
+  .segmented label:has(input:checked){background:#3b3b3b;color:#fff}
+  .builder{border:1.5px solid var(--line);border-radius:var(--radius);background:#fff;overflow:hidden}
+  .builder-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:#ececea;border-bottom:1.5px solid var(--line);padding:8px 10px}
+  .counter{display:inline-flex;align-items:baseline;gap:4px;border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:4px 10px;font:800 12.5px/1 var(--mono);white-space:nowrap}
+  .counter strong{font-size:15px}
+  .counter.over{border-color:#8b1e1e;background:#f7dcdc;color:#6d1111}
+  .counter.ok{background:#e5efe2;border-color:#496b3f}
+  .builder-tools{display:grid;grid-template-columns:1fr;gap:7px;padding:9px 10px;border-bottom:1px dashed var(--line-soft);background:#f7f7f5}
+  .builder-tools .row{gap:6px}
+  .filter-btn{border:1px solid var(--line-soft);background:#fff;border-radius:99px;padding:4px 8px;font:600 11px/1.2 var(--mono);color:#444;white-space:nowrap}
+  .filter-btn.on{background:#3b3b3b;border-color:#3b3b3b;color:#fff}
+  .card-list{display:grid}
+  .card-row{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:9px;align-items:center;padding:8px 10px;border-bottom:1px solid #e0e0dd}
+  .card-row:last-child{border-bottom:0}
+  .card-row[hidden]{display:none}
+  .card-thumb{width:42px;height:58px;border:1.5px solid var(--line-soft);border-radius:3px;background:repeating-linear-gradient(45deg,#e4e4e1 0 5px,#efefec 5px 10px);display:grid;place-items:center;font:8px var(--mono);color:#666;letter-spacing:.04em}
+  .card-info{display:grid;gap:2px;min-width:0}
+  .card-name{font-weight:700;font-size:12.5px;line-height:1.2;overflow-wrap:anywhere}
+  .card-meta{font-size:11px;color:#666;line-height:1.3;overflow-wrap:anywhere}
+  .card-limit{font:10.5px var(--mono);color:#777}
+  .qty{display:inline-flex;align-items:center;gap:0;border:1.5px solid var(--line);border-radius:99px;overflow:hidden;background:#fff;flex:none}
+  .qty button{border:0;background:#f0f0ed;width:28px;height:28px;font:800 15px/1 var(--mono);display:grid;place-items:center;padding:0}
+  .qty button:hover:not(:disabled){background:#dcdcd8}
+  .qty button:disabled{opacity:.35;cursor:not-allowed}
+  .qty span{min-width:26px;text-align:center;font:700 12px/1 var(--mono)}
+  .builder-msg{margin:0;padding:7px 10px;border-top:1px dashed var(--line-soft);background:#f7f7f5;font:11.5px/1.35 var(--mono);color:#555;min-height:30px}
+  .builder-msg.error{background:#f7dcdc;color:#6d1111}
+  .builder-msg.ok{background:#e5efe2;color:#2f4d27}
+  .rating-field{border:1.5px solid var(--line);border-radius:var(--radius);background:#fff;padding:9px 10px;display:grid;gap:6px}
+  .rating-field .stars button{font-size:24px;padding:2px 3px}
+  .rating-read{font:600 11.5px var(--mono);color:#555}
+  .form-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .form-status{font:12px/1.4 var(--mono);min-height:17px;color:#333}
+  .form-status.ok{color:#2f4d27;font-weight:700}.form-status.bad{color:#7a1c1c;font-weight:700}
+
+  /* ---------- tela 4: deck publicado ---------- */
+  .published-head{display:grid;gap:8px}
+  .crumb{font:11px var(--mono);color:#666}
+  .author-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:#555}
+  .avatar{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--line);background:#d9d9d5;display:grid;place-items:center;font:700 10px var(--mono);flex:none}
+  .deck-table{border:1.5px solid var(--line);border-radius:var(--radius);overflow:hidden;background:#fff}
+  .deck-table-head{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:8px;background:#ececea;border-bottom:1.5px solid var(--line);padding:6px 9px;font:700 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#555}
+  .deck-table-row{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 9px;border-bottom:1px solid #e4e4e1}
+  .deck-table-row:last-child{border-bottom:0}
+  .deck-qty{font:800 12px var(--mono);border:1px solid var(--line-soft);background:#f2f2ef;border-radius:3px;padding:3px 0;text-align:center}
+  .deck-table-foot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;background:#f4f4f1;border-top:1.5px solid var(--line);padding:7px 9px;font:700 11.5px var(--mono)}
+  .rate-block{border:2px solid var(--line);border-radius:var(--radius);background:#fff;padding:10px;display:grid;gap:9px}
+  .rate-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:center}
+  .avg-box{border:1.5px dashed var(--line-soft);background:#f7f7f5;padding:8px 9px;border-radius:var(--radius);display:grid;gap:3px}
+  .avg-num{font:800 24px/1 var(--mono);letter-spacing:-.03em}
+  .avg-num small{font:600 11px var(--mono);color:#666;letter-spacing:0}
+  .dist{display:grid;gap:3px;margin-top:3px}
+  .dist-row{display:grid;grid-template-columns:25px 1fr 28px;align-items:center;gap:5px;font:10px var(--mono);color:#666}
+  .dist-bar{height:6px;background:#e3e3e0;border-radius:99px;overflow:hidden}
+  .dist-bar i{display:block;height:100%;background:#6e6e6a}
+  .rate-form{display:grid;gap:7px}
+  .rate-form .stars button{font-size:25px;padding:1px 3px}
+  .rate-state{font:11.5px/1.4 var(--mono);color:#555}
+  .rate-state.saved{color:#2f4d27;font-weight:700}
+
+  /* ---------- tela 5: painel do meta ---------- */
+  .admin-badge{display:inline-flex;align-items:center;gap:5px;border:1.5px solid var(--line);background:#3b3b3b;color:#fff;border-radius:99px;padding:4px 9px;font:700 10.5px/1 var(--mono);letter-spacing:.05em;text-transform:uppercase}
+  .meta-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+  .rank-list{display:grid;gap:0}
+  .rank-item{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:7px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line-soft);font-size:12px}
+  .rank-item:last-child{border-bottom:0}
+  .rank-pos{display:grid;place-items:center;width:20px;height:20px;border:1.5px solid var(--line);border-radius:50%;font:800 10px var(--mono);background:#f1f1ee}
+  .rank-item .r-name{font-weight:700;line-height:1.2;overflow-wrap:anywhere}
+  .rank-item .r-sub{font-size:10.5px;color:#666;line-height:1.25}
+  .rank-val{font:800 12px var(--mono);white-space:nowrap}
+  .bars{display:grid;gap:7px}
+  .bar-row{display:grid;gap:3px}
+  .bar-top{display:flex;justify-content:space-between;gap:8px;font-size:11.5px}
+  .bar-top b{font-weight:700}
+  .bar-top span{font:600 10.5px var(--mono);color:#555;white-space:nowrap}
+  .bar-track{height:10px;border:1px solid var(--line-soft);background:#ececea;border-radius:2px;overflow:hidden}
+  .bar-track i{display:block;height:100%;background:repeating-linear-gradient(135deg,#6b6b67 0 4px,#7d7d79 4px 8px)}
+  .bar-row.soft .bar-track i{background:#a9a9a5}
+  .arch-list{display:grid;gap:7px}
+  .arch-row{display:grid;grid-template-columns:88px minmax(0,1fr) 42px;gap:7px;align-items:center;font-size:11.5px}
+  .arch-row b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .trend{display:grid;gap:8px}
+  .week-bars{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;align-items:end;height:112px;border-bottom:1.5px solid var(--line);padding:0 2px 4px}
+  .week-col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%}
+  .week-col .wb{width:100%;max-width:42px;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;height:100%}
+  .week-col .wb i{display:block;width:100%;background:#6f6f6b;border:1px solid #555}
+  .week-col .wb i+ i{background:#bdbdb9;border-color:#8b8b87}
+  .week-col span{font:600 10px var(--mono);color:#555;white-space:nowrap}
+  .trend-legend{display:flex;gap:10px;flex-wrap:wrap;font:10.5px var(--mono);color:#555}
+  .trend-legend i{display:inline-block;width:9px;height:9px;border:1px solid #555;background:#6f6f6b;margin-right:4px;vertical-align:-1px}
+  .trend-legend .lg2{background:#bdbdb9;border-color:#8b8b87}
+  .kpi-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .kpi{border:1.5px solid var(--line);border-radius:var(--radius);background:#fff;padding:8px;display:grid;gap:2px}
+  .kpi b{font:800 18px/1 var(--mono);letter-spacing:-.03em}
+  .kpi span{font:600 10px var(--mono);color:#666;text-transform:uppercase;letter-spacing:.04em;line-height:1.25}
+
+  /* ---------- rodapé do wireframe ---------- */
+  .wf-footer{max-width:1500px;margin:0 auto;padding:0 20px 34px;color:#555;font:12px/1.5 var(--mono);display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+  .wf-footer b{color:#333}
+
+  /* ---------- responsivo ---------- */
+  @media (max-width:900px){
+    .wf-top{padding:16px 14px 8px;align-items:flex-start}
+    .tabs{padding:8px 14px}
+    .canvas{padding:14px 12px 26px}
+    .canvas.layout-all{padding-bottom:18px}
+    .scroll-hint{padding:0 12px 22px}
+    .screen-body{padding:11px;gap:11px}
+    .form-2col{grid-template-columns:1fr}
+    .rate-grid{grid-template-columns:1fr}
+    .kpi-row{grid-template-columns:1fr}
+    .week-bars{height:96px}
+    .legend{display:none}
+    .deck-grid{grid-template-columns:1fr}
+    .cta-register{align-items:stretch}
+    .cta-register .btn{width:100%}
+    .segmented{width:100%}
+    .segmented label{flex:1;justify-content:center;padding:8px 6px;font-size:11.5px;white-space:normal;text-align:center}
+    .mini-nav{width:100%;margin-left:0;justify-content:space-between;gap:0;overflow-x:auto}
+    .mini-nav span{font-size:10px;padding:2px 3px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+  }
+</style>
+</head>
+<body>
+
+<header class="wf-top">
+  <div>
+    <p class="kicker">Wireframe · baixa fidelidade · sem visual final</p>
+    <h1>Decks da comunidade — registrar, avaliar e acompanhar o meta</h1>
+    <p class="wf-sub">Fluxo em 5 telas: botão de registro na página Decks, gate de login, formulário com montador, página do deck publicado e painel interno do meta. Caixas cinza são blocos/placeholder; caixinhas amarelas são decisões e pontos em aberto.</p>
+  </div>
+  <div class="legend" aria-label="Legenda">
+    <span>☐ bloco / placeholder</span>
+    <span>▭ botão ou campo</span>
+    <span class="lg-note">decisão / ponto em aberto</span>
+  </div>
+</header>
+
+<div class="tabs-wrap">
+  <nav class="tabs" role="tablist" aria-label="Telas do wireframe">
+    <button type="button" class="tab-all active" role="tab" aria-selected="true" data-screen="all">Todas (lado a lado)</button>
+    <button type="button" role="tab" aria-selected="false" data-screen="1">1 · Decks</button>
+    <button type="button" role="tab" aria-selected="false" data-screen="2">2 · Entrar</button>
+    <button type="button" role="tab" aria-selected="false" data-screen="3">3 · Registrar deck</button>
+    <button type="button" role="tab" aria-selected="false" data-screen="4">4 · Deck publicado</button>
+    <button type="button" role="tab" aria-selected="false" data-screen="5">5 · Painel do Meta</button>
+  </nav>
+</div>
+
+<p class="scroll-hint" aria-hidden="true">↔ Arraste na horizontal para ver as 5 telas lado a lado. No celular, use as abas acima para trocar de tela.</p>
+
+<main class="canvas layout-all" id="canvas">
+
+  <!-- ============================================================ TELA 1 -->
+  <section class="screen" data-screen="1" id="screen-1" aria-label="Tela 1: página Decks com botão de registro e lista de decks">
+    <div class="screen-bar"><span class="num">1</span> Página Decks <span class="tag">visitante ou logado · desktop + mobile</span></div>
+    <div class="screen-body">
+      <div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i><span>joano.com.br/decks.html</span></div>
+      <div class="mini-site-head" aria-hidden="true">
+        <span class="logo-box">LOGO</span>
+        <div class="mini-nav"><span>Início</span><span>Expansões</span><span class="on">Decks</span><span>Como jogar</span><span>Loja</span><span>Entrar</span></div>
+      </div>
+
+      <div class="stack">
+        <p class="crumb mono">Início / Decks da comunidade</p>
+        <h2 class="page-h">DECKS DA COMUNIDADE</h2>
+        <p class="lead">Veja decks de 20 ou 50 cartas compartilhados pela comunidade, filtre por formato e avaliação e publique o deck que você anda jogando.</p>
+      </div>
+
+      <div class="cta-register">
+        <div class="cta-copy">
+          <b>Você joga Joano? Mostre o seu deck.</b>
+          <span class="tiny muted">Monte a lista, dê sua nota e receba avaliações da comunidade.</span>
+        </div>
+        <button type="button" class="btn primary big" id="btn-open-register">REGISTRE O SEU DECK →</button>
+      </div>
+
+      <div class="notes">
+        <aside class="note"><b>Decisão</b>O botão fica fixo no topo da página Decks (acima dos filtros). Para visitante, leva ao gate de login (tela 2); para quem já está logado, vai direto ao formulário (tela 3).</aside>
+      </div>
+
+      <div class="toolbar-decks" aria-label="Filtros e ordenação dos decks">
+        <div class="search-row">
+          <input class="input" type="search" placeholder="Buscar deck, carta ou autor…" aria-label="Buscar deck, carta ou autor">
+          <select class="input" id="filter-format" aria-label="Filtrar por formato" style="flex:0 1 150px">
+            <option value="all">Formato: todos</option>
+            <option value="20">Simplificado (20)</option>
+            <option value="50">Longa (50)</option>
+          </select>
+        </div>
+        <div class="sort-row" role="group" aria-label="Ordenar decks">
+          <span class="label">Ordenar por</span>
+          <button type="button" class="pill on" data-sort="rating">Mais bem avaliados</button>
+          <button type="button" class="pill" data-sort="recent">Mais recentes</button>
+          <button type="button" class="pill" data-sort="uses">Mais usados</button>
+        </div>
+      </div>
+
+      <ul class="deck-grid" id="community-decks" aria-live="polite">
+        <li class="deck-card" data-rating="4.8" data-date="2026-12-14" data-uses="312" data-format="20">
+          <div class="deck-cover"><span>capa do deck</span></div>
+          <h3 class="deck-title">Natal Atropelador</h3>
+          <p class="deck-meta">por <b>Treinador Ana</b> · <span class="tag">Simplificado · 20</span></p>
+          <div class="rating-line"><span class="stars read" aria-label="Nota média 4,8 de 5">★★★★★</span><b>4,8 ★</b> · 41 avaliações</div>
+          <p class="deck-meta">Agressivo · 14/12/2026 · 312 usos</p>
+          <div class="deck-foot"><span class="tag">Nível 3: 2</span><button type="button" class="btn small" data-open-deck="4">Ver deck →</button></div>
+        </li>
+        <li class="deck-card" data-rating="4.3" data-date="2026-12-10" data-uses="207" data-format="20">
+          <div class="deck-cover"><span>capa do deck</span></div>
+          <h3 class="deck-title">Meu deck de Natal</h3>
+          <p class="deck-meta">por <b>Você</b> · <span class="tag">Simplificado · 20</span></p>
+          <div class="rating-line"><span class="stars read" aria-label="Nota média 4,3 de 5">★★★★☆</span><b>4,3 ★</b> · 27 avaliações</div>
+          <p class="deck-meta">Equilibrado · 10/12/2026 · 207 usos</p>
+          <div class="deck-foot"><span class="tag">Publicado</span><button type="button" class="btn small" data-open-deck="4">Ver deck →</button></div>
+        </li>
+        <li class="deck-card" data-rating="4.1" data-date="2026-12-16" data-uses="98" data-format="50">
+          <div class="deck-cover"><span>capa do deck</span></div>
+          <h3 class="deck-title">Longa da Caixa</h3>
+          <p class="deck-meta">por <b>Bia Belém</b> · <span class="tag">Longa · 50</span></p>
+          <div class="rating-line"><span class="stars read" aria-label="Nota média 4,1 de 5">★★★★☆</span><b>4,1 ★</b> · 12 avaliações</div>
+          <p class="deck-meta">Controle · 16/12/2026 · 98 usos</p>
+          <div class="deck-foot"><span class="tag">Longa</span><button type="button" class="btn small" data-open-deck="4">Ver deck →</button></div>
+        </li>
+        <li class="deck-card" data-rating="3.9" data-date="2026-12-08" data-uses="143" data-format="20">
+          <div class="deck-cover"><span>capa do deck</span></div>
+          <h3 class="deck-title">Corujão Geek — Teste</h3>
+          <p class="deck-meta">por <b>Léo</b> · <span class="tag">Simplificado · 20</span></p>
+          <div class="rating-line"><span class="stars read" aria-label="Nota média 3,9 de 5">★★★★☆</span><b>3,9 ★</b> · 18 avaliações</div>
+          <p class="deck-meta">Combo · 08/12/2026 · 143 usos</p>
+          <div class="deck-foot"><span class="tag">Demonstração</span><button type="button" class="btn small" data-open-deck="4">Ver deck →</button></div>
+        </li>
+      </ul>
+      <p class="empty-state" id="decks-empty">Nenhum deck encontrado com esses filtros.</p>
+
+      <div class="notes">
+        <aside class="note"><b>Em aberto</b>O que conta como “mais usado”? Abrir a página do deck, copiar a lista ou marcar “estou jogando com este deck”? Definir antes de instrumentar o painel do meta.</aside>
+        <aside class="note"><b>Em aberto</b>Decks de exemplo/demonstração entram na lista e no ranking? Sugestão: marcar como “Demonstração” e excluir dos rankings do painel.</aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ TELA 2 -->
+  <section class="screen" data-screen="2" id="screen-2" aria-label="Tela 2: gate de login para registrar deck">
+    <div class="screen-bar"><span class="num">2</span> Gate de login <span class="tag">visitante → autenticado</span></div>
+    <div class="screen-body">
+      <div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i><span>joano.com.br/decks/registrar.html</span></div>
+
+      <div class="gate">
+        <div class="gate-icon" aria-hidden="true">🔒</div>
+        <h2 class="page-h">Entre para registrar seu deck</h2>
+        <p class="lead">Para publicar um deck e avaliar os decks da comunidade, precisamos saber quem é você. Usamos a mesma conta da loja e do site.</p>
+
+        <div class="gate-box">
+          <h3>Entrar para continuar</h3>
+          <p class="tiny muted" style="text-align:center">Você será levado de volta ao registro do deck depois do login.</p>
+          <button type="button" class="btn-google" id="btn-google"><i aria-hidden="true">G</i> Entrar com Google</button>
+          <div class="or">ou</div>
+          <form class="stack login-email" id="email-login-form" novalidate>
+            <div class="field">
+              <label for="login-email">E-mail</label>
+              <input class="input" id="login-email" name="email" type="email" autocomplete="email" placeholder="voce@email.com">
+            </div>
+            <div class="field">
+              <label for="login-senha">Senha</label>
+              <input class="input" id="login-senha" name="senha" type="password" autocomplete="current-password" placeholder="••••••••">
+            </div>
+            <button type="submit" class="btn primary block">Entrar com e-mail e senha</button>
+            <p class="help" style="text-align:center">O login é sempre o <b>e-mail</b> (não existe nome de usuário separado).</p>
+          </form>
+          <hr class="divider">
+          <div class="row between">
+            <button type="button" class="btn ghost small">Criar conta</button>
+            <button type="button" class="btn ghost small">Esqueci a senha</button>
+          </div>
+          <p class="form-status" id="login-status" role="status" aria-live="polite"></p>
+        </div>
+
+        <div class="context-back"><span aria-hidden="true">↩</span><span>Depois do login, você volta para: <b>Registre o seu deck</b> (tela 3).</span></div>
+      </div>
+
+      <div class="notes">
+        <aside class="note"><b>Decisão</b>Login único para site/loja/comunidade. E-mail é o identificador; “Entrar com Google” só pré-preenche nome, e-mail e foto. Sem login não há como garantir 1 avaliação por usuário.</aside>
+        <aside class="note"><b>Em aberto</b>Visitante logado sem CPF/telefone pode publicar? Sugestão: sim, basta ter conta (Google ou e-mail/senha) e um nome público. Definir se o nome exibido é o nome da conta ou um apelido.</aside>
+        <aside class="note"><b>Em aberto</b>Exigir verificação de e-mail antes de publicar/avaliar? Impacto no spam x atrito no cadastro. Definir política.</aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ TELA 3 -->
+  <section class="screen" data-screen="3" id="screen-3" aria-label="Tela 3: formulário de registro de deck com montador e avaliação inicial">
+    <div class="screen-bar"><span class="num">3</span> Registrar deck <span class="tag">logado · formulário + montador</span></div>
+    <div class="screen-body">
+      <div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i><span>joano.com.br/decks/registrar.html</span></div>
+
+      <div class="stack">
+        <p class="crumb mono">Decks / Registrar novo deck</p>
+        <h2 class="page-h">Monte o deck que você anda jogando</h2>
+        <p class="lead">Escolha as cartas, ajuste as cópias e dê a sua nota de desempenho. Depois da publicação, a comunidade também poderá avaliar.</p>
+      </div>
+
+      <form class="form-grid" id="deck-form" novalidate>
+        <div class="field">
+          <label for="deck-name">Nome do deck</label>
+          <input class="input" id="deck-name" name="nome" maxlength="60" placeholder="Ex.: Meu deck de Natal" autocomplete="off">
+        </div>
+
+        <div class="field">
+          <label for="deck-strategy">Estratégia / descrição curta</label>
+          <textarea class="input" id="deck-strategy" name="estrategia" maxlength="180" placeholder="Ex.: Começo com cartas de valor baixo, seguro o campo e fecho com os guerreiros de valor 3."></textarea>
+          <span class="help" id="strategy-count">0/180 caracteres</span>
+        </div>
+
+        <div class="form-2col">
+          <div class="field">
+            <span class="label" id="format-label">Formato</span>
+            <div class="segmented" role="radiogroup" aria-labelledby="format-label">
+              <label><input type="radio" name="formato" value="20" checked> Simplificado · 20 cartas</label>
+              <label><input type="radio" name="formato" value="50"> Longa · 50 cartas</label>
+            </div>
+            <span class="help" id="format-help">O contador e o limite de cartas seguem o formato escolhido.</span>
+          </div>
+          <div class="field">
+            <label for="deck-visibility">Quem pode ver</label>
+            <select class="input" id="deck-visibility">
+              <option>Público — aparece na lista e no ranking</option>
+              <option>Somente com o link (rascunho compartilhado)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="builder" aria-label="Montador de cartas do deck">
+          <div class="builder-head">
+            <div>
+              <div class="sec-title">Cartas do deck</div>
+              <div class="help">Busque por nome, filtre por expansão e tipo e use +/− para ajustar as cópias.</div>
+            </div>
+            <div class="counter" id="deck-counter" role="status" aria-live="polite"><strong id="deck-count">12</strong><span>/ <span id="deck-target">20</span> cartas</span></div>
+          </div>
+
+          <div class="builder-tools">
+            <div class="search-row">
+              <input class="input" id="card-search" type="search" placeholder="Buscar carta pelo nome…" aria-label="Buscar carta pelo nome">
+              <select class="input" id="card-expansion" aria-label="Filtrar por expansão">
+                <option value="all">Expansão: todas</option>
+                <option value="Natal 2026">Natal 2026</option>
+                <option value="Ver. 1.3">Ver. 1.3</option>
+                <option value="Ver. 1.2">Ver. 1.2</option>
+                <option value="Promocional">Promocional</option>
+              </select>
+              <select class="input" id="card-type" aria-label="Filtrar por tipo">
+                <option value="all">Tipo: todos</option>
+                <option value="Personagem">Personagem</option>
+                <option value="Efeito">Efeito / arma</option>
+              </select>
+            </div>
+            <div class="row" role="group" aria-label="Filtros rápidos de tipo">
+              <button type="button" class="filter-btn on" data-quick-type="all">Todos</button>
+              <button type="button" class="filter-btn" data-quick-type="Personagem">Guerreiros</button>
+              <button type="button" class="filter-btn" data-quick-type="Efeito">Armas e efeitos</button>
+              <span class="help" style="margin-left:auto">Limite: até 3 cópias por carta</span>
+            </div>
+          </div>
+
+          <ul class="card-list" id="builder-list">
+            <li class="card-row" data-name="Aprendiz (Escola de Ancab)" data-exp="Natal 2026" data-type="Personagem" data-max="3" data-qty="2">
+              <span class="card-thumb" aria-hidden="true">ARTE</span>
+              <div class="card-info">
+                <span class="card-name">Aprendiz (Escola de Ancab)</span>
+                <span class="card-meta">Natal 2026 · Personagem · Valor 0</span>
+                <span class="card-limit">máx. 3 cópias</span>
+              </div>
+              <div class="qty" aria-label="Cópias de Aprendiz">
+                <button type="button" data-step="-1" aria-label="Tirar uma cópia de Aprendiz" disabled>−</button>
+                <span data-qty>2</span>
+                <button type="button" data-step="1" aria-label="Pôr uma cópia de Aprendiz">+</button>
+              </div>
+            </li>
+            <li class="card-row" data-name="Ryzu e Gora" data-exp="Natal 2026" data-type="Personagem" data-max="3" data-qty="2">
+              <span class="card-thumb" aria-hidden="true">ARTE</span>
+              <div class="card-info">
+                <span class="card-name">Ryzu e Gora</span>
+                <span class="card-meta">Natal 2026 · Personagem · Valor 3</span>
+                <span class="card-limit">máx. 3 cópias</span>
+              </div>
+              <div class="qty" aria-label="Cópias de Ryzu e Gora">
+                <button type="button" data-step="-1" aria-label="Tirar uma cópia de Ryzu e Gora" disabled>−</button>
+                <span data-qty>2</span>
+                <button type="button" data-step="1" aria-label="Pôr uma cópia de Ryzu e Gora">+</button>
+              </div>
+            </li>
+            <li class="card-row" data-name="Andria e Andrey" data-exp="Natal 2026" data-type="Personagem" data-max="3" data-qty="2">
+              <span class="card-thumb" aria-hidden="true">ARTE</span>
+              <div class="card-info">
+                <span class="card-name">Andria e Andrey</span>
+                <span class="card-meta">Natal 2026 · Personagem · Valor 2</span>
+                <span class="card-limit">máx. 3 cópias</span>
+              </div>
+              <div class="qty" aria-label="Cópias de Andria e Andrey">
+                <button type="button" data-step="-1" aria-label="Tirar uma cópia de Andria e Andrey" disabled>−</button>
+                <span data-qty>2</span>
+                <button type="button" data-step="1" aria-label="Pôr uma cópia de Andria e Andrey">+</button>
+              </div>
+            </li>
+            <li class="card-row" data-name="Viola" data-exp="Ver. 1.2" data-type="Efeito" data-max="3" data-qty="1">
+              <span class="card-thumb" aria-hidden="true">ARTE</span>
+              <div class="card-info">
+                <span class="card-name">Viola</span>
+                <span class="card-meta">Ver. 1.2 · Efeito / arma · Duração 3 turnos</span>
+                <span class="card-limit">máx. 3 cópias</span>
+              </div>
+              <div class="qty" aria-label="Cópias de Viola">
+                <button type="button" data-step="-1" aria-label="Tirar uma cópia de Viola" disabled>−</button>
+                <span data-qty>1</span>
+                <button type="button" data-step="1" aria-label="Pôr uma cópia de Viola">+</button>
+              </div>
+            </li>
+            <li class="card-row" data-name="Cerco dos Safados" data-exp="Ver. 1.3" data-type="Efeito" data-max="3" data-qty="1">
+              <span class="card-thumb" aria-hidden="true">ARTE</span>
+              <div class="card-info">
+                <span class="card-name">Cerco dos Safados</span>
+                <span class="card-meta">Ver. 1.3 · Efeito / arma · Ataque duplo</span>
+                <span class="card-limit">máx. 3 cópias</span>
+              </div>
+              <div class="qty" aria-label="Cópias de Cerco dos Safados">
+                <button type="button" data-step="-1" aria-label="Tirar uma cópia de Cerco dos Safados" disabled>−</button>
+                <span data-qty>1</span>
+                <button type="button" data-step="1" aria-label="Pôr uma cópia de Cerco dos Safados">+</button>
+              </div>
+            </li>
+            <li class="card-row" data-name="Athos, o Esperto" data-exp="Ver. 1.3" data-type="Personagem" data-max="3" data-qty="1">
+              <span class="card-thumb" aria-hidden="true">ARTE</span>
+              <div class="card-info">
+                <span class="card-name">Athos, o Esperto</span>
+                <span class="card-meta">Ver. 1.3 · Personagem · Valor 2</span>
+                <span class="card-limit">máx. 3 cópias</span>
+              </div>
+              <div class="qty" aria-label="Cópias de Athos, o Esperto">
+                <button type="button" data-step="-1" aria-label="Tirar uma cópia de Athos, o Esperto" disabled>−</button>
+                <span data-qty>1</span>
+                <button type="button" data-step="1" aria-label="Pôr uma cópia de Athos, o Esperto">+</button>
+              </div>
+            </li>
+            <li class="card-row" data-name="Joano Promo" data-exp="Promocional" data-type="Personagem" data-max="3" data-qty="2">
+              <span class="card-thumb" aria-hidden="true">ARTE</span>
+              <div class="card-info">
+                <span class="card-name">Joano Promo</span>
+                <span class="card-meta">Promocional · Personagem · Valor 3</span>
+                <span class="card-limit">máx. 3 cópias</span>
+              </div>
+              <div class="qty" aria-label="Cópias de Joano Promo">
+                <button type="button" data-step="-1" aria-label="Tirar uma cópia de Joano Promo" disabled>−</button>
+                <span data-qty>2</span>
+                <button type="button" data-step="1" aria-label="Pôr uma cópia de Joano Promo">+</button>
+              </div>
+            </li>
+            <li class="card-row" data-name="Fuga dos Bichos" data-exp="Promocional" data-type="Efeito" data-max="3" data-qty="1">
+              <span class="card-thumb" aria-hidden="true">ARTE</span>
+              <div class="card-info">
+                <span class="card-name">Fuga dos Bichos</span>
+                <span class="card-meta">Promocional · Efeito · Duração 1 turno</span>
+                <span class="card-limit">máx. 3 cópias</span>
+              </div>
+              <div class="qty" aria-label="Cópias de Fuga dos Bichos">
+                <button type="button" data-step="-1" aria-label="Tirar uma cópia de Fuga dos Bichos" disabled>−</button>
+                <span data-qty>1</span>
+                <button type="button" data-step="1" aria-label="Pôr uma cópia de Fuga dos Bichos">+</button>
+              </div>
+            </li>
+          </ul>
+          <p class="builder-msg" id="builder-msg" role="status" aria-live="polite">Dica: o deck precisa fechar em 20 cartas no formato Simplificado. Faltam 8.</p>
+        </div>
+
+        <div class="rating-field">
+          <div>
+            <div class="sec-title">Sua avaliação do deck</div>
+            <p class="h4" style="margin-top:5px">Quão bem esse deck está performando para você?</p>
+            <p class="help">Sua nota inicial aparece no deck publicado junto com as avaliações da comunidade (1 a 5 estrelas).</p>
+          </div>
+          <div class="row" style="gap:10px">
+            <div class="stars" id="author-stars" role="group" aria-label="Avaliação do autor de 1 a 5 estrelas">
+              <button type="button" data-star="1" aria-label="1 estrela">★</button>
+              <button type="button" data-star="2" aria-label="2 estrelas">★</button>
+              <button type="button" data-star="3" aria-label="3 estrelas">★</button>
+              <button type="button" data-star="4" aria-label="4 estrelas">★</button>
+              <button type="button" data-star="5" aria-label="5 estrelas">★</button>
+            </div>
+            <span class="rating-read" id="author-rating-read">Sua nota: —</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="recent-results">Resultados recentes (opcional)</label>
+          <input class="input" id="recent-results" name="resultados" maxlength="80" placeholder="Ex.: 6 vitórias e 2 derrotas nos últimos eventos">
+          <span class="help">Vitórias/derrotas ou colocação em torneios. Fica visível no deck publicado.</span>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn primary big" id="publish-deck">Publicar deck</button>
+          <button type="button" class="btn ghost" id="save-draft">Salvar rascunho</button>
+          <span class="help">Ao publicar, o deck entra na lista da comunidade e no seu perfil.</span>
+        </div>
+        <p class="form-status" id="publish-status" role="status" aria-live="polite"></p>
+      </form>
+
+      <div class="notes">
+        <aside class="note"><b>Decisão</b>O montador reaproveita a mesma lógica do montador de primeiro deck: limites de cópias e contador. Aqui o limite é 3 cópias por carta e o total segue o formato (20 ou 50).</aside>
+        <aside class="note"><b>Em aberto</b>Publicar direto ou passar por moderação antes de aparecer na lista? Sugestão: publicar como “em análise” e liberar após revisão automática + manual em caso de denúncia.</aside>
+        <aside class="note"><b>Em aberto</b>Permitir editar o deck depois de publicado? Se sim, manter histórico de versões ou substituir a lista e avisar quem já avaliou? Definir.</aside>
+        <aside class="note"><b>Em aberto</b>O autor conta na média de estrelas do deck? Sugestão: mostrar separado (“nota do autor”) e calcular a média da comunidade só com avaliações de outros usuários logados.</aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ TELA 4 -->
+  <section class="screen" data-screen="4" id="screen-4" aria-label="Tela 4: página do deck publicado com avaliações da comunidade">
+    <div class="screen-bar"><span class="num">4</span> Deck publicado <span class="tag">qualquer visitante lê · logado avalia</span></div>
+    <div class="screen-body">
+      <div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i><span>joano.com.br/decks/meu-deck-de-natal</span></div>
+
+      <div class="published-head">
+        <p class="crumb mono">Início / Decks / <b>Meu deck de Natal</b></p>
+        <div class="row between top">
+          <div>
+            <h2 class="page-h">MEU DECK DE NATAL</h2>
+            <p class="deck-meta" style="margin-top:4px">Estratégia: cartas baratas para segurar o início e guerreiros de valor 3 para fechar. 6V–2D nos últimos eventos.</p>
+          </div>
+          <span class="tag dark">Simplificado · 20</span>
+        </div>
+        <div class="author-line">
+          <span class="avatar" aria-hidden="true">EU</span>
+          <span>por <b>Você</b> (@treinador)</span>
+          <span class="stars read" aria-label="Nota do autor: 4 de 5">★★★★☆</span>
+          <span><b>4,0 ★</b> nota do autor</span>
+          <span>·</span>
+          <span>publicado em 10/12/2026</span>
+        </div>
+        <div class="row">
+          <button type="button" class="btn small">Copiar lista</button>
+          <button type="button" class="btn small">Baixar .txt</button>
+          <button type="button" class="btn small ghost">Compartilhar</button>
+          <button type="button" class="btn small ghost">Denunciar</button>
+        </div>
+      </div>
+
+      <div class="deck-table" role="table" aria-label="Lista de cartas do deck Meu deck de Natal">
+        <div class="deck-table-head" role="row"><span role="columnheader">Qtd</span><span role="columnheader">Carta</span><span role="columnheader">Tipo / expansão</span></div>
+        <div class="deck-table-row" role="row"><span class="deck-qty" role="cell">2×</span><span class="card-info" role="cell"><span class="card-name">Aprendiz (Escola de Ancab)</span><span class="card-meta">Personagem · Valor 0</span></span><span class="tag" role="cell">Natal 2026</span></div>
+        <div class="deck-table-row" role="row"><span class="deck-qty" role="cell">2×</span><span class="card-info" role="cell"><span class="card-name">Ryzu e Gora</span><span class="card-meta">Personagem · Valor 3</span></span><span class="tag" role="cell">Natal 2026</span></div>
+        <div class="deck-table-row" role="row"><span class="deck-qty" role="cell">2×</span><span class="card-info" role="cell"><span class="card-name">Andria e Andrey</span><span class="card-meta">Personagem · Valor 2</span></span><span class="tag" role="cell">Natal 2026</span></div>
+        <div class="deck-table-row" role="row"><span class="deck-qty" role="cell">3×</span><span class="card-info" role="cell"><span class="card-name">Athos, o Esperto</span><span class="card-meta">Personagem · Valor 2</span></span><span class="tag" role="cell">Ver. 1.3</span></div>
+        <div class="deck-table-row" role="row"><span class="deck-qty" role="cell">2×</span><span class="card-info" role="cell"><span class="card-name">Viola</span><span class="card-meta">Efeito / arma · Duração 3 turnos</span></span><span class="tag" role="cell">Ver. 1.2</span></div>
+        <div class="deck-table-row" role="row"><span class="deck-qty" role="cell">3×</span><span class="card-info" role="cell"><span class="card-name">Cerco dos Safados</span><span class="card-meta">Efeito / arma · Ataque duplo</span></span><span class="tag" role="cell">Ver. 1.3</span></div>
+        <div class="deck-table-row" role="row"><span class="deck-qty" role="cell">3×</span><span class="card-info" role="cell"><span class="card-name">Joano Promo</span><span class="card-meta">Personagem · Valor 3</span></span><span class="tag" role="cell">Promocional</span></div>
+        <div class="deck-table-row" role="row"><span class="deck-qty" role="cell">3×</span><span class="card-info" role="cell"><span class="card-name">Fuga dos Bichos</span><span class="card-meta">Efeito · Duração 1 turno</span></span><span class="tag" role="cell">Promocional</span></div>
+        <div class="deck-table-foot"><span>Total: 20 / 20 cartas</span><span>8 cartas diferentes · 1 cópia extra ok</span></div>
+      </div>
+
+      <div class="rate-block" id="rate-block">
+        <div class="sec-title">Avaliação da comunidade</div>
+        <div class="rate-grid">
+          <div class="avg-box">
+            <div class="avg-num" id="community-avg">4,3 <small>★ de 5</small></div>
+            <div class="rating-line"><span class="stars read" aria-hidden="true">★★★★☆</span><span><b>27 avaliações</b> de usuários logados</span></div>
+            <div class="dist" aria-hidden="true">
+              <div class="dist-row"><span>5 ★</span><span class="dist-bar"><i style="width:56%"></i></span><span>15</span></div>
+              <div class="dist-row"><span>4 ★</span><span class="dist-bar"><i style="width:30%"></i></span><span>8</span></div>
+              <div class="dist-row"><span>3 ★</span><span class="dist-bar"><i style="width:11%"></i></span><span>3</span></div>
+              <div class="dist-row"><span>2 ★</span><span class="dist-bar"><i style="width:3%"></i></span><span>1</span></div>
+              <div class="dist-row"><span>1 ★</span><span class="dist-bar"><i style="width:0%"></i></span><span>0</span></div>
+            </div>
+          </div>
+
+          <div class="rate-form">
+            <h3 class="h3">Avalie este deck</h3>
+            <p class="help">Dê de 1 a 5 estrelas. Você pode mudar sua avaliação depois — vale sempre a última enviada.</p>
+            <div class="stars" id="community-stars" role="group" aria-label="Sua avaliação deste deck, de 1 a 5 estrelas">
+              <button type="button" data-star="1" aria-label="1 estrela">★</button>
+              <button type="button" data-star="2" aria-label="2 estrelas">★</button>
+              <button type="button" data-star="3" aria-label="3 estrelas">★</button>
+              <button type="button" data-star="4" aria-label="4 estrelas">★</button>
+              <button type="button" data-star="5" aria-label="5 estrelas">★</button>
+            </div>
+            <p class="rate-state" id="community-rating-read">Você ainda não avaliou este deck. <button type="button" class="btn small ghost" id="simulate-login" style="margin-left:4px">Simular login</button></p>
+            <div class="row">
+              <button type="button" class="btn primary small" id="submit-rating" disabled>Enviar avaliação</button>
+              <span class="help" id="rating-hint">Entre para avaliar.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="notes">
+        <aside class="note"><b>Decisão</b>1 avaliação por usuário logado (chave: deck + e-mail da conta). Reenviar atualiza a nota existente, não soma outra. O autor não entra na média da comunidade.</aside>
+        <aside class="note"><b>Em aberto</b>Como evitar spam e ataques de contas novas? Opções: exigir login com e-mail verificado, limite de avaliações por dia/conta/IP, e denúncia de avaliação. Definir regra e mensagem de erro.</aside>
+        <aside class="note"><b>Em aberto</b>Mostrar quem avaliou (nome + nota) ou só a média e a distribuição? Exibir lista pública aumenta confiança, mas aumenta exposição e moderação.</aside>
+        <aside class="note"><b>Backend necessário</b>Hoje o site é estático e usa apenas localStorage (não compartilha entre usuários). Para decks, avaliações e ranking do meta são necessários banco + API (ou serviço externo) com autenticação e regras de permissão.</aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ TELA 5 -->
+  <section class="screen" data-screen="5" id="screen-5" aria-label="Tela 5: painel interno do meta com rankings, cartas, arquétipos e tendências">
+    <div class="screen-bar"><span class="num">5</span> Painel do Meta <span class="tag">admin / equipe Joano · uso interno</span></div>
+    <div class="screen-body">
+      <div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i><span>admin.joano.com.br/meta</span></div>
+
+      <div class="row between top">
+        <div>
+          <h2 class="page-h">PAINEL DO META</h2>
+          <p class="lead">Dados agregados dos decks e avaliações da comunidade para orientar lançamentos, banimentos e conteúdo.</p>
+        </div>
+        <span class="admin-badge">🔒 Admin</span>
+      </div>
+
+      <div class="row">
+        <select class="input" aria-label="Período do painel" style="flex:1 1 130px;min-width:0">
+          <option>Últimas 4 semanas</option>
+          <option>Últimos 3 meses</option>
+          <option>Todo o período</option>
+        </select>
+        <select class="input" aria-label="Formato do painel" style="flex:1 1 130px;min-width:0">
+          <option>Todos os formatos</option>
+          <option>Simplificado (20)</option>
+          <option>Longa (50)</option>
+        </select>
+        <button type="button" class="btn small ghost">Exportar CSV</button>
+      </div>
+
+      <div class="kpi-row">
+        <div class="kpi"><b>128</b><span>decks publicados</span></div>
+        <div class="kpi"><b>1.942</b><span>avaliações válidas</span></div>
+        <div class="kpi"><b>4,2 ★</b><span>média geral</span></div>
+      </div>
+
+      <div class="meta-grid">
+        <div class="box strong">
+          <div class="sec-title">Decks mais usados</div>
+          <ol class="rank-list" style="margin-top:6px">
+            <li class="rank-item"><span class="rank-pos">1</span><span><span class="r-name">Natal Atropelador</span><span class="r-sub">Agressivo · 20 cartas · 4,8 ★</span></span><span class="rank-val">312 usos</span></li>
+            <li class="rank-item"><span class="rank-pos">2</span><span><span class="r-name">Meu deck de Natal</span><span class="r-sub">Equilibrado · 20 cartas · 4,3 ★</span></span><span class="rank-val">207 usos</span></li>
+            <li class="rank-item"><span class="rank-pos">3</span><span><span class="r-name">Corujão Geek — Teste</span><span class="r-sub">Combo · 20 cartas · 3,9 ★</span></span><span class="rank-val">143 usos</span></li>
+            <li class="rank-item"><span class="rank-pos">4</span><span><span class="r-name">Longa da Caixa</span><span class="r-sub">Controle · 50 cartas · 4,1 ★</span></span><span class="rank-val">98 usos</span></li>
+            <li class="rank-item"><span class="rank-pos">5</span><span><span class="r-name">Sem Mágicas</span><span class="r-sub">Temático · 20 cartas · 4,4 ★</span></span><span class="rank-val">76 usos</span></li>
+          </ol>
+        </div>
+
+        <div class="box strong">
+          <div class="sec-title">Decks mais bem avaliados</div>
+          <ol class="rank-list" style="margin-top:6px">
+            <li class="rank-item"><span class="rank-pos">1</span><span><span class="r-name">Natal Atropelador</span><span class="r-sub">41 avaliações · Agressivo</span></span><span class="rank-val">4,8 ★</span></li>
+            <li class="rank-item"><span class="rank-pos">2</span><span><span class="r-name">Sem Mágicas</span><span class="r-sub">19 avaliações · Temático</span></span><span class="rank-val">4,4 ★</span></li>
+            <li class="rank-item"><span class="rank-pos">3</span><span><span class="r-name">Meu deck de Natal</span><span class="r-sub">27 avaliações · Equilibrado</span></span><span class="rank-val">4,3 ★</span></li>
+            <li class="rank-item"><span class="rank-pos">4</span><span><span class="r-name">Longa da Caixa</span><span class="r-sub">12 avaliações · Controle</span></span><span class="rank-val">4,1 ★</span></li>
+            <li class="rank-item"><span class="rank-pos">5</span><span><span class="r-name">Corujão Geek — Teste</span><span class="r-sub">18 avaliações · Combo</span></span><span class="rank-val">3,9 ★</span></li>
+          </ol>
+          <p class="help" style="margin-top:6px">Mínimo de 10 avaliações para entrar no ranking (evita nota alta com 1 voto).</p>
+        </div>
+      </div>
+
+      <div class="box strong">
+        <div class="sec-title">Cartas mais jogadas</div>
+        <p class="help" style="margin:4px 0 8px">% dos decks publicados que incluem pelo menos 1 cópia da carta.</p>
+        <div class="bars">
+          <div class="bar-row"><div class="bar-top"><b>Viola</b><span>68% dos decks</span></div><div class="bar-track"><i style="width:68%"></i></div></div>
+          <div class="bar-row"><div class="bar-top"><b>Cerco dos Safados</b><span>61%</span></div><div class="bar-track"><i style="width:61%"></i></div></div>
+          <div class="bar-row"><div class="bar-top"><b>Athos, o Esperto</b><span>54%</span></div><div class="bar-track"><i style="width:54%"></i></div></div>
+          <div class="bar-row"><div class="bar-top"><b>Ryzu e Gora</b><span>47%</span></div><div class="bar-track"><i style="width:47%"></i></div></div>
+          <div class="bar-row soft"><div class="bar-top"><b>Joano Promo</b><span>39%</span></div><div class="bar-track"><i style="width:39%"></i></div></div>
+          <div class="bar-row soft"><div class="bar-top"><b>Fuga dos Bichos</b><span>28%</span></div><div class="bar-track"><i style="width:28%"></i></div></div>
+        </div>
+      </div>
+
+      <div class="meta-grid">
+        <div class="box strong">
+          <div class="sec-title">Média de estrelas por arquétipo</div>
+          <p class="help" style="margin:4px 0 8px">Estratégia declarada no formulário.</p>
+          <div class="arch-list">
+            <div class="arch-row"><b>Agressivo</b><span class="bar-track"><i style="width:88%"></i></span><span>4,4 ★</span></div>
+            <div class="arch-row"><b>Temático</b><span class="bar-track"><i style="width:84%"></i></span><span>4,2 ★</span></div>
+            <div class="arch-row"><b>Equilibrado</b><span class="bar-track"><i style="width:80%"></i></span><span>4,0 ★</span></div>
+            <div class="arch-row"><b>Controle</b><span class="bar-track"><i style="width:72%"></i></span><span>3,6 ★</span></div>
+            <div class="arch-row"><b>Combo</b><span class="bar-track"><i style="width:64%"></i></span><span>3,2 ★</span></div>
+          </div>
+        </div>
+
+        <div class="box strong">
+          <div class="sec-title">Tendência por semana</div>
+          <p class="help" style="margin:4px 0 8px">Decks novos publicados x avaliações recebidas.</p>
+          <div class="trend">
+            <div class="week-bars" aria-hidden="true">
+              <div class="week-col"><div class="wb"><i style="height:18%"></i><i style="height:32%"></i></div><span>S1</span></div>
+              <div class="week-col"><div class="wb"><i style="height:28%"></i><i style="height:44%"></i></div><span>S2</span></div>
+              <div class="week-col"><div class="wb"><i style="height:42%"></i><i style="height:66%"></i></div><span>S3</span></div>
+              <div class="week-col"><div class="wb"><i style="height:56%"></i><i style="height:88%"></i></div><span>S4</span></div>
+            </div>
+            <div class="trend-legend"><span><i></i>decks publicados</span><span><i class="lg2"></i>avaliações</span></div>
+            <table style="width:100%;border-collapse:collapse;font-size:11px" aria-label="Resumo por semana">
+              <thead><tr><th style="text-align:left;color:#666;font-weight:600;border-bottom:1px solid #ccc;padding:3px 0">Semana</th><th style="text-align:right;color:#666;font-weight:600;border-bottom:1px solid #ccc">Decks</th><th style="text-align:right;color:#666;font-weight:600;border-bottom:1px solid #ccc">Avaliações</th></tr></thead>
+              <tbody>
+                <tr><td style="padding:3px 0">S1 · 23–29/11</td><td style="text-align:right">9</td><td style="text-align:right">31</td></tr>
+                <tr><td style="padding:3px 0">S2 · 30/11–06/12</td><td style="text-align:right">14</td><td style="text-align:right">48</td></tr>
+                <tr><td style="padding:3px 0">S3 · 07–13/12</td><td style="text-align:right">21</td><td style="text-align:right">72</td></tr>
+                <tr><td style="padding:3px 0">S4 · 14–20/12</td><td style="text-align:right">28</td><td style="text-align:right">96</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="notes">
+        <aside class="note"><b>Backend necessário</b>O painel depende de banco/API para guardar decks, avaliações, expansão das cartas e eventos de uso entre usuários. Sem isso, os números acima são apenas mockagem visual.</aside>
+        <aside class="note"><b>Em aberto</b>O que entra em “cartas mais jogadas”: todos os decks publicados, só decks públicos, ou só decks com avaliação? Sugestão: decks públicos, com filtro de formato, e excluir demonstração.</aside>
+        <aside class="note"><b>Em aberto</b>“Tendência por semana”: publicar deck ou uso real em partidas? Uso real exige registrar partidas (manual ou app). Definir origem do dado e frequência de atualização.</aside>
+        <aside class="note"><b>Segurança</b>Painel restrito a admin/Joano (permissão por conta). Não expor e-mails dos usuários nas listas agregadas; usar IDs internos.</aside>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="wf-footer">
+  <span><b>Escopo do wireframe:</b> apenas estrutura e fluxo. Sem backend, sem autenticação real, sem persistência entre usuários.</span>
+  <span><b>Observação:</b> dados nas telas são fictícios para ilustrar estados (incluindo “Você” logado nas telas 3 e 4).</span>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tabs button'));
+  var screens = Array.prototype.slice.call(document.querySelectorAll('.screen'));
+  var canvas = document.getElementById('canvas');
+
+  function activate(id){
+    tabs.forEach(function(b){
+      var on = b.dataset.screen === id;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    if (id === 'all') {
+      canvas.classList.add('layout-all');
+      screens.forEach(function(s){ s.classList.add('active'); });
+    } else {
+      canvas.classList.remove('layout-all');
+      screens.forEach(function(s){ s.classList.toggle('active', s.dataset.screen === id); });
+      if (window.matchMedia && window.matchMedia('(max-width: 900px)').matches) {
+        var top = canvas.getBoundingClientRect().top + window.pageYOffset - 58;
+        if (window.scrollY > top + 20) window.scrollTo(0, top);
+      }
+    }
+  }
+  tabs.forEach(function(b){ b.addEventListener('click', function(){ activate(b.dataset.screen); }); });
+  activate(window.matchMedia && window.matchMedia('(max-width: 900px)').matches ? '1' : 'all');
+
+  /* Tela 1: ordenação, filtro e atalhos para as outras telas */
+  var grid = document.getElementById('community-decks');
+  var cards = Array.prototype.slice.call(grid.children);
+  var sortMode = 'rating';
+  var formatSel = document.getElementById('filter-format');
+  var emptyEl = document.getElementById('decks-empty');
+  function sortAndFilter(){
+    var f = formatSel.value;
+    cards.sort(function(a, b){
+      if (sortMode === 'recent') return b.dataset.date.localeCompare(a.dataset.date);
+      if (sortMode === 'uses') return (+b.dataset.uses) - (+a.dataset.uses);
+      return (+b.dataset.rating) - (+a.dataset.rating);
+    });
+    var visible = 0;
+    cards.forEach(function(c){
+      var ok = f === 'all' || c.dataset.format === f;
+      if (!ok) c.hidden = true; else { c.hidden = false; visible++; }
+      grid.appendChild(c);
+    });
+    emptyEl.style.display = visible ? 'none' : 'block';
+  }
+  Array.prototype.slice.call(document.querySelectorAll('[data-sort]')).forEach(function(btn){
+    btn.addEventListener('click', function(){
+      sortMode = btn.dataset.sort;
+      document.querySelectorAll('[data-sort]').forEach(function(b){ b.classList.toggle('on', b === btn); });
+      sortAndFilter();
+    });
+  });
+  formatSel.addEventListener('change', sortAndFilter);
+  sortAndFilter();
+
+  function scrollToScreen(id){
+    activate(id);
+    var screen = document.querySelector('.screen[data-screen="' + id + '"]');
+    if (screen && window.matchMedia('(max-width: 900px)').matches) {
+      window.scrollTo(0, screen.getBoundingClientRect().top + window.pageYOffset - 58);
+    }
+  }
+  document.getElementById('btn-open-register').addEventListener('click', function(){ scrollToScreen('2'); });
+  Array.prototype.slice.call(document.querySelectorAll('[data-open-deck]')).forEach(function(b){
+    b.addEventListener('click', function(){ scrollToScreen(b.dataset.openDeck || '4'); });
+  });
+
+  /* Tela 2: gate de login (mock) */
+  var loginStatus = document.getElementById('login-status');
+  function mockLogin(msg, next){
+    loginStatus.className = 'form-status ok';
+    loginStatus.textContent = msg;
+    window.setTimeout(function(){ if (next) scrollToScreen(next); }, 650);
+  }
+  document.getElementById('btn-google').addEventListener('click', function(){
+    mockLogin('Login com Google simulado. Abrindo o registro do deck…', '3');
+  });
+  document.getElementById('email-login-form').addEventListener('submit', function(e){
+    e.preventDefault();
+    var em = document.getElementById('login-email');
+    var pw = document.getElementById('login-senha');
+    if (!em.value.trim() || em.value.indexOf('@') < 1) {
+      loginStatus.className = 'form-status bad';
+      loginStatus.textContent = 'Informe um e-mail válido (o login é o e-mail).';
+      em.focus(); return;
+    }
+    if (!pw.value) {
+      loginStatus.className = 'form-status bad';
+      loginStatus.textContent = 'Informe a senha.';
+      pw.focus(); return;
+    }
+    mockLogin('Login simulado com ' + em.value.trim() + '. Abrindo o registro do deck…', '3');
+  });
+
+  /* Tela 3: montador + avaliação do autor + publicação (mock) */
+  var form = document.getElementById('deck-form');
+  var list = document.getElementById('builder-list');
+  var rows = Array.prototype.slice.call(list.querySelectorAll('.card-row'));
+  var countEl = document.getElementById('deck-count');
+  var targetEl = document.getElementById('deck-target');
+  var counterEl = document.getElementById('deck-counter');
+  var msgEl = document.getElementById('builder-msg');
+  var formatRadios = Array.prototype.slice.call(document.querySelectorAll('input[name="formato"]'));
+  var authorRating = 0;
+
+  function target(){ return (+document.querySelector('input[name="formato"]:checked').value) || 20; }
+  function totalQty(){ return rows.reduce(function(n, r){ return n + (+r.dataset.qty || 0); }, 0); }
+  function setBuilderMsg(text, kind){
+    msgEl.textContent = text;
+    msgEl.className = 'builder-msg' + (kind ? ' ' + kind : '');
+  }
+  function refreshBuilder(){
+    var total = totalQty(), tgt = target();
+    countEl.textContent = total;
+    targetEl.textContent = tgt;
+    counterEl.classList.toggle('over', total > tgt);
+    counterEl.classList.toggle('ok', total === tgt);
+    rows.forEach(function(r){
+      var q = +r.dataset.qty || 0, max = +r.dataset.max || 3;
+      r.querySelector('[data-qty]').textContent = q;
+      var minus = r.querySelector('[data-step="-1"]');
+      var plus = r.querySelector('[data-step="1"]');
+      minus.disabled = q <= 0;
+      plus.disabled = q >= max || total >= tgt;
+      r.querySelector('.card-limit').textContent = q >= max ? 'limite de ' + max + ' cópias atingido' : 'máx. ' + max + ' cópias';
+    });
+    if (total === tgt) setBuilderMsg('✓ Deck completo: ' + total + '/' + tgt + ' cartas. Confira a avaliação e publique.', 'ok');
+    else if (total > tgt) setBuilderMsg('O deck passou do limite do formato (' + tgt + ' cartas). Tire ' + (total - tgt) + '.', 'error');
+    else {
+      var falta = tgt - total;
+      setBuilderMsg('Dica: faltam ' + falta + (falta === 1 ? ' carta' : ' cartas') + ' para fechar o deck de ' + tgt + '. Toque em + para adicionar.', '');
+    }
+  }
+  function flashLimit(text){
+    setBuilderMsg(text, 'error');
+    window.clearTimeout(flashLimit.t);
+    flashLimit.t = window.setTimeout(function(){
+      var total = totalQty(), tgt = target();
+      refreshBuilder();
+      if (total === tgt) setBuilderMsg('✓ Deck completo: ' + total + '/' + tgt + ' cartas. Confira a avaliação e publique.', 'ok');
+    }, 1800);
+  }
+  list.addEventListener('click', function(e){
+    var btn = e.target.closest('[data-step]');
+    if (!btn) return;
+    var row = btn.closest('.card-row');
+    var step = +btn.dataset.step;
+    var q = +row.dataset.qty || 0;
+    var max = +row.dataset.max || 3;
+    var total = totalQty(), tgt = target();
+    if (step > 0) {
+      if (q >= max) { flashLimit('Limite de ' + max + ' cópias por carta atingido em “' + row.dataset.name + '”.'); return; }
+      if (total >= tgt) { flashLimit('Limite do formato: ' + tgt + ' cartas. Tire uma carta ou troque para o formato Longa (50).'); return; }
+      row.dataset.qty = q + 1;
+    } else {
+      if (q <= 0) return;
+      row.dataset.qty = q - 1;
+    }
+    refreshBuilder();
+  });
+
+  function applyCardFilter(){
+    var q = document.getElementById('card-search').value.trim().toLowerCase();
+    var exp = document.getElementById('card-expansion').value;
+    var typ = document.getElementById('card-type').value;
+    var shown = 0;
+    rows.forEach(function(r){
+      var ok = (!q || r.dataset.name.toLowerCase().indexOf(q) >= 0) &&
+               (exp === 'all' || r.dataset.exp === exp) &&
+               (typ === 'all' || r.dataset.type === typ);
+      r.hidden = !ok;
+      if (ok) shown++;
+    });
+    if (!shown) setBuilderMsg('Nenhuma carta encontrada com essa busca/filtro. Ajuste os filtros acima.', '');
+  }
+  document.getElementById('card-search').addEventListener('input', applyCardFilter);
+  document.getElementById('card-expansion').addEventListener('change', function(){
+    document.getElementById('card-type').value = 'all';
+    syncQuickType('all');
+    applyCardFilter();
+  });
+  document.getElementById('card-type').addEventListener('change', function(){
+    syncQuickType(document.getElementById('card-type').value);
+    applyCardFilter();
+  });
+  function syncQuickType(val){
+    Array.prototype.slice.call(document.querySelectorAll('[data-quick-type]')).forEach(function(b){
+      b.classList.toggle('on', b.dataset.quickType === val);
+    });
+  }
+  Array.prototype.slice.call(document.querySelectorAll('[data-quick-type]')).forEach(function(b){
+    b.addEventListener('click', function(){
+      var val = b.dataset.quickType;
+      document.getElementById('card-type').value = val;
+      document.getElementById('card-expansion').value = 'all';
+      syncQuickType(val);
+      applyCardFilter();
+    });
+  });
+
+  formatRadios.forEach(function(r){
+    r.addEventListener('change', function(){
+      refreshBuilder();
+      var tgt = target();
+      document.getElementById('format-help').textContent = 'Formato ' + (tgt === 50 ? 'Longa: o deck precisa fechar em 50 cartas.' : 'Simplificado: o deck precisa fechar em 20 cartas.');
+    });
+  });
+
+  var strategy = document.getElementById('deck-strategy');
+  strategy.addEventListener('input', function(){
+    document.getElementById('strategy-count').textContent = strategy.value.length + '/180 caracteres';
+  });
+
+  function paintStars(container, value){
+    Array.prototype.slice.call(container.querySelectorAll('[data-star]')).forEach(function(b){
+      b.classList.toggle('on', (+b.dataset.star) <= value);
+      b.setAttribute('aria-pressed', (+b.dataset.star === value) ? 'true' : 'false');
+    });
+  }
+  var authorStarsEl = document.getElementById('author-stars');
+  authorStarsEl.addEventListener('click', function(e){
+    var b = e.target.closest('[data-star]'); if (!b) return;
+    authorRating = +b.dataset.star;
+    paintStars(authorStarsEl, authorRating);
+    document.getElementById('author-rating-read').textContent = 'Sua nota: ' + authorRating + ' de 5 ★';
+  });
+  paintStars(authorStarsEl, 0);
+
+  var publishStatus = document.getElementById('publish-status');
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    var nome = document.getElementById('deck-name').value.trim();
+    var total = totalQty(), tgt = target();
+    var problems = [];
+    if (!nome) problems.push('dar um nome ao deck');
+    if (!strategy.value.trim()) problems.push('escrever a estratégia/descrição curta');
+    if (total !== tgt) problems.push('fechar o deck em ' + tgt + ' cartas (está com ' + total + ')');
+    if (!authorRating) problems.push('escolher a sua nota de 1 a 5 estrelas');
+    if (problems.length) {
+      publishStatus.className = 'form-status bad';
+      publishStatus.textContent = 'Falta: ' + problems.join('; ') + '.';
+      return;
+    }
+    publishStatus.className = 'form-status ok';
+    publishStatus.textContent = '✓ Validação ok (mock). Em produção: salvaria o deck, enviaria para moderação e abriria a página do deck publicado (tela 4).';
+  });
+  document.getElementById('save-draft').addEventListener('click', function(){
+    publishStatus.className = 'form-status ok';
+    publishStatus.textContent = 'Rascunho salvo localmente (mock). Em produção, ficaria vinculado à sua conta e não apareceria na lista pública.';
+  });
+  refreshBuilder();
+
+  /* Tela 4: avaliação da comunidade (mock, 1 por usuário logado) */
+  var logged = false, myCommunityRating = 0, hasRated = false;
+  var communityStarsEl = document.getElementById('community-stars');
+  var communityRead = document.getElementById('community-rating-read');
+  var submitRating = document.getElementById('submit-rating');
+  var ratingHint = document.getElementById('rating-hint');
+  var communityAvg = document.getElementById('community-avg');
+  var baseAvg = 4.3, baseCount = 27;
+
+  function fmtBR(n){ return n.toFixed(1).replace('.', ','); }
+  function refreshCommunityUI(){
+    paintStars(communityStarsEl, myCommunityRating);
+    submitRating.disabled = !(logged && myCommunityRating > 0);
+    if (!logged) {
+      ratingHint.textContent = 'Entre para avaliar.';
+      communityRead.innerHTML = 'Você ainda não avaliou este deck. <button type="button" class="btn small ghost" id="simulate-login" style="margin-left:4px">Simular login</button>';
+      bindSimulateLogin();
+    } else if (!hasRated) {
+      ratingHint.textContent = 'Você está logado como treinador@exemplo.com.';
+      communityRead.textContent = myCommunityRating ? 'Sua avaliação: ' + myCommunityRating + ' de 5 ★ (ainda não enviada).' : 'Escolha de 1 a 5 estrelas para avaliar.';
+    } else {
+      ratingHint.textContent = 'Você pode alterar a nota e reenviar (atualiza a mesma avaliação).';
+      communityRead.textContent = '✓ Você já avaliou este deck: ' + myCommunityRating + ' de 5 ★';
+      communityRead.className = 'rate-state saved';
+    }
+    if (logged && !hasRated) communityRead.className = 'rate-state';
+  }
+  function bindSimulateLogin(){
+    var b = document.getElementById('simulate-login');
+    if (!b) return;
+    b.addEventListener('click', function(){
+      logged = true;
+      refreshCommunityUI();
+    });
+  }
+  communityStarsEl.addEventListener('click', function(e){
+    var b = e.target.closest('[data-star]'); if (!b) return;
+    if (!logged) {
+      ratingHint.textContent = 'Faça login (ou use “Simular login”) para avaliar.';
+      return;
+    }
+    myCommunityRating = +b.dataset.star;
+    refreshCommunityUI();
+  });
+  submitRating.addEventListener('click', function(){
+    if (!(logged && myCommunityRating > 0)) return;
+    var newCount = hasRated ? baseCount : baseCount + 1;
+    var newAvg = baseAvg;
+    if (!hasRated) {
+      newAvg = ((baseAvg * baseCount) + myCommunityRating) / newCount;
+      baseAvg = newAvg; baseCount = newCount;
+    }
+    hasRated = true;
+    communityAvg.innerHTML = fmtBR(newAvg) + ' <small>★ de 5</small>';
+    communityRead.className = 'rate-state saved';
+    refreshCommunityUI();
+  });
+  refreshCommunityUI();
+})();
+</script>
+</body>
+</html>

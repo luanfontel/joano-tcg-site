@@ -10,7 +10,15 @@
   function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]; }); }
-  function brl(n) { return n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }).replace(/ /g, ' '); }
+  function brl(n) { return n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }).replace(/ /g, ' '); }
+  function pBase(src) { return String(src || '').split('?')[0].replace(/\.webp$/, ''); }
+  function pThumb(src) { return pBase(src) ? pBase(src) + '-400.webp' : src; }
+  function pResp(src, alt, sizes, lazy, high, cls) {
+    var full = String(src || ''), b = pBase(src);
+    var ss = b + '-400.webp 400w, ' + b + '-640.webp 640w, ' + full.split('?')[0] + ' 1000w';
+    sizes = sizes || '(max-width: 700px) 42vw, (max-width: 1000px) 30vw, 280px';
+    return '<img' + (cls ? ' class="' + cls + '"' : '') + ' src="' + full + '" srcset="' + ss + '" sizes="' + sizes + '" alt="' + alt + '" width="1000" height="1000"' + (lazy ? ' loading="lazy"' : '') + (high ? ' fetchpriority="high"' : '') + ' decoding="async">';
+  }
   function load(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
   function save(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
   function prod(id) { return PRODUCTS.filter(function (p) { return p.id === id; })[0]; }
@@ -78,58 +86,9 @@
     total: function () { return Math.round((this.subtotal() - this.discount() + this.frete()) * 100) / 100; }
   };
 
-  /* ---------- contas (locais) ---------- */
-  function sha(txt) {
-    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt)).then(function (b) {
-      return Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
-    });
-  }
-  function rnd() { var a = new Uint8Array(16); crypto.getRandomValues(a); return Array.prototype.map.call(a, function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }
-  var Auth = {
-    users: function () { return load('joano_users', []); },
-    saveUsers: function (u) { save('joano_users', u); },
-    current: function () { var e = load('joano_session', null); return e ? this.users().filter(function (u) { return u.email === e; })[0] || null : null; },
-    update: function (fn) { var us = this.users(), e = load('joano_session', null); us.forEach(function (u) { if (u.email === e) fn(u); }); this.saveUsers(us); },
-    register: function (d) {
-      var us = this.users(); if (us.some(function (u) { return u.email === d.email; })) return Promise.reject('Já existe uma conta com este e-mail.');
-      var salt = rnd();
-      return sha(salt + d.senha).then(function (h) {
-        us.push({ email: d.email, nome: d.nome, tel: d.tel, cpf: d.cpf, salt: salt, hash: h, enderecos: [] });
-        Auth.saveUsers(us); save('joano_session', d.email);
-      });
-    },
-    login: function (email, senha) {
-      var u = this.users().filter(function (x) { return x.email === email; })[0];
-      if (!u) return Promise.reject('E-mail ou senha incorretos.');
-      return sha(u.salt + senha).then(function (h) { if (h !== u.hash) throw 'E-mail ou senha incorretos.'; save('joano_session', email); });
-    },
-    upsertGoogle: function (p) {
-      var us = this.users(), em = String(p.email || '').trim().toLowerCase();
-      var u = us.filter(function (x) { return x.email === em; })[0];
-      if (!u) {
-        u = { email: em, nome: p.nome || em.split('@')[0], tel: '', cpf: '', enderecos: [], google: true, foto: p.foto || '', googleSub: p.sub || '' };
-        us.push(u);
-      } else {
-        u.google = true; u.visitante = false;
-        if (p.foto) u.foto = p.foto;
-        if (p.sub) u.googleSub = p.sub;
-        if (p.nome) u.nome = p.nome;
-      }
-      this.saveUsers(us); save('joano_session', em); return u;
-    },
-    guest: function (d) {
-      var us = this.users(), em = String(d.email || '').trim().toLowerCase();
-      var u = us.filter(function (x) { return x.email === em; })[0];
-      if (u) {
-        if (u.google) throw new Error('Este e-mail está ligado a uma conta Google. Use “Entrar com Google”.');
-        if (u.hash) throw new Error('Este e-mail já tem conta com senha. Entre pela página Entrar.');
-        save('joano_session', em); return u;
-      }
-      u = { email: em, nome: d.nome, tel: d.tel || '', cpf: d.cpf || '', enderecos: [], visitante: true };
-      us.push(u); this.saveUsers(us); save('joano_session', em); return u;
-    },
-    logout: function () { localStorage.removeItem('joano_session'); }
-  };
+  /* ---------- contas: camada única em auth.js (PBKDF2/WebCrypto; troca por backend sem mexer na UI) ---------- */
+  var Auth = window.JoanoAuth;
+  if (!Auth) throw new Error('auth.js não carregado antes de shop.js');
 
   /* ---------- pedidos ---------- */
   var Orders = {
@@ -159,6 +118,7 @@
       if (o.desconto) l.push('Desconto' + (o.cupom ? ' (' + o.cupom + ')' : '') + ': -' + brl(o.desconto));
       if (o.frete && o.frete.servico) {
         l.push('Frete: ' + o.frete.servico + ' — ' + brl(o.frete.valor || 0) + ' (' + textoPrazo(o.frete.prazoDias) + (o.frete.cep ? ', CEP ' + o.frete.cep : '') + ')');
+        l.push('Enviado de Belém-PA.');
       } else {
         l.push('Frete: ' + (CFG.frete || 'A combinar'));
       }
@@ -226,6 +186,7 @@
     var ob = $('#order-bar'); if (ob) { ob.hidden = !n; var t = ob.querySelector('[data-n]'); if (t) t.textContent = n + (n === 1 ? ' item' : ' itens'); var v = ob.querySelector('[data-total]'); if (v) v.textContent = brl(Cart.total()); }
     var u = Auth.current(), l = $('#tool-conta .t-label');
     if (l) l.textContent = u ? u.nome.split(' ')[0] : 'Entrar';
+    $$('[data-origem-cep]').forEach(function (el) { el.textContent = window.ORIGEM_CEP || ''; });
   }
 
   /* ---------- páginas ---------- */
@@ -242,7 +203,7 @@
     }
     function drawCards() {
       g.innerHTML = PRODUCTS.filter(function (p) { return cur === 'Todos' || p.cat === cur; }).map(function (p) {
-        return '<li class="product tx" id="' + esc(p.id) + '"><a class="p-img" href="#"><img src="' + p.img + '" alt="' + esc(p.nome) + '" loading="lazy" width="1000" height="1000"></a>' +
+        return '<li class="product tx" id="' + esc(p.id) + '"><a class="p-img" href="#">' + pResp(p.img, esc(p.nome), '', true, false, '') + '</a>' +
           '<div class="tx-body"><span class="badge static tx-cat">' + esc(p.cat) + '</span><h3>' + esc(p.nome) + '</h3><p>' + esc(p.desc) + '</p>' +
           '<div class="tx-foot"><b>' + brl(p.preco) + '</b><button class="btn btn-red tx-add" data-add="' + p.id + '" aria-label="Adicionar ' + esc(p.nome) + ' ao pedido">Adicionar</button></div></div></li>';
       }).join('');
@@ -283,20 +244,20 @@
       sub.textContent = it.length ? Cart.count() + (Cart.count() === 1 ? ' item' : ' itens') : 'Seu pedido está vazio';
       list.innerHTML = it.map(function (i) {
         var p = prod(i.id);
-        return '<li class="cart-line"><img src="' + p.img + '" alt="" width="72" height="72"><div class="cl-main"><h3>' + esc(p.nome) + '</h3><span class="meta">' + brl(p.preco) + ' cada</span></div>' +
+        return '<li class="cart-line"><img src="' + pThumb(p.img) + '" alt="" width="72" height="72" decoding="async"><div class="cl-main"><h3>' + esc(p.nome) + '</h3><span class="meta">' + brl(p.preco) + ' cada</span></div>' +
           '<div class="qty"><button data-q="' + p.id + '" data-d="-1" aria-label="Diminuir">' + (i.q === 1 ? '🗑' : '−') + '</button><span>' + i.q + '</span><button data-q="' + p.id + '" data-d="1" aria-label="Aumentar">+</button></div>' +
           '<b class="cl-price">' + brl(p.preco * i.q) + '</b></li>';
       }).join('') || '<li class="empty">Nada por aqui ainda. <a href="loja.html">Ver a loja</a></li>';
       var d = Cart.discount(), f = it.length ? freteSalvo() : null;
       $('#cart-lines').innerHTML = '<div><span>Subtotal</span><b>' + brl(Cart.subtotal()) + '</b></div>' +
         (d ? '<div><span>Desconto (' + esc(Cart.coupon()) + ')</span><b>-' + brl(d) + '</b></div>' : '') +
-        '<div><span>Frete</span><b>' + (f ? esc(textoFrete(f)) : 'Informe o CEP') + '</b></div>';
+        '<div><span>Frete</span><b>' + (f ? esc(textoFrete(f)) : 'Informe o CEP') + '</b><small>Enviado de Belém-PA</small></div>';
       tot.textContent = brl(Cart.total());
       next.classList.toggle('disabled', !it.length); next.setAttribute('aria-disabled', !it.length);
       desenhaFrete();
       var inCart = it.map(function (i) { return i.id; });
       $('#upsell').innerHTML = PRODUCTS.filter(function (p) { return inCart.indexOf(p.id) < 0; }).map(function (p) {
-        return '<li><img src="' + p.img + '" alt="" width="160" height="160"><h4>' + esc(p.nome) + '</h4><b>' + brl(p.preco) + '</b><button class="add-sq" data-add="' + p.id + '" aria-label="Adicionar ' + esc(p.nome) + '">+</button></li>';
+        return '<li><img src="' + pThumb(p.img) + '" alt="" width="160" height="160" loading="lazy" decoding="async"><h4>' + esc(p.nome) + '</h4><b>' + brl(p.preco) + '</b><button class="add-sq" data-add="' + p.id + '" aria-label="Adicionar ' + esc(p.nome) + '">+</button></li>';
       }).join('') || '<li class="empty">Você já adicionou tudo 😄</li>';
     }
     list.addEventListener('click', function (e) {
@@ -349,6 +310,8 @@
   }
 
   pages.entrar = function () {
+    /* A tela de login/cadastro é da account.js (inclui Google + senha PBKDF2). */
+    if (window.JoanoAccount && window.JoanoAccount.entrar) { window.JoanoAccount.entrar(); return; }
     var p = params(), next = p.next || 'conta.html';
     if (!/^[\w\-.]+\.html(\?[\w=&%\-]*)?$/.test(next)) next = 'conta.html';
     if (Auth.current()) return go(next);
@@ -506,7 +469,7 @@
           '<p>Itens: ' + o.itens.map(function (i) { return esc(i.q + 'x ' + i.nome + ' — ' + brl(i.q * i.preco)); }).join('<br>') + '</p>' +
           (o.frete && o.frete.servico ? '<p>Frete: <b>' + esc(textoFrete(o.frete)) + '</b></p>' : '') +
           '<p>Total: <b>' + brl(o.total) + '</b></p><a href="pedido.html?id=' + o.id + '">VER DETALHE</a></div>' +
-          (th ? '<img src="' + th + '" alt="" width="110" height="110">' : '') + '</div>' +
+          (th ? '<img src="' + pThumb(th) + '" alt="" width="110" height="110" loading="lazy" decoding="async">' : '') + '</div>' +
           '<a class="oc-track" href="pedido.html?id=' + o.id + '">ACOMPANHAR O PEDIDO</a></li>';
       }).join('') || '<li class="meta">Você ainda não fez compras. <a href="loja.html">Ver a loja</a></li>';
     }
@@ -555,15 +518,13 @@
       if (f.elements.senhaNova.value.length < 8) { falhar('senhaNova', 'A nova senha precisa de ao menos 8 caracteres.'); return; }
       var atual = Auth.current();
       if (!atual) return;
-      sha(atual.salt + f.elements.senhaAtual.value).then(function (h) {
-        if (h !== atual.hash) { falhar('senhaAtual', 'Senha atual incorreta.'); return; }
-        return sha(atual.salt + f.elements.senhaNova.value).then(function (novoHash) {
-          Auth.update(function (x) { x.hash = novoHash; });
-          f.elements.senhaAtual.value = ''; f.elements.senhaNova.value = '';
-          if (msg) msg.textContent = 'Senha alterada.';
-          toast('Senha alterada.');
-        });
-      }).catch(function () { falhar('senhaAtual', 'Não foi possível trocar a senha agora.'); });
+      Auth.setPassword(f.elements.senhaNova.value, f.elements.senhaAtual.value).then(function () {
+        f.elements.senhaAtual.value = ''; f.elements.senhaNova.value = '';
+        if (msg) msg.textContent = 'Senha alterada.';
+        toast('Senha alterada.');
+      }).catch(function (err) {
+        falhar('senhaAtual', typeof err === 'string' ? err : (err && err.message) || 'Não foi possível trocar a senha agora.');
+      });
     });
     $('#logout').addEventListener('click', function () { Auth.logout(); go('index.html'); });
   };
@@ -582,7 +543,7 @@
       var freteTxt = freteSel ? esc(textoFrete(freteSel)) : (freteOps.length ? 'A calcular' : 'Informe o CEP');
       $('#co-sum').innerHTML = '<div><span>Subtotal</span><b>' + brl(Cart.subtotal()) + '</b></div>' +
         (d ? '<div><span>Desconto</span><b>-' + brl(d) + '</b></div>' : '') +
-        '<div><span>Frete</span><b>' + freteTxt + '</b></div>' +
+        '<div><span>Frete</span><b>' + freteTxt + '</b><small>Enviado de Belém-PA</small></div>' +
         '<div class="grand"><span>Total</span><b>' + brl(totalCheckout()) + '</b></div>';
     }
     function drawFrete() {
@@ -627,7 +588,7 @@
         var principal = ehPrincipal(u.enderecos, i);
         return '<li><label class="radio"><input type="radio" name="addr" value="' + i + '"' + (i === sel ? ' checked' : '') + '><span><b>' + esc(a.apelido) + '</b> ' + (principal ? '<span class="ec-principal-tag">Principal</span> ' : '') + esc(enderecoDest(a)) + '<br>' + esc(addrLine(a)) + '</span></label></li>';
       }).join('') || '<li class="meta">Cadastre um endereço de entrega para continuar.</li>';
-      $('#co-items').innerHTML = Cart.items().map(function (i) { var p = prod(i.id); return '<li><img src="' + p.img + '" alt="" width="56" height="56"><span>' + esc(p.nome) + ' × ' + i.q + '</span><b>' + brl(p.preco * i.q) + '</b></li>'; }).join('');
+      $('#co-items').innerHTML = Cart.items().map(function (i) { var p = prod(i.id); return '<li><img src="' + pThumb(p.img) + '" alt="" width="56" height="56" decoding="async"><span>' + esc(p.nome) + ' × ' + i.q + '</span><b>' + brl(p.preco * i.q) + '</b></li>'; }).join('');
       drawSum();
     }
     draw();
@@ -674,7 +635,7 @@
           (s[0] === 'enviado' && o.rastreio ? '<small>Código de rastreio:<br><a class="ec-rastreio-link" target="_blank" rel="noopener" href="https://rastreamento.correios.com.br/app/index.php">' + esc(o.rastreio) + '</a></small>' : (o.rastreio && s[0] === 'embalado' ? '<small>Código de rastreio:<br><a class="ec-rastreio-link" target="_blank" rel="noopener" href="https://rastreamento.correios.com.br/app/index.php">' + esc(o.rastreio) + '</a></small>' : '')) + '</div></li>';
       }).join('') + '</ol>' +
       '<p class="fine help">Precisa de ajuda? ' + (CFG.whatsapp ? '<a target="_blank" rel="noopener" href="https://wa.me/' + onlyDigits(CFG.whatsapp) + '"><b>Fale conosco</b></a>' : '<a href="representante.html"><b>Fale conosco</b></a>') + '</p></div>' +
-      '<aside class="ped-side"><ul class="ped-items">' + o.itens.map(function (i) { return '<li><img src="' + i.img + '" alt="" width="56" height="56"><span>' + esc(i.nome) + ' × ' + i.q + '</span><b>' + brl(i.q * i.preco) + '</b></li>'; }).join('') + '</ul>' +
+      '<aside class="ped-side"><ul class="ped-items">' + o.itens.map(function (i) { return '<li><img src="' + pThumb(i.img) + '" alt="" width="56" height="56" decoding="async"><span>' + esc(i.nome) + ' × ' + i.q + '</span><b>' + brl(i.q * i.preco) + '</b></li>'; }).join('') + '</ul>' +
       '<div class="co-sum"><div><span>Subtotal</span><b>' + brl(o.subtotal) + '</b></div>' + (o.desconto ? '<div><span>Desconto</span><b>-' + brl(o.desconto) + '</b></div>' : '') +
       (o.frete && o.frete.servico ? '<div><span>Frete (' + esc(o.frete.servico) + ')</span><b>' + brl(o.frete.valor || 0) + '</b></div>' + (o.frete.prazoDias != null ? '<div><span>Prazo do frete</span><b>' + esc(textoPrazo(o.frete.prazoDias)) + '</b></div>' : '') : '<div><span>Frete</span><b>' + esc(CFG.frete || 'A combinar') + '</b></div>') +
       '<div class="grand"><span>Total</span><b>' + brl(o.total) + '</b></div></div>' +

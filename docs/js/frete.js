@@ -50,14 +50,20 @@
     return total;
   }
 
-  /* Zona pelo CEP de destino em relação à origem (padrão: Belém/PA, 66-68). */
+  /* Origem única (config.js): window.ORIGEM_CEP — Avenida Pedro Miranda, Pedreira, Belém/PA (ViaCEP 66085-005). */
+  function origemDigits() { return onlyDigits(cfg().cepOrigem || window.ORIGEM_CEP || ''); }
+
+  /* Zona pelo CEP de destino em relação à origem em Belém/PA:
+     belem (66000–66999) e regiao metropolitana (67000–67299 / 68700–68799)
+     ficam mais baratas/rápidas que o interior do Pará (66–68) e as demais regiões. */
   function zona(cepDestino) {
-    var d = onlyDigits(cepDestino), o = onlyDigits(cfg().cepOrigem || '66000000');
-    var pre2 = d.slice(0, 2), preO = o.slice(0, 2), d1 = d.charAt(0);
+    var d = onlyDigits(cepDestino);
+    if (d.length !== 8) return 'sudeste';
+    var n = parseInt(d, 10), pre2 = d.slice(0, 2), d1 = d.charAt(0);
     var ehPA = function (p) { return p === '66' || p === '67' || p === '68'; };
-    if (ehPA(preO) && ehPA(pre2)) return 'pa';
-    if (ehPA(pre2) && (!preO || ehPA(preO))) return 'pa';
-    if (pre2 === preO && preO) return 'pa';
+    if (n >= 66000000 && n <= 66999999) return 'belem';
+    if ((n >= 67000000 && n <= 67299999) || (n >= 68700000 && n <= 68799999)) return 'regiao';
+    if (ehPA(pre2)) return 'para';
     if (d1 === '8' || d1 === '9') return 'sul';
     if (d1 === '7') return 'centroOeste';
     if (d1 === '4' || d1 === '5' || d1 === '6') return 'norteNordeste';
@@ -118,11 +124,22 @@
     return out.length ? out : null;
   }
 
+  function anotarOpcoes(opcoes, cep, peso) {
+    if (!opcoes) return opcoes;
+    try {
+      opcoes.origem = 'Belém-PA';
+      opcoes.origemCep = maskCEP(origemDigits());
+      opcoes.zona = zona(cep);
+      opcoes.peso = peso;
+    } catch (e) { /* metadados são opcionais */ }
+    return opcoes;
+  }
+
   function calcular(cepDestino, itens) {
     var cep = onlyDigits(cepDestino);
     if (cep.length !== 8) return Promise.reject('Digite um CEP válido com 8 dígitos.');
     var peso = pesoTotal(itens) || 300;
-    var tabela = function () { return gratisSeAplicavel(pelaTabela(cep, peso), itens); };
+    var tabela = function () { return anotarOpcoes(gratisSeAplicavel(pelaTabela(cep, peso), itens), cep, peso); };
     var endpoint = cfg().endpoint;
     if (endpoint) {
       return fetch(endpoint + '?cep=' + cep + '&peso=' + peso).then(function (r) {
@@ -131,7 +148,7 @@
       }).then(function (dados) {
         var opcoes = normalizar(dados);
         if (!opcoes) throw new Error('Resposta de frete inválida');
-        return gratisSeAplicavel(opcoes, itens);
+        return anotarOpcoes(gratisSeAplicavel(opcoes, itens), cep, peso);
       }).catch(function () { return tabela(); });
     }
     return Promise.resolve(tabela());
@@ -141,6 +158,8 @@
     calcular: calcular,
     pesoTotal: pesoTotal,
     zona: zona,
+    origemCEP: maskCEP(origemDigits()),
+    origem: 'Belém-PA',
     validarCEP: valido,
     mascaraCEP: maskCEP,
     formatarCEP: maskCEP

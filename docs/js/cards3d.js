@@ -11,13 +11,28 @@
     var media = img.closest && img.closest('picture') ? img.closest('picture') : img;
     var w = document.createElement('span'); w.className = 'c3d';
     media.parentNode.insertBefore(w, media); w.appendChild(media); img.classList.add('front');
-    var b = new Image(); b.src = BACK; b.alt = ''; b.className = 'back'; b.loading = 'lazy'; b.decoding = 'async'; b.setAttribute('aria-hidden', 'true');
+    var b = new Image(); b.alt = ''; b.className = 'back'; b.loading = 'lazy'; b.decoding = 'async'; b.setAttribute('aria-hidden', 'true');
+    if (window.HTMLImageElement && 'srcset' in b) {
+      var cw = Math.max(40, Math.round((t.getBoundingClientRect && t.getBoundingClientRect().width) || 180));
+      b.srcset = 'assets/verso-256.webp 256w, assets/verso-320.webp 320w, assets/verso-480.webp 480w, assets/verso-638.webp 638w';
+      b.sizes = cw + 'px';
+      b.src = 'assets/verso-480.webp';
+    } else { b.src = BACK; }
     w.appendChild(b);
   }
-  function scan(root) { (root || document).querySelectorAll('.card-thumb').forEach(upgrade); }
+  /* Só monta frente+verso 3D quando a carta se aproxima da viewport (menos DOM e menos imagens no carregamento) */
+  var io = ('IntersectionObserver' in window) ? new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) { io.unobserve(e.target); upgrade(e.target); } });
+  }, { rootMargin: '420px 0px' }) : null;
+  function scan(root) {
+    (root || document).querySelectorAll('.card-thumb').forEach(function (t) {
+      if (t.__c3d || t.__c3dW) return;
+      if (io) { t.__c3dW = 1; io.observe(t); } else upgrade(t);
+    });
+  }
   scan();
   if (window.MutationObserver) new MutationObserver(function (ms) {
-    ms.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1) { if (n.classList.contains('card-thumb')) upgrade(n); else scan(n); } }); });
+    ms.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1) { if (n.classList.contains('card-thumb')) { if (!n.__c3d && !n.__c3dW) { if (io) { n.__c3dW = 1; io.observe(n); } else upgrade(n); } } else scan(n); } }); });
   }).observe(document.body, { childList: true, subtree: true });
 
   /* mouse parado sobre a carta: ela vira e mostra o verso */

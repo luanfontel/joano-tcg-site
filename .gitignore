@@ -1,2 +1,6 @@
 .claude/
 .DS_Store
+.mcp.json
+CLAUDE.md
+tools/out/
+tools/wireframes.py

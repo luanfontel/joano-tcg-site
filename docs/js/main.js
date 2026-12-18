@@ -88,29 +88,41 @@
   });
 })();
 
+/* Inicializa carrosséis/animações só quando o bloco fica perto da viewport */
+function whenVisible(el, fn, margin) {
+  if (!('IntersectionObserver' in window)) { fn(); return; }
+  var io = new IntersectionObserver(function (es) {
+    if (es[0].isIntersecting) { io.disconnect(); fn(); }
+  }, { rootMargin: margin || '160px' });
+  io.observe(el);
+}
+
 /* Sliders da home */
 (function () {
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.querySelectorAll('.hslider').forEach(function (sl) {
-    var slides = [].slice.call(sl.querySelectorAll('.hs-slide')), dots = [].slice.call(sl.querySelectorAll('.hs-dots button')), i = 0, t, paused = false;
-    function show(n) {
-      i = (n + slides.length) % slides.length;
-      slides.forEach(function (s, k) { s.classList.toggle('on', k === i); });
-      dots.forEach(function (d, k) { d.classList.toggle('on', k === i); d.setAttribute('aria-selected', k === i); });
-    }
-    function start() { if (reduce || slides.length < 2) return; clearInterval(t); t = setInterval(function () { if (!paused) show(i + 1); }, +sl.dataset.interval || 5000); }
-    dots.forEach(function (d, k) { d.addEventListener('click', function () { show(k); start(); }); });
-    sl.addEventListener('mouseenter', function () { paused = true; });
-    sl.addEventListener('mouseleave', function () { paused = false; });
-    sl.addEventListener('focusin', function () { paused = true; });
-    sl.addEventListener('focusout', function () { paused = false; });
-    start();
+    whenVisible(sl, function () {
+      var slides = [].slice.call(sl.querySelectorAll('.hs-slide')), dots = [].slice.call(sl.querySelectorAll('.hs-dots button')), i = 0, t, paused = false;
+      function show(n) {
+        i = (n + slides.length) % slides.length;
+        slides.forEach(function (s, k) { s.classList.toggle('on', k === i); });
+        dots.forEach(function (d, k) { d.classList.toggle('on', k === i); d.setAttribute('aria-selected', k === i); });
+      }
+      function start() { if (reduce || slides.length < 2) return; clearInterval(t); t = setInterval(function () { if (!paused) show(i + 1); }, +sl.dataset.interval || 5000); }
+      dots.forEach(function (d, k) { d.addEventListener('click', function () { show(k); start(); }); });
+      sl.addEventListener('mouseenter', function () { paused = true; });
+      sl.addEventListener('mouseleave', function () { paused = false; });
+      sl.addEventListener('focusin', function () { paused = true; });
+      sl.addEventListener('focusout', function () { paused = false; });
+      start();
+    }, '120px');
   });
 })();
 
 /* Cartas: inclinação 3D e brilho que seguem o mouse */
 (function () {
   if (!window.matchMedia || !matchMedia('(hover:hover)').matches) return;
+  if (!document.querySelector('.card-thumb')) return;
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.addEventListener('pointermove', function (e) {
     var t = e.target.closest && e.target.closest('.card-thumb'); if (!t) return;
@@ -126,13 +138,30 @@
 
 /* Fundo fixo: um único fundo contínuo definido no CSS (sem troca nem parallax ao rolar). */
 
-/* Vídeo tutorial (config.js -> youtube) */
+/* Vídeo tutorial: fachada local (poster + botão). O iframe do YouTube só é criado ao clicar. */
 (function () {
-  var box = document.getElementById('ht-video'), v = (window.JOANO_CONFIG || {}).youtube;
-  if (!box || !v) return;
-  var m = String(v).match(/(?:v=|youtu\.be\/|embed\/)([\w-]{11})/), id = m ? m[1] : (/^[\w-]{11}$/.test(v) ? v : '');
-  if (!id) return;
-  box.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + id + '" title="Como jogar Joano" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
+  var box = document.getElementById('ht-video'); if (!box) return;
+  var id = box.dataset.yt || '';
+  if (!id) {
+    var v = (window.JOANO_CONFIG || {}).youtube || '';
+    var m = String(v).match(/(?:v=|youtu\.be\/|embed\/)([\w-]{11})/), fallback = m ? m[1] : (/^[\w-]{11}$/.test(v) ? v : '');
+    if (!fallback) return;
+    id = fallback;
+    box.dataset.yt = id;
+    if (!box.querySelector('.ht-play')) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'ht-play'; b.setAttribute('aria-label', 'Assistir ao vídeo tutorial de Como jogar Joano');
+      b.innerHTML = '<span class="ht-play-ic" aria-hidden="true">▶</span>'; box.insertBefore(b, box.firstChild);
+    }
+  }
+  function play() {
+    if (box.dataset.playing) return; box.dataset.playing = '1';
+    var f = document.createElement('iframe');
+    f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0';
+    f.title = 'Como jogar Joano'; f.loading = 'lazy';
+    f.allow = 'accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true;
+    box.innerHTML = ''; box.appendChild(f);
+  }
+  box.addEventListener('click', function () { if (!box.querySelector('iframe')) play(); });
 })();
 
 /* Galeria de cartas: busca e filtro */
@@ -155,15 +184,23 @@
 (function () {
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.querySelectorAll('.photo-slider').forEach(function (sl) {
-    var slides = [].slice.call(sl.querySelectorAll('.ps-slide')), i = 0, t, paused = false, cnt = sl.querySelector('.ps-count');
-    function show(n) { i = (n + slides.length) % slides.length; slides.forEach(function (s, k) { s.classList.toggle('on', k === i); }); if (cnt) cnt.textContent = (i + 1) + ' / ' + slides.length; var im = slides[(i + 1) % slides.length].querySelector('.ps-img'); if (im) im.loading = 'eager'; }
-    function start() { clearInterval(t); if (reduce) return; t = setInterval(function () { if (!paused) show(i + 1); }, +sl.dataset.interval || 4500); }
-    sl.querySelector('.prev').addEventListener('click', function () { show(i - 1); start(); });
-    sl.querySelector('.next').addEventListener('click', function () { show(i + 1); start(); });
-    sl.addEventListener('mouseenter', function () { paused = true; }); sl.addEventListener('mouseleave', function () { paused = false; });
-    var x0 = null; sl.addEventListener('pointerdown', function (e) { x0 = e.clientX; });
-    sl.addEventListener('pointerup', function (e) { if (x0 == null) return; var dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 40) { show(i + (dx < 0 ? 1 : -1)); start(); } });
-    show(0); start();
+    whenVisible(sl, function () {
+      var slides = [].slice.call(sl.querySelectorAll('.ps-slide')), i = 0, t, paused = false, cnt = sl.querySelector('.ps-count');
+      function loadSlide(s) {
+        if (!s) return;
+        var im = s.querySelector('.ps-img'), bg = s.querySelector('.ps-bg');
+        if (bg && bg.dataset.src) { bg.src = bg.dataset.src; delete bg.dataset.src; }
+        if (im && im.dataset.src) { im.src = im.dataset.src; if (im.dataset.srcset) im.srcset = im.dataset.srcset; delete im.dataset.src; delete im.dataset.srcset; }
+      }
+      function show(n) { i = (n + slides.length) % slides.length; slides.forEach(function (s, k) { s.classList.toggle('on', k === i); }); if (cnt) cnt.textContent = (i + 1) + ' / ' + slides.length; loadSlide(slides[i]); loadSlide(slides[(i + 1) % slides.length]); }
+      function start() { clearInterval(t); if (reduce) return; t = setInterval(function () { if (!paused) show(i + 1); }, +sl.dataset.interval || 4500); }
+      sl.querySelector('.prev').addEventListener('click', function () { show(i - 1); start(); });
+      sl.querySelector('.next').addEventListener('click', function () { show(i + 1); start(); });
+      sl.addEventListener('mouseenter', function () { paused = true; }); sl.addEventListener('mouseleave', function () { paused = false; });
+      var x0 = null; sl.addEventListener('pointerdown', function (e) { x0 = e.clientX; });
+      sl.addEventListener('pointerup', function (e) { if (x0 == null) return; var dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 40) { show(i + (dx < 0 ? 1 : -1)); start(); } });
+      show(0); start();
+    }, '200px');
   });
 })();
 

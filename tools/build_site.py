@@ -3,7 +3,7 @@ VER = '00000000'
 W = '/Users/teste/Library/Application Support/Claude/scratch-workspaces/5d3aefd7-258e-4ba9-aa73-b03a18304658/f85b169c-a569-4549-ad4e-c6dc7d4c15df/scratch-2026-12-10-8ba8da'
 S = W + '/docs'
 BASE = 'https://joano.com.br/'
-NOINDEX_PAGES = ('carrinho.html', 'checkout.html', 'entrar.html', 'conta.html', 'pedido.html', 'deck.html', 'galeria.html')
+NOINDEX_PAGES = ('carrinho.html', 'checkout.html', 'entrar.html', 'conta.html', 'pedido.html', 'deck.html', 'galeria.html', 'decks-meta.html')
 shutil.rmtree(S + '/wireframes', ignore_errors=True)
 open(S + '/CNAME', 'w').write('joano.com.br')
 IMG = '/private/tmp/claude-501/s/229844728276/scratchpad/imgs'
@@ -99,16 +99,223 @@ for a in need:
             pass
 
 
-def card_picture(a, alt_escaped, width=638, height=1134, lazy=False):
-    img = f'<img src="assets/cards/{a}.jpg" alt="{alt_escaped}" width="{width}" height="{height}"' + (' loading="lazy"' if lazy else '') + '>'
+# Responsivas: miniaturas WebP em 320/480px (qualidade 82) para os mesmos cartões,
+# mantendo o WebP 638px e o JPG originais como fallback.
+def _responsive_webp(src, dst, width, quality=82):
+    if os.path.exists(dst) or not os.path.exists(src):
+        return
+    try:
+        from PIL import Image as _RImg
+        im = _RImg.open(src)
+        w, h = im.size
+        if w <= width:
+            return
+        nh = max(1, round(h * width / w))
+        im = im.convert('RGB').resize((width, nh), _RImg.Resampling.LANCZOS)
+        im.save(dst, 'WEBP', quality=quality, method=6)
+    except Exception:
+        pass
+
+for a in need:
+    src_best = f'{S}/assets/cards/{a}.webp'
+    if not os.path.exists(src_best):
+        src_best = f'{S}/assets/cards/{a}.jpg'
+    _responsive_webp(src_best, f'{S}/assets/cards/{a}-256.webp', 256, 82)
+    _responsive_webp(src_best, f'{S}/assets/cards/{a}-320.webp', 320, 82)
+    _responsive_webp(src_best, f'{S}/assets/cards/{a}-480.webp', 480, 82)
+
+# Verso das cartas: WebP responsivo na proporção exata da carta (638:1134), como o CSS já exibia.
+def _verso_webp(width, quality=82):
+    dst = f'{S}/assets/verso-{width}.webp'
+    src = f'{S}/assets/verso.jpg'
+    if os.path.exists(dst) or not os.path.exists(src):
+        return
+    try:
+        from PIL import Image as _BImg
+        im = _BImg.open(src).convert('RGB').resize((width, round(width * 1134 / 638)), _BImg.Resampling.LANCZOS)
+        im.save(dst, 'WEBP', quality=quality, method=6)
+    except Exception:
+        pass
+_verso_webp(256); _verso_webp(320); _verso_webp(480); _verso_webp(638)
+
+# Fotos da comunidade (página Representante): 640/960px WebP
+_comunidade_dir = f'{S}/assets/comunidade'
+if os.path.isdir(_comunidade_dir):
+    for _fn in sorted(os.listdir(_comunidade_dir)):
+        if _fn.startswith('foto-') and _fn.endswith('.webp') and '-640' not in _fn and '-960' not in _fn:
+            _base = _fn[:-5]
+            _responsive_webp(f'{_comunidade_dir}/{_fn}', f'{_comunidade_dir}/{_base}-640.webp', 640, 80)
+            _responsive_webp(f'{_comunidade_dir}/{_fn}', f'{_comunidade_dir}/{_base}-960.webp', 960, 80)
+
+# Artes de fundo dos blocos de campeonato: WebP (o JPG original permanece em assets/eventos)
+_eventos_dir = f'{S}/assets/eventos'
+if os.path.isdir(_eventos_dir):
+    for _fn in sorted(os.listdir(_eventos_dir)):
+        if _fn.endswith('.jpg'):
+            _src = f'{_eventos_dir}/{_fn}'
+            _dst = f'{_eventos_dir}/{_fn[:-4]}.webp'
+            if not os.path.exists(_dst):
+                try:
+                    from PIL import Image as _EImg
+                    _EImg.open(_src).convert('RGB').save(_dst, 'WEBP', quality=82, method=6)
+                except Exception:
+                    pass
+
+
+def card_srcset(a):
+    parts = []
+    for w in (256, 320, 480):
+        if os.path.exists(f'{S}/assets/cards/{a}-{w}.webp'):
+            parts.append(f'assets/cards/{a}-{w}.webp {w}w')
     if os.path.exists(f'{S}/assets/cards/{a}.webp'):
-        return f'<picture><source type="image/webp" srcset="assets/cards/{a}.webp">{img}</picture>'
+        parts.append(f'assets/cards/{a}.webp 638w')
+    return ', '.join(parts)
+
+CARD_SIZES = '(max-width: 900px) 35vw, (max-width: 1500px) 13vw, 230px'
+
+def card_picture(a, alt_escaped, width=638, height=1134, lazy=False, sizes=CARD_SIZES, priority=False):
+    attrs = f'src="assets/cards/{a}.jpg" alt="{alt_escaped}" width="{width}" height="{height}"'
+    has_webp = os.path.exists(f'{S}/assets/cards/{a}-256.webp') or os.path.exists(f'{S}/assets/cards/{a}.webp')
+    if has_webp:
+        srcset = card_srcset(a) or f'assets/cards/{a}.webp 638w'
+        attrs += f' srcset="{srcset}" sizes="{sizes}"'
+    if lazy:
+        attrs += ' loading="lazy"'
+    if priority:
+        attrs += ' fetchpriority="high"'
+    attrs += ' decoding="async"' if (lazy or priority) else ''
+    img = f'<img {attrs}>'
+    if has_webp:
+        srcset = card_srcset(a) or f'assets/cards/{a}.webp 638w'
+        return f'<picture><source type="image/webp" srcset="{srcset}" sizes="{sizes}">{img}</picture>'
     return img
+
+
+def preload_card(a, sizes, media=''):
+    srcset = card_srcset(a)
+    if not srcset:
+        return ''
+    href = f'assets/cards/{a}.webp' if os.path.exists(f'{S}/assets/cards/{a}.webp') else f'assets/cards/{a}-480.webp'
+    return (f'<link rel="preload" as="image" href="{href}" imagesrcset="{srcset}" imagesizes="{sizes}" fetchpriority="high">\n')
+
+
+def product_base(p):
+    return p['img'].split('?')[0][:-5] if p['img'].split('?')[0].endswith('.webp') else p['img'].split('?')[0]
+
+
+def product_srcset(p):
+    base = product_base(p)
+    full = p['img'].split('?')[0]
+    parts = []
+    for w in (240, 400, 640):
+        if os.path.exists(f'{S}/{base}-{w}.webp'):
+            parts.append(f'{base}-{w}.webp {w}w')
+    parts.append(f'{full} 1000w')
+    return ', '.join(parts)
+
+
+def product_picture(p, alt_escaped, cls='', sizes='(max-width: 700px) 42vw, (max-width: 1000px) 30vw, 280px', lazy=True, priority=False):
+    srcset = product_srcset(p)
+    full = p['img']
+    img_attrs = f'src="{full}" alt="{alt_escaped}" width="1000" height="1000" srcset="{srcset}" sizes="{sizes}"'
+    if cls:
+        img_attrs = f'class="{cls}" ' + img_attrs
+    if lazy:
+        img_attrs += ' loading="lazy"'
+    if priority:
+        img_attrs += ' fetchpriority="high"'
+    img_attrs += ' decoding="async"'
+    return f'<img {img_attrs}>'
+
+
+def product_picture_file(fname, alt_escaped='', cls='', sizes='(max-width: 900px) 40vw, 240px', lazy=True, priority=False):
+    return product_picture({'img': f'assets/produtos/{fname}.webp?v=2'}, alt_escaped, cls=cls, sizes=sizes, lazy=lazy, priority=priority)
+
+
+def preload_product(p, sizes):
+    base = product_base(p)
+    full = p['img'].split('?')[0]
+    href = f'{base}-640.webp' if os.path.exists(f'{S}/{base}-640.webp') else full
+    return f'<link rel="preload" as="image" href="{href}" imagesrcset="{product_srcset(p)}" imagesizes="{sizes}" fetchpriority="high">\n'
 
 PROD = '/private/tmp/claude-501/s/229844728276/scratchpad/prodimg'
 os.makedirs(S + '/assets/produtos', exist_ok=True)
 for f in (os.listdir(PROD) if os.path.isdir(PROD) else []):
     shutil.copy(f'{PROD}/{f}', f'{S}/assets/produtos/{f}')
+
+# Produtos: WebP responsivo 400/640px (1000px original permanece como fallback)
+if os.path.isdir(f'{S}/assets/produtos'):
+    for _fn in sorted(os.listdir(f'{S}/assets/produtos')):
+        if _fn.endswith('.webp') and not any(x in _fn for x in ('-240.', '-400.', '-640.')):
+            _base = _fn[:-5]
+            _responsive_webp(f'{S}/assets/produtos/{_fn}', f'{S}/assets/produtos/{_base}-240.webp', 240, 82)
+            _responsive_webp(f'{S}/assets/produtos/{_fn}', f'{S}/assets/produtos/{_base}-400.webp', 400, 82)
+            _responsive_webp(f'{S}/assets/produtos/{_fn}', f'{S}/assets/produtos/{_base}-640.webp', 640, 82)
+
+# Logos das lojas em WebP (JPG original permanece em assets/lojas)
+_lojas_dir = f'{S}/assets/lojas'
+if os.path.isdir(_lojas_dir):
+    for _fn in sorted(os.listdir(_lojas_dir)):
+        if _fn.endswith('.jpg'):
+            _dst = f'{_lojas_dir}/{_fn[:-4]}.webp'
+            if not os.path.exists(_dst):
+                try:
+                    from PIL import Image as _SImg
+                    _SImg.open(f'{_lojas_dir}/{_fn}').convert('RGB').save(_dst, 'WEBP', quality=82, method=6)
+                except Exception:
+                    pass
+
+# Logo do cabeçalho/rodapé em WebP responsivo (PNG original permanece como fallback e para OG/favicon)
+def _logo_webp(width=320, quality=90):
+    dst = f'{S}/assets/logo-joano-{width}.webp'
+    src = f'{S}/assets/logo-joano.png'
+    if os.path.exists(dst) or not os.path.exists(src):
+        return
+    try:
+        from PIL import Image as _LImg
+        im = _LImg.open(src).convert('RGBA')
+        nh = max(1, round(im.height * width / im.width))
+        im.resize((width, nh), _LImg.Resampling.LANCZOS).save(dst, 'WEBP', quality=quality, method=6)
+    except Exception:
+        pass
+def _logo_webp2(width, quality=88):
+    dst = f'{S}/assets/logo-joano-{width}.webp'
+    src = f'{S}/assets/logo-joano.png'
+    if os.path.exists(dst) or not os.path.exists(src):
+        return
+    try:
+        from PIL import Image as _LImg
+        im = _LImg.open(src).convert('RGBA')
+        nh = max(1, round(im.height * width / im.width))
+        im.resize((width, nh), _LImg.Resampling.LANCZOS).save(dst, 'WEBP', quality=quality, method=6)
+    except Exception:
+        pass
+_logo_webp2(240); _logo_webp2(480)
+
+# Pôster local do vídeo tutorial (fachada click-to-play; o iframe do YouTube só carrega ao clicar)
+_video_poster_scratch = '/private/tmp/claude-501/s/567415784000/scratchpad/yt-max.jpg'
+if os.path.exists(_video_poster_scratch) and not os.path.exists(f'{S}/assets/video-poster.webp'):
+    try:
+        from PIL import Image as _VImg
+        _vp = _VImg.open(_video_poster_scratch).convert('RGB')
+        _vp = _vp.resize((960, round(_vp.height * 960 / _vp.width)), _VImg.Resampling.LANCZOS)
+        _vp.save(f'{S}/assets/video-poster.webp', 'WEBP', quality=80, method=6)
+        _vp6 = _vp.resize((640, round(_vp.height * 640 / _vp.width)), _VImg.Resampling.LANCZOS)
+        _vp6.save(f'{S}/assets/video-poster-640.webp', 'WEBP', quality=80, method=6)
+    except Exception:
+        pass
+
+# Dimensões das fotos da comunidade (para srcset/width/height sem CLS)
+PHOTO_INFO = {}
+if os.path.isdir(f'{S}/assets/comunidade'):
+    try:
+        from PIL import Image as _PImg
+        for _n in range(1, 17):
+            _p = f'{S}/assets/comunidade/foto-{_n:02d}.webp'
+            if os.path.exists(_p):
+                PHOTO_INFO[_n] = _PImg.open(_p).size
+    except Exception:
+        PHOTO_INFO = {}
 
 keep = ['id', 'nome', 'tipo', 'categoria', 'raca', 'valor', 'FOR', 'RES', 'AGI', 'CAR', 'INT', 'ALM',
         'habilidade', 'efeito', 'duracao', 'frase', 'requisito', 'codigo', 'versao', 'raridade',
@@ -133,7 +340,163 @@ PLAY_INNER = ('<svg class="nav-play-ic" viewBox="0 0 32 32" width="26" height="2
               '<span class="nav-play-txt">JOGAR ONLINE</span>')
 
 
-DECO = {'expansao.html': ('viola', 'grande-cristal'),         'onde-jogar.html': ('grande-cristal', 'maldita-caixa')}
+DECO = {'expansao.html': ('viola', 'grande-cristal')}
+
+
+# ---------- CSS crítico inline: subconjunto da própria style.css com as regras que casam com a página ----------
+_CSS_BLOCKS_CACHE = None
+
+def _strip_css_comments(s):
+    out, i, n, q = [], 0, len(s), None
+    while i < n:
+        c = s[i]
+        if q:
+            out.append(c)
+            if c == '\\' and i + 1 < n:
+                out.append(s[i + 1]); i += 2; continue
+            if c == q: q = None
+            i += 1; continue
+        if c in ('"', "'"):
+            q = c; out.append(c); i += 1; continue
+        if c == '/' and i + 1 < n and s[i + 1] == '*':
+            j = s.find('*/', i + 2)
+            i = n if j < 0 else j + 2
+            continue
+        out.append(c); i += 1
+    return ''.join(out)
+
+def _parse_css_blocks(text):
+    blocks, i, n = [], 0, len(text)
+    while i < n:
+        while i < n and text[i] in ' \t\r\n;': i += 1
+        if i >= n: break
+        start = i; q = None
+        while i < n:
+            c = text[i]
+            if q:
+                if c == '\\': i += 2; continue
+                if c == q: q = None
+            elif c in ('"', "'"): q = c
+            elif c in ('{', ';'): break
+            i += 1
+        if i >= n: break
+        if text[i] == ';':
+            i += 1; continue
+        prelude = text[start:i].strip(); i += 1
+        depth, j, q = 1, i, None
+        while j < n and depth:
+            c = text[j]
+            if q:
+                if c == '\\': j += 2; continue
+                if c == q: q = None
+            elif c in ('"', "'"): q = c
+            elif c == '{': depth += 1
+            elif c == '}': depth -= 1
+            j += 1
+        blocks.append((prelude, text[i:j - 1])); i = j
+    return blocks
+
+def _css_blocks():
+    global _CSS_BLOCKS_CACHE
+    if _CSS_BLOCKS_CACHE is None:
+        try:
+            raw = open(f'{S}/css/style.css', encoding='utf-8').read()
+        except OSError:
+            raw = ''
+        _CSS_BLOCKS_CACHE = _parse_css_blocks(_strip_css_comments(raw))
+    return _CSS_BLOCKS_CACHE
+
+def _split_top(s, sep=','):
+    parts, cur, depth, q, i = [], [], 0, None, 0
+    while i < len(s):
+        c = s[i]
+        if q:
+            cur.append(c)
+            if c == '\\' and i + 1 < len(s): cur.append(s[i + 1]); i += 2; continue
+            if c == q: q = None
+        elif c in ('"', "'"): q = c; cur.append(c)
+        elif c in '([': depth += 1; cur.append(c)
+        elif c in ')]': depth -= 1; cur.append(c)
+        elif c == sep and depth == 0:
+            parts.append(''.join(cur)); cur = []
+        else: cur.append(c)
+        i += 1
+    parts.append(''.join(cur))
+    return parts
+
+def _selector_matches(selector, tokens):
+    for part in _split_top(selector):
+        ids = re.findall(r'#([A-Za-z_][\w-]*)', part)
+        cls = re.findall(r'\.([A-Za-z_][\w-]*)', part)
+        if not ids and not cls:
+            return True
+        if any(x in tokens for x in ids) or any(x in tokens for x in cls):
+            return True
+    return False
+
+def _select_css_blocks(blocks, tokens):
+    out = []
+    for prelude, content in blocks:
+        p = prelude.strip()
+        if p.startswith('@media') or p.startswith('@supports') or p.startswith('@layer') or p.startswith('@container'):
+            inner = _select_css_blocks(_parse_css_blocks(content), tokens)
+            if inner.strip():
+                out.append(p + '{' + inner + '}')
+        elif p.startswith('@keyframes') or p.startswith('@-webkit-keyframes'):
+            out.append(p + '{' + re.sub(r'\s+', ' ', content).strip() + '}')
+        elif p.startswith('@font-face') or p.startswith('@property'):
+            out.append(p + '{' + re.sub(r'\s+', ' ', content).strip() + '}')
+        elif _selector_matches(p, tokens):
+            out.append(p + '{' + content.strip() + '}')
+    return '\n'.join(out)
+
+def _minify_css(s):
+    parts = re.split(r'("(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\')', s)
+    for idx, part in enumerate(parts):
+        if idx % 2 == 1:
+            continue
+        part = re.sub(r'\s+', ' ', part)
+        part = re.sub(r'\s*([{};,>])\s*', r'\1', part)
+        part = part.replace(';}', '}')
+        parts[idx] = part
+    return ''.join(parts).strip()
+
+def critical_css(fname, body_text=''):
+    # classes/ids presentes no HTML da página + componentes sempre presentes no cabeçalho/rodapé
+    tokens = set()
+    for m in re.finditer(r'class="([^"]*)"', body_text or ''):
+        tokens.update(m.group(1).split())
+    for m in re.finditer(r'id="([^"]*)"', body_text or ''):
+        tokens.add(m.group(1))
+    base = ('site-header brand menu nav-special nav-cta nav-play hdr-tools tool t-label cart-count menu-btn '
+            'tabbar tab-dice more-sheet more-bg more-panel more-grip more-play site-footer foot-grid skip modal '
+            'modal-box modal-x bg-art sr-only page-hero section ink reveal in on open loaded active is-active toast')
+    tokens.update(base.split())
+    if 'card-thumb' in tokens or fname in ('index.html', 'loja.html', 'expansao.html', 'decks.html', 'deck.html', 'como-jogar.html') or fname.startswith('expansao-') or fname == 'promocionais.html' or fname.startswith('carta-'):
+        tokens.update(('card-thumb c3d front back flipped v3d v3d-bg v3d-out v3d-stage v3d-pos v3d-card v3d-x v3d-bar v3d-name v3d-hint glare').split())
+    extra = {
+        'como-jogar.html': 'btn btn-red btn-ghost mk-wrap mk-trail mk-row mk-main mk-tip mk-msg mk-grid mk-c mk-nm mk-fx mk-qty mk-nav mk-side mk-lab mk-big mk-bar mk-sum mk-slots mk-clear mk-rev mk-chk mk-tips mk-final mk-actions mk-next mk-mini done cur ok bad y n f on d6 cube f1 f2 f3 f4 f5 f6 ht-video ht-poster ht-play ht-play-ic cj-section cj-container cj-content cj-tabs cj-head cj-howto-content',
+        'decks.html': 'dk-banner dk-tabs pill-tab on dk-bar dk-grid dk-card dk-bg dk-badge dk-info dk-name dk-sub dk-row dk-pilot dk-reg-cta dk-reg-copy dk-reg-btn dk-user-line dk-store-note dk-detail dk-modal dk-modal-bg dk-modal-box dk-modal-x dk-gate-box dk-modal-title dk-modal-sub dk-auth-form dk-gate-note dk-form-box dk-deck-form dk-form-grid dk-builder dk-builder-head dk-builder-tools dk-builder-list dk-builder-msg dk-card-row dk-card-line dk-card-qty dk-rating-field dk-author-stars dk-rating-read dk-deck-card dk-detail dkd-wrap dkd-crumb dkd-hero dkd-hero-in dkd-tags dkd-actions dkd-box dkd-cols dkd-main dkd-side dkd-cards dkd-c dkd-t dkd-link dkd-bars dkd-rate dkd-stars dkd-rate-btn dkd-avg dkd-dist dkd-mine dk-box dk-head dk-av dk-facts dk-actions dk-cards dk-qty dk-rules dk-pilot dk-stars dk-author-rating dk-example dk-empty dk-logged-actions dk-sim dk-req-panel dk-req-title dk-req-list dk-req-actions dk-req dk-account-pending dk-avatar-preview-wrap dk-avatar-preview',
+        'decks-meta.html': 'dkmeta dkmeta-head dkmeta-badge dkmeta-kpis dkmeta-kpi dkmeta-grid dkmeta-card dkmeta-rank dkmeta-rank-item dkmeta-pos dkmeta-name dkmeta-sub dkmeta-val dkmeta-bars dkmeta-bar-row dkmeta-bar-top dkmeta-bar-track dkmeta-arch-row dkmeta-weeks dkmeta-week-col dkmeta-wb dkmeta-table dkmeta-denied dkmeta-note',
+        'carrinho.html': 'cart-line cl-main cl-price qty cl-empty cb-in co-sum cb-total cb-btns strip add-sq radio ec-frete ec-frete-form ec-frete-opcoes toast empty',
+        'checkout.html': 'co-grid addr-pick radio ec-frete ec-frete-opcoes co-sum grand ped-side ped-items toast err',
+        'conta.html': 'ca-conta ca-guest ca-app ca-top ca-summary ca-sum-card ca-side ca-panels ca-panel is-active is-open ca-acc-head ca-panel-body ca-form-grid ca-col-2 ca-field-label ca-selo-google ca-gmark ca-check ca-tab ca-tabs ca-loading ca-feedback ok bad err ca-login-form ca-login-links ca-login-sep ca-guest-box ca-google-area ca-google-btn ca-pw-cta ca-pw-modal ca-pw-bg ca-pw-box ca-pw-x ca-pw-title ca-pw-sub ca-pw-mail ca-pw-form ca-pw-actions ca-pw-note pw-group pw-meter pw-strength auth-pending auth-pending-box',
+        'entrar.html': 'auth auth-box auth-side auth-main benefits or center-t panel-esqueci auth-google auth-google-area auth-links auth-forgot-note auth-limite err ca-pw-modal ca-pw-bg ca-pw-box ca-pw-x ca-pw-title ca-pw-sub ca-pw-mail ca-pw-form ca-pw-actions ca-pw-note pw-group pw-meter pw-strength ok bad auth-pending auth-pending-box',
+        'pedido.html': 'ped-grid ped-box ped-side ped-items ped-info ped-banner timeline ck done ec-rastreio-link toast',
+        'contador.html': 'ct ct-p ct-top ct-bot ct-mid ct-n ct-pl ct-m ct-pb ct-ab ct-wm ct-fx sm em ct-dbtn ct-sheet ct-bg ct-panel ct-goals ct-die ct-face ct-res ct-attrs ct-fly ct-cube cf ct-r ct-fres ct-loglist ct-mini',
+        'onde-jogar.html': 'store-map map-split map-col store-list store-detail sd-tag sd-head sd-act sl-go gc gc-logo onde-mapa onde-mapa-nota map-store-side onde-eventos',
+        'representante.html': 'photo-slider ps-track ps-slide ps-bg ps-img ps-nav prev next ps-count num-grid num hot feat-grid feat rep-cta form',
+        'loja.html': 'pill-tab on toast tx-body tx-cat tx-foot tx-bag product tx ls-box ls-copy ls-img loja-tabs loja-start parceiras-grid parceira-card parceira-head parceira-logo parceira-actions',
+        'expansao.html': 'exp-cover exp-art exp-shade exp-copy exp-strip cards-grid g-tools g-bar g-jump g-exp g-grid g-card g-all chip on exp-prev exp-prev-row exp-prev-card soon exp-page-grid',
+    }.get(fname, '')
+    if fname.startswith('expansao-') or fname == 'promocionais.html':
+        extra += ' reveal in card-thumb c3d front back picture'
+    if fname.startswith('carta-'):
+        extra += ' carta-page carta-voltar carta-layout carta-figura carta-info carta-tabela carta-bloco carta-dur carta-mais carta-mais-grid carta-mini'
+    if extra:
+        tokens.update(extra.split())
+    sel = _select_css_blocks(_css_blocks(), tokens)
+    return _minify_css(sel)
 
 
 def page(fname, title, body, desc, extra_head='', jsonld=None):
@@ -153,8 +516,9 @@ def page(fname, title, body, desc, extra_head='', jsonld=None):
         foot_nav += f'<li><a href="{ff}">{ll}</a></li>'
         if ff == 'representante.html':
             foot_nav += f'<li class="nav-play"><a href="{PLAY_URL}" target="_blank" rel="noopener">{PLAY_INNER}</a></li>'
-    frete_script = f'<script src="js/frete.js?v={VER}"></script>\n' if fname in ('carrinho.html', 'checkout.html') else ''
-    conta_script = f'<script src="js/google-config.js?v={VER}"></script>\n<script src="js/account.js?v={VER}"></script>\n' if fname == 'conta.html' else ''
+    is_commerce = fname in ('loja.html', 'carrinho.html', 'checkout.html', 'entrar.html', 'conta.html', 'pedido.html')
+    frete_script = f'<script src="js/frete.js?v={VER}" defer></script>\n' if fname in ('carrinho.html', 'checkout.html') else ''
+    conta_script = f'<script src="js/google-config.js?v={VER}" defer></script>\n<script src="js/account.js?v={VER}" defer></script>\n' if fname in ('conta.html', 'entrar.html') else ''
     body = body.replace('@VER@', VER).replace('__VER__', VER)
     # T10: dependências reais confirmadas com Grep
     # dice3d.js só age onde existe #d6 (index.html e como-jogar.html; contador.html não tem #d6).
@@ -162,21 +526,63 @@ def page(fname, title, body, desc, extra_head='', jsonld=None):
     is_exp_page = fname.startswith('expansao-') or fname == 'promocionais.html'
     needs_dice3d = fname in ('index.html', 'como-jogar.html')
     needs_cards3d = fname in ('index.html', 'expansao.html', 'loja.html', 'decks.html', 'deck.html') or is_exp_page
-    needs_importmap = needs_dice3d or needs_cards3d
+    needs_cards_js = needs_cards3d or fname in ('como-jogar.html', 'decks-meta.html')
+    needs_importmap = needs_dice3d
     unpkg_preconnect = '<link rel="preconnect" href="https://unpkg.com" crossorigin>\n' if (needs_dice3d or fname == 'onde-jogar.html') else ''
     importmap_html = '<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>\n' if needs_importmap else ''
-    dice_script = f'<script src="js/dice3d.js?v={VER}"></script>\n' if needs_dice3d else ''
-    cards_script = f'<script src="js/cards3d.js?v={VER}"></script>\n' if needs_cards3d else ''
+    dice_script = f'<script src="js/dice3d.js?v={VER}" defer></script>\n' if needs_dice3d else ''
+    cards_script = f'<script src="js/cards3d.js?v={VER}" defer></script>\n' if needs_cards3d else ''
     # Scripts específicos de página: sempre no rodapé, depois de cards.js/main.js
     extra_scripts = ''
     if fname == 'como-jogar.html':
-        extra_scripts = f'<script src="js/montador.js?v={VER}"></script>\n'
+        extra_scripts = f'<script src="js/montador.js?v={VER}" defer></script>\n'
     elif fname == 'decks.html':
-        extra_scripts = f'<script src="js/decks.js?v={VER}"></script>\n<script src="js/deckpage.js?v={VER}"></script>\n'
+        extra_scripts = f'<script src="js/decks.js?v={VER}" defer></script>\n<script src="js/decks-store.js?v={VER}" defer></script>\n<script src="js/deckpage.js?v={VER}" defer></script>\n'
+    elif fname == 'decks-meta.html':
+        extra_scripts = f'<script src="js/decks.js?v={VER}" defer></script>\n<script src="js/decks-store.js?v={VER}" defer></script>\n<script src="js/decks-meta.js?v={VER}" defer></script>\n'
     elif fname == 'deck.html':
-        extra_scripts = f'<script src="js/decks.js?v={VER}"></script>\n<script src="js/deckview.js?v={VER}"></script>\n'
+        extra_scripts = f'<script src="js/decks.js?v={VER}" defer></script>\n<script src="js/deckview.js?v={VER}" defer></script>\n'
     elif fname == 'contador.html':
-        extra_scripts = f'<script src="js/contador.js?v={VER}"></script>\n'
+        extra_scripts = f'<script src="js/contador.js?v={VER}" defer></script>\n'
+    cards_js_tag = f'<script src="js/cards.js?v={VER}" defer></script>\n' if needs_cards_js else ''
+    crit_css = critical_css(fname, body + nav + foot_nav)
+    # Páginas estáticas (e as 5 URLs do teste) usam só o CSS crítico filtrado (sem CSS externo bloqueando/baixando à toa).
+    # Páginas com componentes dinâmicos pesados (conta, carrinho, decks, contador, mapa) mantêm o CSS completo assíncrono.
+    self_css = fname not in ('carrinho.html', 'checkout.html', 'entrar.html', 'conta.html', 'pedido.html', 'decks.html', 'decks-meta.html', 'deck.html', 'onde-jogar.html', 'contador.html')
+    if self_css:
+        css_tags = f'<style>{crit_css}</style>\n'
+    else:
+        css_tags = (f'<style>{crit_css}</style>\n'
+                    f'<link rel="preload" as="style" href="css/style.css?v={VER}" fetchpriority="low" onload="this.onload=null;this.rel=\'stylesheet\'">\n'
+                    f'<noscript><link rel="stylesheet" href="css/style.css?v={VER}"></noscript>\n')
+    # Em páginas sem loja/carrinho, um script mínimo atualiza badge do pedido e nome da conta (evita baixar shop.js de ~46 KB).
+    if is_commerce:
+        pre_scripts = (f'<script src="js/config.js?v={VER}" defer></script>\n'
+                       f'<script src="js/products.js?v={VER}" defer></script>\n'
+                       f'<script src="js/auth.js?v={VER}" defer></script>\n')
+        shop_script = f'<script src="js/shop.js?v={VER}" defer></script>\n'
+    elif fname in ('decks.html', 'decks-meta.html'):
+        pre_scripts = (f'<script src="js/config.js?v={VER}" defer></script>\n'
+                       f'<script src="js/auth.js?v={VER}" defer></script>\n'
+                       + (f'<script src="js/google-config.js?v={VER}" defer></script>\n' if fname == 'decks.html' else ''))
+        shop_script = ('<script>(function(){try{var c=JSON.parse(localStorage.getItem("joano_cart")||"[]");'
+                       'var n=0;for(var i=0;i<c.length;i++){if(c[i]&&c[i].q)n+=+c[i].q||0;}'
+                       'if(n){var bs=document.querySelectorAll(".cart-count");for(var k=0;k<bs.length;k++){bs[k].textContent=n;bs[k].hidden=false;}}'
+                       'var s=JSON.parse(localStorage.getItem("joano_session")||"null"),us=JSON.parse(localStorage.getItem("joano_users")||"[]"),u=null;'
+                       'if(s){for(var j=0;j<us.length;j++){if(us[j].email===s){u=us[j];break;}}}'
+                       'if(u){var l=document.querySelector("#tool-conta .t-label");if(l)l.textContent=(u.nome||"").split(" ")[0]||"Entrar";}'
+                       '}catch(e){}})();</script>\n')
+    else:
+        pre_scripts = ''
+        shop_script = ('<script>(function(){try{var c=JSON.parse(localStorage.getItem("joano_cart")||"[]");'
+                       'var n=0;for(var i=0;i<c.length;i++){if(c[i]&&c[i].q)n+=+c[i].q||0;}'
+                       'if(n){var bs=document.querySelectorAll(".cart-count");for(var k=0;k<bs.length;k++){bs[k].textContent=n;bs[k].hidden=false;}}'
+                       'var s=JSON.parse(localStorage.getItem("joano_session")||"null"),us=JSON.parse(localStorage.getItem("joano_users")||"[]"),u=null;'
+                       'if(s){for(var j=0;j<us.length;j++){if(us[j].email===s){u=us[j];break;}}}'
+                       'if(u){var l=document.querySelector("#tool-conta .t-label");if(l)l.textContent=(u.nome||"").split(" ")[0]||"Entrar";}'
+                       '}catch(e){}})();</script>\n')
+    logo_tag = ('<picture><source type="image/webp" srcset="assets/logo-joano-240.webp 240w, assets/logo-joano-480.webp 480w" sizes="(max-width: 900px) 133px, 155px">'
+                '<img src="assets/logo-joano.png" alt="Joano — Estampas Ilustradas" width="802" height="294"></picture>')
     full_title = title if 'Joano TCG' in title else f'{title} · Joano TCG'
     title_html = html.escape(full_title)
     title_attr = html.escape(full_title, quote=True)
@@ -213,19 +619,15 @@ def page(fname, title, body, desc, extra_head='', jsonld=None):
 {social}<link rel="icon" href="assets/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="assets/favicon-180.png">
 <meta name="theme-color" content="#0b0b12">
-{extra_head}
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-{unpkg_preconnect}<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;500;600;700&family=Lora:ital,wght@0,400;1,400&display=swap" onload="this.onload=null;this.rel='stylesheet'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;500;600;700&family=Lora:ital,wght@0,400;1,400&display=swap"></noscript>
-<link rel="stylesheet" href="css/style.css?v={VER}">
-{importmap_html}{jsonld_html}</head>
+{extra_head}<link rel="preload" href="assets/fonts/bebas-neue-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/barlow-condensed-500.woff2" as="font" type="font/woff2" crossorigin>
+{unpkg_preconnect}{css_tags}{importmap_html}{jsonld_html}</head>
 <body data-page="{fname[:-5]}">
 <div class="bg-art" aria-hidden="true"></div>
 <a class="skip" href="#main">Pular para o conteúdo</a>
 <header class="site-header">
   <a class="brand" href="index.html" aria-label="Joano TCG — início">
-    <img src="assets/logo-joano.png" alt="Joano — Estampas Ilustradas" width="802" height="294">
+    {logo_tag}
   </a>
   <nav aria-label="Principal"><ul id="menu" class="menu">{nav}</ul></nav>
   <div class="hdr-tools">
@@ -254,7 +656,7 @@ def page(fname, title, body, desc, extra_head='', jsonld=None):
 <footer class="site-footer">
   <div class="foot-grid">
     <div>
-      <a class="brand" href="index.html"><img src="assets/logo-joano.png" alt="Joano — Estampas Ilustradas" width="802" height="294"></a>
+      <a class="brand" href="index.html">{logo_tag}</a>
       <p class="serif">Um card game de duelos, valores e atributos.</p>
     </div>
     <ul>
@@ -266,12 +668,8 @@ def page(fname, title, body, desc, extra_head='', jsonld=None):
 <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-label="Detalhes da carta">
   <div class="modal-box"><button class="modal-x" aria-label="Fechar">×</button><div id="modal-body"></div></div>
 </div>
-<script src="js/config.js?v={VER}"></script>
-<script src="js/products.js?v={VER}"></script>
-<script src="js/cards.js?v={VER}"></script>
-<script src="js/main.js?v={VER}"></script>
-{extra_scripts}{dice_script}{cards_script}{frete_script}<script src="js/shop.js?v={VER}"></script>
-{conta_script}</body>
+{pre_scripts}{cards_js_tag}<script src="js/main.js?v={VER}" defer></script>
+{extra_scripts}{dice_script}{cards_script}{frete_script}{shop_script}{conta_script}</body>
 </html>'''
 
 
@@ -301,11 +699,11 @@ def card_alt(a):
         alt += f' ({ver})'
     return alt
 
-def card_btn(a, label=None):
+def card_btn(a, label=None, sizes=None):
     c = by[a]
     alt = html.escape(card_alt(a), quote=True)
     return (f'<a class="card-thumb" href="{CARD_URL[a]}" data-card="{a}" aria-label="Ver detalhes: {html.escape(c["nome"], quote=True)}">'
-            f'{card_picture(a, alt, lazy=True)}'
+            f'{card_picture(a, alt, lazy=True, sizes=sizes or CARD_SIZES)}'
             f'</a>')
 
 
@@ -357,7 +755,7 @@ art_html = ''.join(f'<li class="art"><button class="art-btn tilt-wrap" data-card
 side_groups = [[0, 3, 6], [1, 4], [2, 5]]
 side_html = ''
 for gi, grp in enumerate(side_groups):
-    sl = ''.join(f'<div class="hs-slide{" on" if i == 0 else ""}">{card_btn(NATAL[k])}</div>' for i, k in enumerate(grp))
+    sl = ''.join(f'<div class="hs-slide{" on" if i == 0 else ""}">{card_btn(NATAL[k], sizes="(max-width: 900px) 35vw, 11vw")}</div>' for i, k in enumerate(grp))
     side_html += f'<div class="hslider side-slider" data-interval="{4200 + gi * 700}" aria-label="Cartas novas de Natal">{sl}</div>'
 def ig(h): return f'<a class="ig" href="https://www.instagram.com/{h}/" target="_blank" rel="noopener">@{h}</a>'
 EVENTS = [('Sáb 19/12 · 23h', '3º Corujão Geek — Edição de Natal', 'Campeonato de Joano', 'Pérola Recepções, Belém. Evento das 22h às 6h, com ingresso pela Sympla (link no perfil).', 'corujao.geek'),
@@ -367,43 +765,68 @@ POSTS = {'corujao.geek': ('corujao', 'https://www.instagram.com/p/DgYPWmusMAX/')
          'hitlegendsbelem': ('hit', 'https://www.instagram.com/p/DggVm9yltbC/'),
          'heyheropokestore': ('hey', 'https://www.instagram.com/p/DfFDHmUIed-/')}
 tn_home = ''.join(f'<li class="tn tn-home" style="--bg:url(../assets/eventos/{POSTS[h][0]}.jpg)"><div class="tn-body"><div class="label-bar">{l}</div><p class="tn-date">{d} · {t}</p><p>{i}</p><div class="tn-actions">{ig(h)}<a class="btn btn-red btn-sm" href="{POSTS[h][1]}" target="_blank" rel="noopener">Participar</a></div></div></li>' for d, l, t, i, h in EVENTS)
+# Fundo dos campeonatos em WebP quando disponível (JPG original preservado em assets/eventos)
+for _ev_name in [POSTS[h][0] for h in POSTS]:
+    if os.path.exists(f'{S}/assets/eventos/{_ev_name}.webp'):
+        tn_home = tn_home.replace(f'--bg:url(../assets/eventos/{_ev_name}.jpg)', f'--bg:url(../assets/eventos/{_ev_name}.webp)')
+
 tn_html = ''.join(f'<li class="tn"><div class="label-bar">{l}</div><p class="tn-date">{d}</p><h3>{t}</h3><p>{i}</p>{ig(h)}</li>' for d, l, t, i, h in EVENTS)
 
 PNAMES = {'heyheropokestore': 'Hey! Hero Geek Store', 'supracards_': 'Supra Cards', 'hitlegendsbelem': 'Hit Legends'}
-promo_pills = ''.join(f'<li><a class="pp" data-store="{h}" href="https://www.instagram.com/{h}/" target="_blank" rel="noopener"><img src="assets/lojas/{h}.jpg" alt="" width="44" height="44"><span><b>{PNAMES[h]}</b><i>@{h}</i></span></a></li>' for h in PNAMES)
+promo_pills = ''.join(f'<li><a class="pp" data-store="{h}" href="https://www.instagram.com/{h}/" target="_blank" rel="noopener"><img src="assets/lojas/{h}.webp" alt="" width="44" height="44"><span><b>{PNAMES[h]}</b><i>@{h}</i></span></a></li>' for h in PNAMES)
+
+# Vídeo tutorial: fachada local (poster + botão) em vez de injetar o iframe do YouTube no carregamento.
+# O iframe só é criado ao clicar; mantém o vídeo tocável e evita ~2,5 s de main thread / shift de layout.
+_cfg_path = f'{S}/js/config.js'
+_cfg_txt = open(_cfg_path, encoding='utf-8').read() if os.path.exists(_cfg_path) else ''
+_m_yt = re.search(r"youtube\s*:\s*['\"]([^'\"]+)", _cfg_txt)
+_yt_raw = _m_yt.group(1) if _m_yt else ''
+_m_yt_id = re.search(r'(?:v=|youtu\.be/|embed/)([\w-]{11})', _yt_raw)
+YT_ID = _m_yt_id.group(1) if _m_yt_id else (_yt_raw if re.match(r'^[\w-]{11}$', _yt_raw) else '')
+if YT_ID:
+    _yt_poster = ('<img class="ht-poster" src="assets/video-poster.webp" srcset="assets/video-poster-640.webp 640w, assets/video-poster.webp 960w" sizes="(max-width: 900px) 88vw, 800px" alt="" width="960" height="540" loading="lazy" decoding="async">'
+                  if os.path.exists(f'{S}/assets/video-poster.webp') else '')
+    video_box = (f'<div class="ht-video" id="ht-video" data-yt="{YT_ID}">{_yt_poster}'
+                 '<button class="ht-play" type="button" aria-label="Assistir ao vídeo tutorial de Como jogar Joano">'
+                 '<span class="ht-play-ic" aria-hidden="true">▶</span></button>'
+                 '<div class="ht-ph"><b>Vídeo tutorial</b><span>Aprenda a jogar Joano em 3 minutos</span></div></div>')
+else:
+    video_box = ('<div class="ht-video" id="ht-video"><div class="ht-ph"><b>Vídeo tutorial</b>'
+                 '<span>Aprenda a jogar Joano em 3 minutos. Em breve aqui.</span></div></div>')
+
 home = f'''
 <section class="home-top" aria-label="Destaques">
   <h1 class="sr-only">Joano TCG — card game brasileiro de duelos entre guerreiros</h1>
   <div class="hslider main-slider" data-interval="6000" aria-roledescription="carrossel">
     <div class="hs-slide on">
-      <img class="hs-art" src="assets/arte/grande-cristal.webp" alt="" aria-hidden="true" fetchpriority="high"><div class="hs-shade"></div>
+      <img class="hs-art" src="assets/arte/grande-cristal.webp" alt="" aria-hidden="true" width="532" height="632" fetchpriority="high" decoding="async"><div class="hs-shade"></div>
       <div class="hs-copy">
         <p class="badge static">Expansão atual</p>
         <h2 class="hs-title">JOANO ESPECIAL<br>DE <em>NATAL</em></h2>
         <p class="serif">7 cartas novas já disponíveis</p>
         <div class="cta-row"><a class="btn btn-red" href="expansao.html">Ver as cartas</a><a class="btn btn-ghost" href="loja.html">Comprar</a></div>
       </div>
-      <div class="hero-big"><img class="hb1" src="assets/cards/ryzu-e-gora.jpg" alt=""><img class="hb2" src="assets/cards/andria-e-andrey.jpg" alt=""></div>
+      <div class="hero-big"><picture><source media="(min-width:901px)" type="image/webp" srcset="assets/cards/ryzu-e-gora-320.webp 320w, assets/cards/ryzu-e-gora-480.webp 480w, assets/cards/ryzu-e-gora.webp 638w" sizes="230px"><img class="hb1" src="assets/cards/ryzu-e-gora.jpg" alt="" width="638" height="1134" loading="lazy" decoding="async"></picture><picture><source media="(min-width:901px)" type="image/webp" srcset="assets/cards/andria-e-andrey-320.webp 320w, assets/cards/andria-e-andrey-480.webp 480w, assets/cards/andria-e-andrey.webp 638w" sizes="230px"><img class="hb2" src="assets/cards/andria-e-andrey.jpg" alt="" width="638" height="1134" loading="lazy" decoding="async"></picture></div>
     </div>
     <div class="hs-slide">
-      <img class="hs-art" src="assets/arte/maldita-caixa.webp" alt="" aria-hidden="true" loading="lazy"><div class="hs-shade"></div>
+      <img class="hs-art" src="assets/arte/maldita-caixa.webp" alt="" aria-hidden="true" width="532" height="632" loading="lazy" decoding="async"><div class="hs-shade"></div>
       <div class="hs-copy">
         <p class="badge static">Loja oficial</p>
         <h2 class="hs-title">BOOSTERS E<br><em>JOANO PARTY</em></h2>
         <p class="serif">Compre direto pelo site</p>
         <div class="cta-row"><a class="btn btn-red" href="loja.html">Ir para a loja</a></div>
       </div>
-      <div class="hs-prods"><img src="assets/produtos/super-pack.webp?v=2" alt="" loading="lazy"><img src="assets/produtos/joano-party.webp?v=2" alt="" loading="lazy"></div>
+      <div class="hs-prods">{product_picture_file('super-pack', '', sizes='(max-width: 900px) 38vw, 130px')}{product_picture_file('joano-party', '', sizes='(max-width: 900px) 38vw, 130px')}</div>
     </div>
     <div class="hs-slide">
-      <img class="hs-art" src="assets/arte/viola.webp" alt="" aria-hidden="true" loading="lazy"><div class="hs-shade"></div>
+      <img class="hs-art" src="assets/arte/viola.webp" alt="" aria-hidden="true" width="532" height="632" loading="lazy" decoding="async"><div class="hs-shade"></div>
       <div class="hs-copy">
         <p class="badge static">Comunidade</p>
         <h2 class="hs-title">JOGUE NAS<br><em>LOJAS PARCEIRAS</em></h2>
         <p class="serif">Ganhe cartas promocionais exclusivas</p>
         <div class="cta-row"><a class="btn btn-red" href="onde-jogar.html">Onde jogar</a><a class="btn btn-ghost" href="#como-jogar">Como jogar</a></div>
       </div>
-      <div class="hs-prods"><img src="assets/cards/toon-ryzu-copia.jpg" alt="" loading="lazy"><img src="assets/cards/toon-joano-teste-copia.jpg" alt="" loading="lazy"></div>
+      <div class="hs-prods">{card_picture('toon-ryzu-copia', '', lazy=True, sizes='(max-width: 900px) 38vw, 240px')}{card_picture('toon-joano-teste-copia', '', lazy=True, sizes='(max-width: 900px) 38vw, 240px')}</div>
     </div>
     <div class="hs-dots" role="tablist" aria-label="Escolher slide"><button role="tab" class="on" aria-label="Slide 1"></button><button role="tab" aria-label="Slide 2"></button><button role="tab" aria-label="Slide 3"></button></div>
   </div>
@@ -417,9 +840,7 @@ home = f'''
 
 <section id="como-jogar" class="section howto">
   <div class="ht-top">
-    <div class="ht-video" id="ht-video">
-      <div class="ht-ph"><b>Vídeo tutorial</b><span>Aprenda a jogar Joano em 3 minutos. Em breve aqui.</span></div>
-    </div>
+    {video_box}
     <ol class="ht-steps">{steps_html2}</ol>
   </div>
   <div class="ht-dice">
@@ -496,7 +917,7 @@ gsec = ''
 for i, (v, arqs) in enumerate(groups):
     t, tag = EXP_TITLES[v]
     exp_url = EXP_SLUGS[v]
-    lis = ''.join(f'<li class="g-card" data-tipo="{html.escape(by[a]["tipo"])}" data-q="{html.escape((by[a]["nome"] + " " + str(by[a]["categoria"] or "") + " " + str(by[a]["raca"] or "")).lower())}">{card_btn(a)}</li>' for a in arqs)
+    lis = ''.join(f'<li class="g-card" data-tipo="{html.escape(by[a]["tipo"])}" data-q="{html.escape((by[a]["nome"] + " " + str(by[a]["categoria"] or "") + " " + str(by[a]["raca"] or "")).lower())}">{card_btn(a, sizes="(max-width: 900px) 29vw, 12vw")}</li>' for a in arqs)
     title_link = f'<a href="{exp_url}">{t}</a>'
     gsec += f'<section class="section g-exp" id="g{i}">{sec_head(title_link, f"{tag} · {len(arqs)} cartas")}<p class="g-all"><a class="btn btn-ghost btn-sm" href="{exp_url}">Ver todas as {len(arqs)} cartas →</a></p><ul class="g-grid">{lis}</ul></section>\n'
 gal_tools = f'''<section class="section g-tools" id="anteriores">
@@ -528,15 +949,88 @@ def _pick(tipo, n):
         if c['tipo'] == tipo and c['versao'].startswith('Ver. 1.0') and c['arquivo'] not in out: out.append(c['arquivo'])
     return out
 _pers, _efe = _pick('Personagem', 10), _pick('Efeito', 10)
-DECKS = [{
-    'id': 'deck-experimental', 'nome': 'Deck Experimental', 'capa': _pers[0],
-    'criador': {'nome': 'Treinador da Comunidade', 'foto': 'assets/avatar-demo.svg'},
-    'resumo': 'Deck de exemplo para mostrar como as cartas são organizadas e apresentadas na plataforma.',
-    'descricao': 'Este é um deck experimental criado para demonstrar como as cartas podem ser organizadas e apresentadas na plataforma. A ideia é construir uma estratégia equilibrada, com personagens principais, cartas de apoio e recursos para manter o ritmo da partida.',
-    'cartas': [{'arquivo': a, 'qtd': 1} for a in _pers + _efe],
-    'categoria': 'Demonstração', 'estrategia': 'Equilibrado', 'formato': 'Partida rápida (20 cartas)',
-    'publicado': '2026-12-16', 'atualizado': '2026-12-16', 'status': 'demonstracao'}]
+
+def _copy_limit(c):
+    txt = ' '.join(str(c.get(k) or '') for k in ('efeito', 'habilidade', 'requisito'))
+    return 1 if re.search(r'somente uma c[óo]pia', txt, re.I) else 3
+
+def _example_cards(pool, total):
+    counts, order, remaining, i = {}, [], total, 0
+    while remaining > 0 and i < len(pool) * 6:
+        a = pool[i % len(pool)]; c = by[a]
+        lim = _copy_limit(c); cur = counts.get(a, 0)
+        if cur < lim:
+            q = min(lim - cur, remaining)
+            if a not in counts: order.append(a)
+            counts[a] = cur + q; remaining -= q
+        i += 1
+    return [{'arquivo': a, 'qtd': counts[a]} for a in order]
+
+_pool = list(dict.fromkeys(need))
+DECKS = [
+    {
+        'id': 'deck-experimental', 'nome': 'Deck Experimental', 'capa': _pers[0],
+        'criador': {'nome': 'Treinador da Comunidade', 'foto': 'assets/avatar-demo.svg'},
+        'resumo': 'Deck de exemplo para mostrar como as cartas são organizadas e apresentadas na plataforma.',
+        'descricao': 'Este é um deck experimental criado para demonstrar como as cartas podem ser organizadas e apresentadas na plataforma. A ideia é construir uma estratégia equilibrada, com personagens principais, cartas de apoio e recursos para manter o ritmo da partida.',
+        'cartas': [{'arquivo': a, 'qtd': 1} for a in _pers + _efe],
+        'categoria': 'Demonstração', 'estrategia': 'Equilibrado', 'formato': 'Partida rápida (20 cartas)', 'formatoNum': 20,
+        'publicado': '2026-11-24', 'atualizado': '2026-11-24', 'criadoEm': '2026-11-24T15:00:00.000Z',
+        'status': 'demonstracao', 'exemplo': True, 'ownerEmail': 'exemplo@joano.local', 'notaAutor': 4, 'usos': 143,
+        'resultados': '6 vitórias e 2 derrotas nos últimos eventos',
+        'avaliacoesExemplo': [4, 4, 5, 4, 4, 5, 3, 4]
+    },
+    {
+        'id': 'exemplo-natal-atropelador', 'nome': 'Natal Atropelador', 'capa': _pool[0],
+        'criador': {'nome': 'Treinadora Ana', 'foto': 'assets/avatar-demo.svg'},
+        'resumo': 'Agressivo de Natal: cartas baratas para abrir rápido e fechar com valor 3.',
+        'descricao': 'Começo com cartas de valor baixo, seguro o campo com efeitos e fecho com os guerreiros de valor 3 do Natal.',
+        'cartas': _example_cards(_pool[1:] + _pool[:1], 20),
+        'categoria': 'Comunidade', 'estrategia': 'Agressivo', 'formato': 'Partida rápida (20 cartas)', 'formatoNum': 20,
+        'publicado': '2026-12-14', 'atualizado': '2026-12-14', 'criadoEm': '2026-12-14T18:30:00.000Z',
+        'status': 'demonstracao', 'exemplo': True, 'ownerEmail': 'ana@exemplo.local', 'notaAutor': 5, 'usos': 312,
+        'resultados': '12 vitórias e 3 derrotas no campeonato de Natal',
+        'avaliacoesExemplo': [5, 5, 5, 4, 5, 5, 4, 5, 5, 4]
+    },
+    {
+        'id': 'exemplo-longa-caixa', 'nome': 'Longa da Caixa', 'capa': _pool[12],
+        'criador': {'nome': 'Bia Belém', 'foto': 'assets/avatar-demo.svg'},
+        'resumo': 'Controle de 50 cartas para partidas longas, com respostas e efeitos de durar.',
+        'descricao': 'Plano de controle: troco cartas até dominar o tabuleiro e vencer por pontos com os guerreiros de maior valor.',
+        'cartas': _example_cards(_pool[10:] + _pool[:10], 50),
+        'categoria': 'Comunidade', 'estrategia': 'Controle', 'formato': 'Partida longa (50 cartas)', 'formatoNum': 50,
+        'publicado': '2026-12-16', 'atualizado': '2026-12-16', 'criadoEm': '2026-12-16T12:00:00.000Z',
+        'status': 'demonstracao', 'exemplo': True, 'ownerEmail': 'bia@exemplo.local', 'notaAutor': 4, 'usos': 98,
+        'resultados': '4 vitórias e 4 derrotas em partidas longas',
+        'avaliacoesExemplo': [4, 5, 4, 4, 3, 5, 4, 4, 5, 4, 4]
+    },
+    {
+        'id': 'exemplo-corujao-combo', 'nome': 'Corujão Geek — Teste', 'capa': _pool[22],
+        'criador': {'nome': 'Léo Corujão', 'foto': 'assets/avatar-demo.svg'},
+        'resumo': 'Combo de efeitos para testar em eventos da comunidade.',
+        'descricao': 'Lista experimental para testar combos de efeitos e guardar cartas para a rodada certa.',
+        'cartas': _example_cards(_pool[20:] + _pool[:20], 20),
+        'categoria': 'Comunidade', 'estrategia': 'Combo', 'formato': 'Partida rápida (20 cartas)', 'formatoNum': 20,
+        'publicado': '2026-12-08', 'atualizado': '2026-12-08', 'criadoEm': '2026-12-08T20:00:00.000Z',
+        'status': 'demonstracao', 'exemplo': True, 'ownerEmail': 'leo@exemplo.local', 'notaAutor': 4, 'usos': 75,
+        'resultados': '3 vitórias e 5 derrotas',
+        'avaliacoesExemplo': [4, 4, 3, 4, 4, 5, 3, 4, 4]
+    },
+    {
+        'id': 'exemplo-sem-magicas', 'nome': 'Sem Mágicas', 'capa': _pool[30],
+        'criador': {'nome': 'Carlos Temático', 'foto': 'assets/avatar-demo.svg'},
+        'resumo': 'Temático de guerreiros: sem cartas mágicas, só personagens e armas simples.',
+        'descricao': 'Deck para ensinar iniciantes: só personagens e armas, com explicações curtas de cada escolha.',
+        'cartas': _example_cards(_pool[28:] + _pool[:28], 20),
+        'categoria': 'Comunidade', 'estrategia': 'Temático', 'formato': 'Partida rápida (20 cartas)', 'formatoNum': 20,
+        'publicado': '2026-12-11', 'atualizado': '2026-12-11', 'criadoEm': '2026-12-11T16:00:00.000Z',
+        'status': 'demonstracao', 'exemplo': True, 'ownerEmail': 'carlos@exemplo.local', 'notaAutor': 5, 'usos': 76,
+        'resultados': '7 vitórias e 1 derrota',
+        'avaliacoesExemplo': [5, 5, 4, 5, 5, 4, 5]
+    },
+]
 open(S + '/js/decks.js', 'w').write('window.DECKS = ' + json.dumps(DECKS, ensure_ascii=False) + ';\n')
+_stars_btns = ''.join(f'<button type="button" data-star="{i}" aria-label="{i} estrela{"s" if i > 1 else ""}">★</button>' for i in range(1, 6))
 decks = f'''
 <section class="page-hero compact">
   <div class="ink ink-a"></div>
@@ -544,21 +1038,36 @@ decks = f'''
   <p class="tagline big">Descubra estratégias, conheça os decks que estão em destaque e compartilhe suas combinações com a comunidade.</p>
 </section>
 <section class="section dk-start">
+  <div class="dk-reg-cta">
+    <div class="dk-reg-copy">
+      <p class="tagline">Sua vez</p>
+      <h2>REGISTRE O SEU DECK</h2>
+      <p>Monte a lista que você anda jogando, dê sua nota de desempenho e receba avaliações da comunidade. Todos os decks são públicos.</p>
+    </div>
+    <button class="btn btn-red dk-reg-btn" id="dk-register-btn" type="button">REGISTRE O SEU DECK →</button>
+  </div>
+  <div class="dk-user-line" id="dk-user-line"></div>
   <div class="dk-banner"><div><b>Novo por aqui? Monte seu primeiro deck passo a passo</b><span>Só cartas simples. Leva poucos minutos.</span></div><a class="btn btn-red" href="como-jogar.html#monte">Montar meu deck →</a></div>
   <div class="dk-tabs" id="dk-tabs" role="group" aria-label="Estratégia"></div>
 </section>
+<div id="dk-list-view">
 <section class="section g-tools">
   <div class="g-bar dk-bar">
     <input id="dk-q" type="search" placeholder="Buscar deck ou criador…" aria-label="Buscar deck">
-    <select id="dk-sort" aria-label="Ordenar"><option value="recentes">Mais recentes</option><option disabled>Mais populares (em breve, com dados reais)</option><option disabled>Mais utilizados (em breve, com dados reais)</option></select>
-    <select id="dk-f-cat" aria-label="Categoria"><option value="">Categoria: todas</option></select>
+    <select id="dk-sort" aria-label="Ordenar">
+      <option value="rating">Mais bem avaliados</option>
+      <option value="recent">Mais recentes</option>
+      <option value="uses">Mais usados</option>
+    </select>
     <select id="dk-f-est" aria-label="Estratégia"><option value="">Estratégia: todas</option></select>
-    <select id="dk-f-fmt" aria-label="Formato de jogo"><option value="">Formato: todos</option></select>
+    <select id="dk-f-fmt" aria-label="Formato de jogo"><option value="">Formato: todos</option><option value="20">Simplificado (20 cartas)</option><option value="50">Longa (50 cartas)</option></select>
   </div>
   <p class="meta" id="dk-count"></p>
-  <p class="meta">Quer ver o seu deck aqui? Em breve a comunidade poderá enviar listas, com foto de perfil e explicação da estratégia, para aprovação antes de publicar.</p>
+  <p class="meta dk-store-note" id="dk-store-note"></p>
 </section>
 <section class="section"><ul class="dk-grid" id="dk-grid"></ul></section>
+</div>
+<section class="section dk-detail" id="dk-detail-view" hidden></section>
 <section class="section dk-rules">
   <details class="rules">
     <summary>Como montar um deck de 20 cartas <small>regras oficiais</small></summary>
@@ -574,20 +1083,194 @@ decks = f'''
   </details>
 </section>
 
+<div class="dk-modal" id="dk-auth-modal" hidden>
+  <div class="dk-modal-bg" data-dk-close="auth"></div>
+  <div class="dk-modal-box dk-gate-box" role="dialog" aria-modal="true" aria-labelledby="dk-gate-title">
+    <button class="dk-modal-x" type="button" data-dk-close="auth" aria-label="Fechar">×</button>
+    <div id="dk-gate-view">
+      <p class="ca-eyebrow">Comunidade</p>
+      <h2 class="dk-modal-title" id="dk-gate-title">Entre para registrar seu deck</h2>
+      <p class="dk-modal-sub" id="dk-gate-sub">Use a mesma conta do site: Google ou e-mail e senha (o login é sempre o e-mail). Para postar e avaliar você precisa de e-mail verificado e perfil completo (nome + foto).</p>
+      <div class="ca-google-area dk-google-area">
+        <div id="dk-google-btn" class="ca-google-btn" hidden></div>
+        <button class="btn btn-google ca-google-disabled" id="dk-google-disabled" type="button"><span class="ca-gmark" aria-hidden="true">G</span> Entrar com Google</button>
+        <p class="ca-google-note" id="dk-google-note" role="status" hidden></p>
+      </div>
+      <div class="ca-or"><span>ou entre com e-mail e senha</span></div>
+      <form class="form dk-auth-form" id="dk-login-form" novalidate>
+        <label>E-mail<input name="email" type="email" required autocomplete="email" placeholder="voce@email.com"></label>
+        <label>Senha<input name="senha" type="password" required autocomplete="current-password" placeholder="Sua senha"></label>
+        <p class="err" id="dk-login-msg" role="alert"></p>
+        <button class="btn btn-red wide" type="submit">Entrar com e-mail e senha</button>
+      </form>
+      <div class="auth-links">
+        <button class="link" type="button" id="dk-show-create">Criar conta</button>
+        <span aria-hidden="true">·</span>
+        <a href="entrar.html#esqueci">Esqueci minha senha</a>
+      </div>
+      <p class="fine dk-gate-note" id="dk-gate-note">O e-mail é o seu login. Você precisa de e-mail confirmado e perfil completo (nome e foto) para postar e avaliar.</p>
+    </div>
+    <div id="dk-gate-create" hidden>
+      <p class="ca-eyebrow">Criar conta</p>
+      <h2 class="dk-modal-title">Crie sua conta para publicar</h2>
+      <p class="dk-modal-sub" id="dk-create-sub">O e-mail é o seu login. Use uma senha de 8 caracteres ou mais. Enviaremos um link para você confirmar o e-mail.</p>
+      <form class="form dk-auth-form" id="dk-create-form" novalidate>
+        <label>Nome e sobrenome<input name="nome" required autocomplete="name" placeholder="Ana Lima"></label>
+        <label>E-mail<input name="email" type="email" required autocomplete="email" placeholder="voce@email.com"></label>
+        <div class="pw-group">
+          <label>Senha<input name="senha" type="password" data-pw-strength required minlength="8" autocomplete="new-password" placeholder="Mínimo de 8 caracteres"></label>
+          <div class="pw-meter" aria-hidden="true"><i></i></div>
+          <small class="pw-strength">Mínimo de 8 caracteres.</small>
+        </div>
+        <label>Repita a senha<input name="senha2" type="password" required minlength="8" autocomplete="new-password" placeholder="Repita a senha"></label>
+        <p class="err" id="dk-create-msg" role="alert"></p>
+        <button class="btn btn-red wide" type="submit">Criar conta e continuar</button>
+      </form>
+      <div class="auth-links"><button class="link" type="button" id="dk-show-login">Já tenho conta</button></div>
+    </div>
+  </div>
+</div>
 
+<div class="dk-modal" id="dk-verify-modal" hidden>
+  <div class="dk-modal-bg" data-dk-close="verify"></div>
+  <div class="dk-modal-box dk-gate-box" role="dialog" aria-modal="true" aria-labelledby="dk-verify-title">
+    <button class="dk-modal-x" type="button" data-dk-close="verify" aria-label="Fechar">×</button>
+    <p class="ca-eyebrow">Confirme seu e-mail</p>
+    <h2 class="dk-modal-title" id="dk-verify-title">Confirme seu e-mail para continuar</h2>
+    <p class="dk-modal-sub" id="dk-verify-sub">Para postar um deck e avaliar decks da comunidade você precisa confirmar seu e-mail.</p>
+    <div class="dk-sim" id="dk-verify-sim" hidden>
+      <p><b>SIMULAÇÃO — modo local (sem backend)</b></p>
+      <p>Não há envio real de e-mail. Seu código de confirmação é <code id="dk-verify-code">------</code>. Digite o código abaixo para simular o clique no link de confirmação.</p>
+    </div>
+    <div id="dk-verify-local" hidden>
+      <form class="form dk-auth-form" id="dk-verify-form" novalidate>
+        <label>Código de confirmação (SIMULAÇÃO)<input name="codigo" id="dk-verify-input" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6 dígitos"></label>
+        <button class="btn btn-red wide" type="submit" id="dk-verify-confirm">Confirmar e-mail</button>
+      </form>
+      <div class="auth-links"><button class="link" type="button" id="dk-verify-resend">Reenviar código (SIMULAÇÃO)</button></div>
+    </div>
+    <div id="dk-verify-remote" hidden>
+      <div class="row">
+        <button class="btn btn-red btn-sm" type="button" id="dk-verify-resend-remote">Reenviar e-mail de confirmação</button>
+        <button class="btn btn-ghost btn-sm" type="button" id="dk-verify-refresh">Já confirmei, atualizar</button>
+      </div>
+      <div class="auth-links"><button class="link" type="button" id="dk-verify-login">Já confirmei — entrar</button></div>
+    </div>
+    <p class="form-status" id="dk-verify-msg" role="status" aria-live="polite"></p>
+    <div class="auth-links"><button class="link" type="button" id="dk-verify-logout">Sair desta conta</button></div>
+  </div>
+</div>
+
+<div class="dk-modal" id="dk-profile-modal" hidden>
+  <div class="dk-modal-bg" data-dk-close="profile"></div>
+  <div class="dk-modal-box dk-gate-box" role="dialog" aria-modal="true" aria-labelledby="dk-profile-title">
+    <button class="dk-modal-x" type="button" data-dk-close="profile" aria-label="Fechar">×</button>
+    <p class="ca-eyebrow">Complete seu perfil</p>
+    <h2 class="dk-modal-title" id="dk-profile-title">Complete seu perfil</h2>
+    <p class="dk-modal-sub">Para postar decks e avaliar, informe seu nome de exibição e envie uma foto de perfil (obrigatórios). A foto é validada (JPEG, PNG ou WebP, até 2 MB) e redimensionada para 256×256 antes do envio.</p>
+    <form class="form dk-auth-form" id="dk-profile-form" novalidate>
+      <label>Nome de exibição<input name="display_name" id="dk-profile-name" maxlength="60" required autocomplete="name" placeholder="Como você aparece na comunidade"></label>
+      <label>Foto de perfil<input type="file" name="foto" id="dk-avatar-file" accept="image/jpeg,image/png,image/webp" required></label>
+      <small class="meta">JPEG, PNG ou WebP · até 2 MB · redimensionada para 256×256.</small>
+      <div class="dk-avatar-preview-wrap"><img id="dk-avatar-preview" class="dk-avatar-preview" alt="Prévia da foto de perfil" hidden width="96" height="96"></div>
+      <p class="err" id="dk-avatar-msg" role="alert"></p>
+      <p class="err" id="dk-profile-msg" role="alert"></p>
+      <div class="form-actions">
+        <button class="btn btn-red" type="submit" id="dk-profile-save">Salvar perfil e continuar</button>
+      </div>
+    </form>
+    <div class="auth-links"><button class="link" type="button" id="dk-profile-logout">Sair desta conta</button></div>
+  </div>
+</div>
+
+<div class="dk-modal" id="dk-form-modal" hidden>
+  <div class="dk-modal-bg" data-dk-close="form"></div>
+  <div class="dk-modal-box dk-form-box" role="dialog" aria-modal="true" aria-labelledby="dk-form-title">
+    <button class="dk-modal-x" type="button" data-dk-close="form" aria-label="Fechar">×</button>
+    <p class="ca-eyebrow">Registrar deck</p>
+    <h2 class="dk-modal-title" id="dk-form-title">Monte o deck que você anda jogando</h2>
+    <p class="dk-modal-sub">Todos os decks são públicos. Escolha as cartas, ajuste as cópias e dê sua nota de desempenho. Todos os campos e requisitos da conta são obrigatórios.</p>
+    <div class="dk-req-panel" id="dk-form-account-req">
+      <p class="dk-req-title">Requisitos da conta para publicar</p>
+      <div id="dk-form-account-checklist"></div>
+      <div class="dk-req-actions" id="dk-form-account-actions">
+        <button type="button" class="btn btn-ghost btn-sm" data-dk-open="verify" id="dk-form-open-verify">Confirmar e-mail</button>
+        <button type="button" class="btn btn-ghost btn-sm" data-dk-open="profile" id="dk-form-open-profile">Completar perfil</button>
+      </div>
+    </div>
+    <form class="form dk-deck-form" id="dk-deck-form" novalidate>
+      <div class="dk-form-grid">
+        <label>Nome do deck<input name="nome" id="dk-deck-name" maxlength="60" required placeholder="Ex.: Meu deck de Natal" autocomplete="off"></label>
+        <div class="field">
+          <label for="dk-deck-strategy">Estratégia / descrição curta</label>
+          <textarea class="input" id="dk-deck-strategy" name="estrategia" maxlength="180" required placeholder="Ex.: seguro o início e fecho com guerreiros de valor 3."></textarea>
+          <small id="dk-strategy-count">0/180 caracteres</small>
+        </div>
+        <div class="field">
+          <span class="label">Formato</span>
+          <div class="segmented" role="radiogroup" aria-label="Formato do deck">
+            <label><input type="radio" name="formato" value="20" checked> Simplificado · 20 cartas</label>
+            <label><input type="radio" name="formato" value="50"> Longa · 50 cartas</label>
+          </div>
+        </div>
+      </div>
+      <div class="dk-builder">
+        <div class="dk-builder-head">
+          <div><div class="sec-title">Cartas do deck</div><p class="help">Até 3 cópias por carta (ou 1 quando a carta disser “Somente uma cópia”).</p></div>
+          <span class="counter" id="dk-deck-counter" role="status" aria-live="polite"><strong id="dk-deck-count">0</strong>/<span id="dk-deck-target">20</span> cartas</span>
+        </div>
+        <div class="dk-builder-tools">
+          <input class="input" id="dk-card-search" type="search" placeholder="Buscar carta pelo nome…" aria-label="Buscar carta pelo nome">
+          <select class="input" id="dk-card-exp" aria-label="Filtrar por expansão"><option value="">Expansão: todas</option></select>
+          <select class="input" id="dk-card-type" aria-label="Filtrar por tipo"><option value="">Tipo: todos</option><option value="Personagem">Personagem</option><option value="Efeito">Efeito</option></select>
+        </div>
+        <ul class="dk-builder-list" id="dk-builder-list"></ul>
+        <p class="dk-builder-msg" id="dk-builder-msg" role="status" aria-live="polite">Use +/− para montar o deck.</p>
+      </div>
+      <div class="dk-rating-field">
+        <p class="h4">Quão bem esse deck está performando para você?</p>
+        <p class="help">Sua nota de autor aparece separada da média da comunidade (que considera só as avaliações dos outros).</p>
+        <div class="row">
+          <div class="stars" id="dk-author-stars" role="group" aria-label="Sua nota de 1 a 5 estrelas">{_stars_btns}</div>
+          <span class="rating-read" id="dk-author-rating-read">Sua nota: —</span>
+        </div>
+      </div>
+      <label>Resultados recentes (opcional)<input name="resultados" id="dk-results" maxlength="120" placeholder="Ex.: 6 vitórias e 2 derrotas nos últimos eventos"></label>
+      <div class="dk-req-panel" id="dk-deck-req">
+        <p class="dk-req-title">Checklist do deck (todos os campos são obrigatórios)</p>
+        <ul class="dk-req-list" id="dk-deck-checklist"></ul>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-red" type="submit" id="dk-publish-btn" disabled>Publicar deck</button>
+        <button class="btn btn-ghost" type="button" data-dk-close="form">Cancelar</button>
+      </div>
+      <p class="form-status" id="dk-publish-status" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+</div>
 '''
 
 deck_page = f'''<div id="dv"><div class="dv-wrap"><p class="lead">Carregando deck…</p></div></div>
 '''
+decks_meta = '''
+<section class="page-hero compact">
+  <div class="ink ink-a"></div>
+  <h1>PAINEL DO META</h1>
+  <p class="tagline big">Uso interno da equipe Joano · dados agregados dos decks da comunidade.</p>
+</section>
+<section class="section dkmeta">
+  <div id="dkmeta-root"><p class="lead">Carregando painel do meta…</p></div>
+</section>
+'''
 
 # ------------------------------------------------------------- EXPANSÃO
-nat_html = ''.join(f'<li class="reveal">{card_btn(a)}<h3>{html.escape(by[a]["nome"])}</h3>'
+nat_html = ''.join(f'<li class="reveal">{card_btn(a, sizes="(max-width: 900px) 66vw, (max-width: 1500px) 12vw, 210px")}<h3>{html.escape(by[a]["nome"])}</h3>'
                    f'<p class="meta">{html.escape(str(by[a]["categoria"] or by[a]["raca"] or ""))}'
                    f'{" · valor " + str(by[a]["valor"]) if by[a]["tipo"] == "Personagem" and by[a]["valor"] is not None else ""}</p></li>'
                    for a in NATAL)
 expansao = f'''
 <section class="exp-cover">
-  <img class="exp-art" src="assets/arte/grande-cristal.webp" alt="" aria-hidden="true"><div class="exp-shade"></div>
+  <img class="exp-art" src="assets/arte/grande-cristal.webp" alt="" aria-hidden="true" width="532" height="632" fetchpriority="high" decoding="async"><div class="exp-shade"></div>
   <div class="exp-copy">
     <p class="badge static">Expansão atual · Natal 2026</p>
     <h1>JOANO ESPECIAL DE NATAL</h1>
@@ -620,7 +1303,7 @@ def promo_note(a):
 
 PSTORE = {'toon-ryzu-copia': 'heyheropokestore', 'toon-cao-bola-teste': 'supracards_', 'toon-joano-teste-copia': 'hitlegendsbelem'}
 PNAMES = {'heyheropokestore': 'Hey! Hero Geek Store', 'supracards_': 'Supra Cards', 'hitlegendsbelem': 'Hit Legends'}
-promo_html = ''.join(f'<li class="reveal" data-store="{PSTORE.get(a, "")}">{card_btn(a)}<h3>{html.escape(by[a]["nome"])}</h3><p class="meta">{promo_note(a)}</p></li>'
+promo_html = ''.join(f'<li class="reveal" data-store="{PSTORE.get(a, "")}">{card_btn(a, sizes="(max-width: 900px) 35vw, (max-width: 1500px) 13vw, 230px")}<h3>{html.escape(by[a]["nome"])}</h3><p class="meta">{promo_note(a)}</p></li>'
                      for a in PROMO)
 def brl_pt(v):
     return ('R$ %.2f' % v).replace('.', ',')
@@ -663,7 +1346,7 @@ open(S + '/js/products.js', 'w').write('window.PRODUCTS = ' + json.dumps(PRODUCT
 
 # T7: cards dos produtos renderizados já no HTML (mesmo markup de shop.js)
 product_cards_html = ''.join(
-    f'<li class="product tx" id="{p["id"]}"><a class="p-img" href="#"><img src="{p["img"]}" alt="{html.escape(p["nome"], quote=True)}" loading="lazy" width="1000" height="1000"></a>'
+    f'<li class="product tx" id="{p["id"]}"><a class="p-img" href="#">{product_picture(p, html.escape(p["nome"], quote=True), sizes="(max-width: 700px) 42vw, (max-width: 1000px) 30vw, 280px")}</a>'
     f'<div class="tx-body"><span class="badge static tx-cat">{html.escape(p["cat"])}</span><h3>{html.escape(p["nome"])}</h3><p>{html.escape(p["desc"])}</p>'
     f'<div class="tx-foot"><b>{brl_pt(p["preco"])}</b><button class="btn btn-red tx-add" data-add="{p["id"]}" aria-label="Adicionar {html.escape(p["nome"], quote=True)} ao pedido">Adicionar</button></div></div></li>'
     for p in PRODUCTS
@@ -677,14 +1360,15 @@ def ecom_hero(t, tag=None):
 loja = ecom_hero('LOJA JOANO TCG', 'Boosters, Pack Box e Joano Party. Pedido confirmado pelo WhatsApp.') + f'''
 <nav class="loja-tabs" aria-label="Seções da loja"><a href="#loja-start" class="on">Comprar online</a><a href="#lojas-parceiras">Lojas parceiras</a></nav>
 <section class="section loja-start" id="loja-start">
+  <h2 class="sr-only">Produtos em destaque</h2>
   <div class="ls-box" id="mais-vendido">
     <div class="ls-copy"><p class="badge static">Mais vendido</p><h3>{PRODUCTS[2]['nome']}</h3><p>{PRODUCTS[2]['desc']}</p><b class="ls-price">R$ {PRODUCTS[2]['preco']:.2f}</b>
       <div class="cta-row"><button class="btn btn-red" type="button" data-add="{PRODUCTS[2]['id']}">Adicionar ao pedido</button><a class="btn btn-ghost" href="#produtos">Ver detalhes</a></div></div>
-    <img class="ls-img" src="{PRODUCTS[2]['img']}" alt="{PRODUCTS[2]['nome']}" width="1000" height="1000">
+    {product_picture(PRODUCTS[2], html.escape(PRODUCTS[2]['nome'], quote=True), cls='ls-img', sizes='(max-width: 900px) 210px, 420px', lazy=False, priority=True)}
   </div>
 </section>
 <section class="section shop-sec" id="produtos">
-  <div class="shop-chips" id="shop-chips" role="tablist" aria-label="Categorias"></div>
+  <div class="shop-chips" id="shop-chips" role="group" aria-label="Categorias"></div>
   <ul class="product-grid" id="shop-grid">{product_cards_html}</ul>
   <p class="fine note">Valores sujeitos a alteração; o pedido é confirmado pelo WhatsApp, onde combinamos o pagamento.</p>
   <div class="cta-row"><a class="btn btn-red" href="carrinho.html">Ver meu pedido</a></div>
@@ -715,7 +1399,8 @@ carrinho = ecom_hero('SEU PEDIDO') + '''
     </form>
     <p class="meta" id="frete-msg" role="status"></p>
     <ul class="ec-frete-opcoes" id="frete-opcoes" aria-label="Opções de frete"></ul>
-    <p class="fine">Valores estimados de PAC e SEDEX conforme o CEP e o peso do pedido.</p>
+    <p class="fine frete-origem">Enviado de Belém-PA · Origem: Pedreira, Belém/PA · CEP <span data-origem-cep></span></p>
+    <p class="fine">Valores estimados de PAC e SEDEX conforme a região de destino, o CEP e o peso do pedido.</p>
   </div>
   <h2 class="sub">Quer adicionar mais alguma coisa?</h2>
   <ul class="strip" id="upsell"></ul>
@@ -741,6 +1426,7 @@ checkout = ecom_hero('FINALIZAR PEDIDO') + '''
       <div class="ec-frete" id="co-frete">
         <p class="meta" id="co-frete-msg" role="status">Escolha o endereço de entrega para calcular o frete.</p>
         <ul class="ec-frete-opcoes" id="co-frete-opcoes" aria-label="Opções de frete"></ul>
+        <p class="fine frete-origem">Enviado de Belém-PA · Origem: Pedreira, Belém/PA · CEP <span data-origem-cep></span></p>
       </div>
       <h2 class="sub">Pagamento</h2>
       <p class="lead small">O pagamento é combinado pelo WhatsApp depois de finalizar. Seu pedido fica reservado por 24 horas.</p>
@@ -767,34 +1453,58 @@ entrar = '''
         <li><i>✉</i><div><b>Reserva de 24 horas</b><span>A compra fica reservada enquanto se fecha no WhatsApp.</span></div></li>
         <li><i>❄</i><div><b>Novas coleções</b><span>Veja primeiro o que chega, como o Joano Especial de Natal.</span></div></li>
       </ul>
+      <p class="auth-limite fine">Conta local: sem backend, seus dados e o hash da senha ficam somente neste navegador/dispositivo.</p>
     </div>
     <div class="auth-main">
       <div id="panel-login">
         <h2>ACESSAR MINHA CONTA</h2>
+        <div class="auth-google-area ca-google-area">
+          <div id="google-btn" class="ca-google-btn" hidden></div>
+          <button class="btn btn-google ca-google-disabled" id="google-disabled" type="button" disabled><span class="ca-gmark" aria-hidden="true">G</span> Entrar com Google</button>
+          <p class="ca-google-note" id="google-note" role="status" hidden>login Google ainda não configurado</p>
+        </div>
+        <div class="or"><span>ou entre com e-mail e senha</span></div>
         <form class="form" id="form-login" novalidate>
-          <label>E-mail<input name="email" type="email" required autocomplete="email"></label>
-          <label>Senha<input name="senha" type="password" required autocomplete="current-password"></label>
+          <label>E-mail<input name="email" type="email" required autocomplete="email" placeholder="voce@email.com"></label>
+          <label>Senha<input name="senha" type="password" required autocomplete="current-password" placeholder="Sua senha"></label>
           <p class="err" id="login-msg" role="alert"></p>
-          <button class="btn btn-red wide" type="submit">Entrar</button>
+          <button class="btn btn-red wide" type="submit">Entrar com e-mail e senha</button>
         </form>
-        <p class="or"><span>ou</span></p>
-        <button class="btn btn-ghost wide" data-show="criar" type="button">Criar uma conta</button>
+        <div class="auth-links">
+          <button class="link" data-show="criar" type="button">Criar conta</button>
+          <span aria-hidden="true">·</span>
+          <button class="link" data-show="esqueci" type="button">Esqueci minha senha</button>
+        </div>
+        <p class="fine center-t">O login normal é sempre o <b>e-mail</b> (não existe nome de usuário separado).</p>
       </div>
       <div id="panel-criar" hidden>
         <h2>CRIAR MINHA CONTA</h2>
         <form class="form" id="form-criar" novalidate>
-          <label>E-mail<input name="email" type="email" required autocomplete="email"></label>
-          <label>Senha<input name="senha" type="password" required autocomplete="new-password"><small>Ao menos 8 caracteres.</small></label>
-          <label>Repita a senha<input name="senha2" type="password" required autocomplete="new-password"></label>
           <label>Nome e sobrenome<input name="nome" placeholder="Ana Lima" required autocomplete="name"></label>
-          <label>Telefone com DDD<input name="tel" data-mask="tel" inputmode="tel" placeholder="(11) 91234-5678" required autocomplete="tel"><small>É por ele que a loja confirma os seus pedidos.</small></label>
-          <label>CPF<input name="cpf" data-mask="cpf" inputmode="numeric" placeholder="000.000.000-00" required><small>Vai na etiqueta de envio e no pagamento. É pedido uma vez só.</small></label>
+          <label>E-mail<input name="email" type="email" required autocomplete="email" placeholder="voce@email.com"><small>O e-mail (em minúsculas) é o identificador da conta.</small></label>
+          <div class="pw-group">
+            <label>Senha<input name="senha" type="password" data-pw-strength required minlength="8" autocomplete="new-password" placeholder="Mínimo de 8 caracteres"></label>
+            <div class="pw-meter" aria-hidden="true"><i></i></div>
+            <small class="pw-strength" role="status" aria-live="polite">Mínimo de 8 caracteres. Use letras, números e símbolos para ficar mais forte.</small>
+          </div>
+          <label>Repita a senha<input name="senha2" type="password" required minlength="8" autocomplete="new-password" placeholder="Repita a senha"></label>
+          <label>Telefone com DDD<input name="tel" data-mask="tel" inputmode="tel" placeholder="(91) 98888-0000" required autocomplete="tel"><small>É por ele que a loja confirma os seus pedidos.</small></label>
+          <label>CPF (opcional)<input name="cpf" data-mask="cpf" inputmode="numeric" placeholder="000.000.000-00" autocomplete="off"><small>Opcional — usado apenas para nota fiscal.</small></label>
           <button class="btn btn-red wide" type="submit">Criar conta</button>
         </form>
-        <p class="or"><span>ou</span></p>
-        <button class="btn btn-ghost wide" data-show="login" type="button">Já tenho conta</button>
+        <div class="auth-links"><span class="fine">Já tem conta?</span> <button class="link" data-show="login" type="button">Entrar</button></div>
+        <p class="fine center-t">O e-mail é o seu login. Sua senha é protegida e nunca fica visível para ninguém, nem para nós.</p>
       </div>
-      <p class="fine center-t">Seus dados ficam salvos apenas neste navegador e não são compartilhados.</p>
+      <div id="panel-esqueci" hidden>
+        <h2>ESQUECI MINHA SENHA</h2>
+        <div class="auth-forgot-note">
+          <p><b>Limitação do site estático:</b> ainda não há backend nem envio de e-mails, então não é possível mandar um link de redefinição de senha.</p>
+          <p>A senha fica salva somente como hash neste navegador/dispositivo. Se você já entrou com Google usando este e-mail, toque em <b>Entrar com Google</b> e crie uma nova senha no passo “Crie uma senha para também entrar pelo e-mail”.</p>
+          <p>Se a conta foi criada só com e-mail e senha e você esqueceu a senha, crie outra conta com outro e-mail ou continue como visitante na página Minha conta.</p>
+        </div>
+        <div class="auth-links"><button class="link" data-show="login" type="button">← Voltar para entrar</button> <span aria-hidden="true">·</span> <button class="link" data-show="criar" type="button">Criar conta</button></div>
+      </div>
+      <p class="fine center-t">Conta local: sem backend, os dados ficam salvos apenas neste navegador e não são compartilhados entre dispositivos.</p>
     </div>
   </div>
 </section>
@@ -808,13 +1518,21 @@ conta = ecom_hero('MINHA CONTA') + '''
     <div class="ca-guest-box">
       <p class="ca-eyebrow">Minha conta</p>
       <h2 class="ca-guest-title">Entre para acompanhar seus pedidos</h2>
-      <p class="ca-guest-sub">Entre com o Google para preencher foto, nome e e-mail automaticamente, ou continue como visitante e cadastre seus dados manualmente.</p>
+      <p class="ca-guest-sub">Entre com o Google, com e-mail e senha, ou continue como visitante e cadastre seus dados manualmente.</p>
       <div class="ca-google-area">
         <div id="google-btn" class="ca-google-btn" hidden></div>
         <button class="btn btn-google ca-google-disabled" id="google-disabled" type="button" disabled><span class="ca-gmark" aria-hidden="true">G</span> Entrar com Google</button>
         <p class="ca-google-note" id="google-note" role="status" hidden>login Google ainda não configurado</p>
       </div>
-      <div class="ca-or"><span>ou</span></div>
+      <div class="ca-or"><span>ou entre com e-mail e senha</span></div>
+      <form class="form ca-login-form" id="conta-login-form" novalidate>
+        <label>E-mail<input name="email" type="email" required autocomplete="email" placeholder="voce@email.com"></label>
+        <label>Senha<input name="senha" type="password" required autocomplete="current-password" placeholder="Sua senha"></label>
+        <p class="err" id="conta-login-msg" role="alert"></p>
+        <button class="btn btn-red wide" type="submit">Entrar com e-mail e senha</button>
+      </form>
+      <div class="ca-login-links"><a href="entrar.html#criar">Criar conta</a> · <a href="entrar.html#esqueci">Esqueci minha senha</a></div>
+      <div class="ca-or ca-login-sep"><span>ou</span></div>
       <div class="ca-guest-actions">
         <button class="btn btn-red wide" id="conta-visitante" type="button" aria-expanded="false" aria-controls="conta-visitante-form">Continuar como visitante</button>
         <p class="fine">Cadastro manual com nome, e-mail, telefone e CPF opcional. Seus dados ficam salvos apenas neste navegador e não são compartilhados.</p>
@@ -969,7 +1687,7 @@ def partner_card(n, h, a, d):
     wa_btn = f'<a class="btn btn-ghost btn-sm" href="https://wa.me/{wa}" target="_blank" rel="noopener">WhatsApp</a>' if wa else ''
     return (
         f'<li class="parceira-card">'
-        f'<div class="parceira-head"><img class="parceira-logo" src="assets/lojas/{h}.jpg" alt="" width="52" height="52" loading="lazy">'
+        f'<div class="parceira-head"><img class="parceira-logo" src="assets/lojas/{h}.webp" alt="" width="52" height="52" loading="lazy">'
         f'<h3>{html.escape(n)}</h3></div>'
         f'<address>{html.escape(a)}</address>'
         f'<p>{html.escape(d)}</p>'
@@ -988,21 +1706,21 @@ lojas_html = f'''
 </section>
 '''
 loja = loja.replace('@@LOJAS_PARCEIRAS@@', lojas_html)
-st_html = ''.join(f'<li class="store sl" data-i="{i}" tabindex="0" role="button" aria-label="Ver {html.escape(n)} no mapa"><img class="gc-logo" src="assets/lojas/{h}.jpg" alt="" width="34" height="34" loading="lazy"><b>{n}</b><span class="sl-go" aria-hidden="true">⌖</span></li>' for i, (n, h, a, d) in enumerate(STORES))
+st_html = ''.join(f'<li class="store sl" data-i="{i}" tabindex="0" role="button" aria-label="Ver {html.escape(n)} no mapa"><img class="gc-logo" src="assets/lojas/{h}.webp" alt="" width="34" height="34" loading="lazy"><b>{n}</b><span class="sl-go" aria-hidden="true">⌖</span></li>' for i, (n, h, a, d) in enumerate(STORES))
 ev_html = tn_home
 onde = f'''
-<section class="page-hero compact"><div class="ink ink-a"></div><h1>ONDE JOGAR JOANO TCG EM BELÉM</h1><p class="tagline big">Lojas, endereços e campeonatos da comunidade.</p></section>
-<section class="section first tourneys">
+<h1 class="sr-only">Onde jogar Joano TCG em Belém — lojas e campeonatos</h1>
+<section class="section onde-mapa" aria-label="Mapa das lojas de Joano em Belém">
+  <div id="map" class="store-map" role="region" aria-label="Mapa das lojas em Belém"></div>
+  <p class="meta map-note onde-mapa-nota">Clique numa loja da lista abaixo para vê-la no mapa. A posição da Supra Cards (Marambaia) é aproximada.</p>
+</section>
+<section class="section tourneys onde-eventos" aria-label="Próximos campeonatos">
   {sec_head('Próximos campeonatos', 'Agenda de Joano')}
   <ul class="tn-grid">{ev_html}</ul>
 </section>
-<section class="section">
+<section class="section" id="lojas-onde">
   {sec_head('Lojas com Joano', 'Onde jogar em Belém')}
-  <div class="map-split">
-  <div class="map-col"><div id="map" class="store-map" role="region" aria-label="Mapa das lojas em Belém"></div>
-  <p class="meta map-note">Clique numa loja da lista para vê-la no mapa. A posição da Supra Cards (Marambaia) é aproximada.</p></div>
-  <div class="store-side"><ul class="store-list">{st_html}</ul><div class="store-detail" id="sl-detail" aria-live="polite"></div></div>
-  </div>
+  <div class="store-side map-store-side"><ul class="store-list">{st_html}</ul><div class="store-detail" id="sl-detail" aria-live="polite"></div></div>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
   <script>
@@ -1015,8 +1733,8 @@ onde = f'''
     var items=[].slice.call(document.querySelectorAll('.sl'));
     var det=document.getElementById('sl-detail');
     function sel(i,fly){{ items.forEach(function(e,k){{e.classList.toggle('on',k===i)}}); var s=D[i];
-      det.innerHTML='<span class="sd-tag">Loja selecionada</span><div class="sd-head"><img src="assets/lojas/'+s.ig+'.jpg" alt="" width="56" height="56"><div><h3>'+s.n+'</h3><p class="addr">'+s.a+'</p></div></div><p>'+s.d+'</p><div class="sd-act"><a class="btn btn-red btn-sm" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+s.p[0]+','+s.p[1]+'">Como chegar</a><a class="ig" target="_blank" rel="noopener" href="https://www.instagram.com/'+s.ig+'/">@'+s.ig+'</a></div>';
-      if(fly){{ map.flyTo(s.p,16,{{duration:.8}}); M[i].openPopup(); }} }}
+      det.innerHTML='<span class="sd-tag">Loja selecionada</span><div class="sd-head"><img src="assets/lojas/'+s.ig+'.webp" alt="" width="56" height="56"><div><h3>'+s.n+'</h3><p class="addr">'+s.a+'</p></div></div><p>'+s.d+'</p><div class="sd-act"><a class="btn btn-red btn-sm" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+s.p[0]+','+s.p[1]+'">Como chegar</a><a class="ig" target="_blank" rel="noopener" href="https://www.instagram.com/'+s.ig+'/">@'+s.ig+'</a></div>';
+      if(fly){{ map.flyTo(s.p,16,{{duration:.8}}); M[i].openPopup(); var mp=document.getElementById('map'); if(mp && mp.scrollIntoView) mp.scrollIntoView({{behavior:'smooth',block:'center'}}); }} }}
     items.forEach(function(e,i){{ e.addEventListener('click',function(ev){{ if(ev.target.closest('a')) return; sel(i,true); }}); e.addEventListener('keydown',function(ev){{ if(ev.key==='Enter') sel(i,true); }}); }});
     M.forEach(function(m,i){{ m.on('click',function(){{ sel(i,false); }}); }}); sel(0,false); map.on('focus',function(){{map.scrollWheelZoom.enable()}}); }} if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go(); }})();
   </script>
@@ -1047,8 +1765,28 @@ onde = f'''
 
 # ------------------------------------------------------------- REPRESENTANTE
 def rep_photo(n):
-    lazy = ' loading="lazy"' if n > 1 else ''
-    return f'<li class="ps-slide{" on" if n == 1 else ""}"><img class="ps-bg" src="assets/comunidade/foto-{n:02d}.webp" alt="" aria-hidden="true"><img class="ps-img" src="assets/comunidade/foto-{n:02d}.webp" alt="Foto {n} de 16 da comunidade Joano TCG em Belém"{lazy}></li>'
+    lazy = ' loading="lazy" decoding="async"' if n > 1 else ' decoding="async"'
+    ow, oh = PHOTO_INFO.get(n, (1400, 900))
+    base = f'assets/comunidade/foto-{n:02d}'
+    parts = []
+    if os.path.exists(f'{S}/{base}-640.webp'):
+        parts.append(f'{base}-640.webp 640w')
+    if os.path.exists(f'{S}/{base}-960.webp'):
+        parts.append(f'{base}-960.webp 960w')
+    parts.append(f'{base}.webp {ow}w')
+    srcset = ', '.join(parts)
+    bg = f'{base}-640.webp' if os.path.exists(f'{S}/{base}-640.webp') else f'{base}.webp'
+    sizes = '(max-width: 700px) 100vw, (max-width: 1100px) 90vw, 1180px'
+    if n == 1:
+        return (f'<li class="ps-slide on">'
+                f'<img class="ps-bg" src="{bg}" alt="" aria-hidden="true" decoding="async">'
+                f'<img class="ps-img" src="{base}.webp" srcset="{srcset}" sizes="{sizes}" width="{ow}" height="{oh}" '
+                f'alt="Foto {n} de 16 da comunidade Joano TCG em Belém" decoding="async"></li>')
+    # Slides seguintes só carregam quando o carrossel fica visível e o slide chega a vez (main.js)
+    return (f'<li class="ps-slide">'
+            f'<img class="ps-bg" data-src="{bg}" alt="" aria-hidden="true" decoding="async">'
+            f'<img class="ps-img" data-src="{base}.webp" data-srcset="{srcset}" sizes="{sizes}" width="{ow}" height="{oh}" '
+            f'alt="Foto {n} de 16 da comunidade Joano TCG em Belém" loading="lazy" decoding="async"></li>')
 rep_photos = ''.join(rep_photo(n) for n in range(1, 17))
 rep = f'''
 <section class="page-hero">
@@ -1096,6 +1834,52 @@ rep = f'''
 <a class="rep-cta" id="rep-cta" href="#rep-form">Quero ser representante</a>
 '''
 
+# Montador de deck: passo 1 renderizado já no HTML (mesmo markup do montador.js) para evitar CLS e antecipar o LCP.
+def _mk_pic(f, alt, eager=False, high=False, sizes='(max-width: 900px) 43vw, (max-width: 1760px) 14vw, 185px'):
+    b = f'assets/cards/{html.escape(f, quote=True)}'
+    ss = f'{b}-256.webp 256w, {b}-320.webp 320w, {b}-480.webp 480w, {b}.webp 638w'
+    attrs = f'src="{b}.jpg" alt="{alt}" width="638" height="1134"'
+    if not eager:
+        attrs += ' loading="lazy"'
+    if high:
+        attrs += ' fetchpriority="high"'
+    attrs += ' decoding="async"'
+    return f'<picture><source type="image/webp" srcset="{ss}" sizes="{sizes}"><img {attrs}></picture>'
+
+def _montador_inicial():
+    passos = [
+        ('Nível 3', 'São as cartas mais fortes do jogo. O ideal é ter 2 no deck, e esse é também o máximo permitido.', '0 de 2'),
+        ('Nível 2', 'O coração do deck. O ideal é ter 10 cartas de nível 2, e esse é o máximo permitido.', '0 de 10'),
+        ('Nível 1', 'Cartas de nível 1 não têm limite. Use-as para completar as 20 cartas do deck.', '0'),
+        ('Cartas mágicas', 'Cartas mágicas não têm limite, mas o recomendado é ter de 3 a 6 no deck. Leia o efeito de cada uma.', '0 (ideal 3–6)'),
+    ]
+    labs = [p[0] for p in passos] + ['Revisar']
+    trail = '<ol class="mk-trail">' + ''.join(
+        f'<li class="{"cur" if i == 0 else ""}"><button type="button" data-go="{i}"><i>{i + 1}</i><span>{html.escape(l)}</span></button></li>'
+        for i, l in enumerate(labs)
+    ) + '</ol>'
+    cards = ''.join(
+        f'<li class="mk-c" data-f="{html.escape(f, quote=True)}"><div class="card-thumb">{_mk_pic(f, html.escape(by[f]["nome"], quote=True), idx < 4, idx < 2)}</div>'
+        f'<b class="mk-nm">{html.escape(by[f]["nome"])}</b>'
+        f'<div class="mk-qty"><button type="button" data-d="-1" aria-label="Tirar uma cópia de {html.escape(by[f]["nome"], quote=True)}" disabled>−</button><span>0</span>'
+        f'<button type="button" data-d="1" aria-label="Pôr uma cópia de {html.escape(by[f]["nome"], quote=True)}">+</button></div></li>'
+        for idx, f in enumerate(['carta-rod-v2', 'carta-andrey-v2', 'carta-gregory-v2', 'carta-emma-v2', 'andy-carta-v2', 'carta-brike-v2'])
+        if f in by
+    )
+    rows = ''.join(f'<li class="{"cur" if i == 0 else ""}"><span>{html.escape(p[0])}</span><b>{p[2]}</b></li>' for i, p in enumerate(passos))
+    side = ('<aside class="mk-side" aria-label="Resumo do seu deck"><div class="mk-lab">Seu deck</div>'
+            '<div class="mk-big">0 <small>/ 20 cartas</small></div><div class="mk-bar"><u style="width:0%"></u></div>'
+            f'<ul class="mk-sum">{rows}</ul><div class="mk-slots" aria-hidden="true">' + '<span></span>' * 20 + '</div>'
+            '<button type="button" class="mk-next btn btn-red" data-go="1">Próximo →</button>'
+            '<button type="button" class="mk-clear" data-act="clear">Recomeçar</button></aside>')
+    return ('<div class="mk-wrap">' + trail + '<div class="mk-row"><div class="mk-main">'
+            f'<div class="mk-tip"><b>Passo 1 — escolha 2 cartas de nível 3</b><p>{html.escape(passos[0][1])} Cada carta pode entrar até 3 vezes.</p></div>'
+            '<p class="mk-msg " role="status">Faltam 2 para completar as 2 recomendadas.</p>'
+            f'<ul class="mk-grid">{cards}</ul>'
+            '<div class="mk-nav"><span></span><button class="btn btn-red" type="button" data-go="1">Próximo: nível 2 →</button></div>'
+            '</div>' + side + '</div></div>')
+
+MK_INITIAL = _montador_inicial()
 home = home.replace('@@PROMO@@', promo_html)
 
 
@@ -1111,7 +1895,7 @@ comojogar = f'''
 <section class="section cj-section mk-sec" id="monte">
   <div class="cj-container">
     <div class="cj-head"><span>1</span><h2>MONTE SEU PRIMEIRO DECK</h2><p class="serif">Só cartas simples, sem efeitos complicados. Escolha por etapas.</p></div>
-    <div class="cj-content" id="mk"><p class="lead">Carregando o montador…</p></div>
+    <div class="cj-content" id="mk">{MK_INITIAL}</div>
   </div>
 </section>
 <section class="section cj-section howto" id="regras">
@@ -1270,6 +2054,7 @@ pages = {
     'como-jogar.html': ('Como jogar Joano TCG — Regras, dado e primeiro deck de 20 cartas', comojogar, 'Aprenda as regras do Joano TCG em 5 passos: dado de atributo, compra de cartas, armas e efeitos e duelo. Monte seu primeiro deck passo a passo.'),
     'contador.html': ('Contador de pontos e dado de atributos para Joano TCG', contador, 'Marque pontos de dois jogadores, role o dado de atributos e acompanhe o registro de rolagens da partida de Joano TCG.'),
     'decks.html': ('Decks de Joano TCG — Listas e estratégias da comunidade', decks, 'Descubra decks de 20 cartas de Joano TCG compartilhados pela comunidade, com estratégia, formato e lista completa de cartas.'),
+    'decks-meta.html': ('Painel do Meta — Decks da Comunidade | Joano TCG', decks_meta, 'Painel interno de estatísticas dos decks da comunidade Joano TCG.'),
     'deck.html': ('Deck', deck_page, 'Página de um deck da comunidade de Joano TCG.'),
     'carrinho.html': ('Meu pedido', carrinho, 'Seu pedido Joano TCG.'),
     'checkout.html': ('Finalizar pedido', checkout, 'Finalizar pedido Joano TCG.'),
@@ -1453,14 +2238,14 @@ def card_page_body(a):
         blocks.append(f'<blockquote class="serif">{html.escape(frase)}</blockquote>')
     mais = [b for b in EXP_CARD_LIST.get(exp_v, []) if b != a][:6]
     mais_html = ''.join(
-        f'<li><a class="carta-mini" href="{CARD_URL[b]}">{card_picture(b, html.escape(card_alt(b), quote=True), lazy=True)}<span>{html.escape(by[b]["nome"])}</span></a></li>'
+        f'<li><a class="carta-mini" href="{CARD_URL[b]}">{card_picture(b, html.escape(card_alt(b), quote=True), lazy=True, sizes="(max-width: 900px) 30vw, 150px")}<span>{html.escape(by[b]["nome"])}</span></a></li>'
         for b in mais
     )
     return f'''
 <section class="section carta-page">
   <p class="carta-voltar"><a href="expansao.html">← Voltar para Expansões</a> · <a href="{exp_url}">Voltar para {html.escape(exp_name)}</a> · <a href="expansao.html#anteriores">Ver na gradeza de cartas</a></p>
   <div class="carta-layout">
-    <figure class="carta-figura">{card_picture(a, alt, lazy=False)}</figure>
+    <figure class="carta-figura">{card_picture(a, alt, lazy=False, sizes="(max-width: 900px) 320px, 340px", priority=True)}</figure>
     <div class="carta-info">
       <p class="meta">{html.escape(exp_name)}</p>
       <h1>{html.escape(str(c.get('nome') or ''))}</h1>
@@ -1474,11 +2259,18 @@ def card_page_body(a):
   </div>
 </section>'''
 
+PAGE_EXTRA_HEAD = {
+    'index.html': '<link rel="preload" as="image" href="assets/arte/grande-cristal.webp" fetchpriority="high">\n',
+    'como-jogar.html': preload_card('carta-andrey-v2', '(max-width: 900px) 43vw, (max-width: 1760px) 14vw, 185px'),
+    'loja.html': preload_product(PRODUCTS[2], '(max-width: 900px) 210px, 420px'),
+    'expansao.html': '<link rel="preload" as="image" href="assets/arte/grande-cristal.webp" fetchpriority="high">\n',
+}
 for a in need:
     cf = CARD_URL[a]
     c = by[a]
     pages[cf] = (f"{c['nome']} — Carta do Joano TCG ({c.get('versao') or 'Joano TCG'})", card_page_body(a), card_desc(c))
     JSONLD[cf] = card_jsonld(a)
+    PAGE_EXTRA_HEAD[cf] = preload_card(a, '(max-width: 900px) 320px, 340px')
 
 # ---------- T13: páginas de expansão
 def exp_opening(v, n):
@@ -1493,7 +2285,7 @@ def exp_card_item(a):
     c = by[a]
     meta = html.escape(str(c.get('categoria') or c.get('raca') or ''))
     val = f' · valor {c["valor"]}' if c.get('tipo') == 'Personagem' and c.get('valor') is not None else ''
-    return f'<li class="reveal">{card_btn(a)}<h3>{html.escape(c["nome"])}</h3><p class="meta">{meta}{val}</p></li>'
+    return f'<li class="reveal">{card_btn(a, sizes="(max-width: 900px) 88vw, (max-width: 1500px) 16vw, 215px")}<h3>{html.escape(c["nome"])}</h3><p class="meta">{meta}{val}</p></li>'
 
 def exp_page_body(v, arqs):
     t = EXP_TITLES[v][0]
@@ -1527,6 +2319,7 @@ for v, arqs in EXP_GROUPS:
 
 for f, (t, b, d) in pages.items():
     extra_head = '<meta http-equiv="refresh" content="0;url=expansao.html#anteriores">' if f == 'galeria.html' else ''
+    extra_head += PAGE_EXTRA_HEAD.get(f, '')
     open(f'{S}/{f}', 'w').write(page(f, t, b, d, extra_head=extra_head, jsonld=JSONLD.get(f)))
 
 # ---------- T4: robots.txt e sitemap.xml

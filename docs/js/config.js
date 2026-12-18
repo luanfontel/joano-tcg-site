@@ -1,4 +1,17 @@
 /* Configuração da loja Joano. Edite aqui. */
+/* CEP único de origem do estoque: Avenida Pedro Miranda, bairro da Pedreira, Belém/PA
+   (confirmado no ViaCEP: https://viacep.com.br/ws/66085005/json/). */
+window.ORIGEM_CEP = '66085-005';
+
+/* ===== Decks da Comunidade ===== */
+/* Painel do Meta (decks-meta.html): somente estes e-mails (comparação em minúsculas). */
+window.ADMIN_EMAILS = ['admin@joano.com.br'];
+/* Supabase (opcional): preencha os dois valores para ativar o adaptador REST de decks-store.js.
+   Use SOMENTE a chave pública "anon" — nunca coloque service_role no frontend.
+   Passo a passo em planejamento/supabase/README.md e schema em planejamento/supabase/schema.sql. */
+window.SUPABASE_URL = 'https://jgkylxpuxmaawjxxbzpn.supabase.co';
+window.SUPABASE_ANON_KEY = 'sb_publishable_LBigtS5QfZl33JG91EqceA_w21sPamB';
+
 window.JOANO_CONFIG = {
   // Número do WhatsApp que recebe os pedidos, só dígitos com DDI+DDD. Ex.: '5591999999999'
   whatsapp: '',
@@ -8,18 +21,36 @@ window.JOANO_CONFIG = {
   youtube: 'https://www.youtube.com/watch?v=xCCGGQovoKQ',
   // Texto de frete mostrado ao cliente
   frete: 'A combinar',
-  // Frete dos Correios. O navegador não chama a API real dos Correios (exige
-  // contrato/token), por isso os valores abaixo são ESTIMATIVAS até o contrato
-  // dos Correios ser ligado. Quando houver um serviço próprio, preencha
-  // "endpoint" que o frete.js passa a usá-lo e só cai na tabela se ele falhar.
-  // Zonas por CEP em relação à origem (66000000, Belém/PA): pa (66-68),
-  // norteNordeste, centroOeste, sudeste e sul. Faixas de peso em gramas.
+  // Frete dos Correios — ESTIMATIVA por região de destino e peso dos itens.
+  // O navegador não chama a API real dos Correios (exige contrato/token), por isso
+  // os valores abaixo são estimativas até o contrato dos Correios ser ligado.
+  // Quando houver um serviço próprio, preencha "endpoint" que o frete.js passa a
+  // usá-lo e só cai na tabela se ele falhar.
+  // Zonas a partir da origem (Pedreira, Belém/PA):
+  //   belem: CEPs 66000–66999 (Belém) · regiao: 67000–67299 e 68700–68799
+  //   (Ananindeua, Marituba, Benevides e região metropolitana)
+  //   para: interior do Pará (66–68) · norteNordeste, centroOeste, sudeste, sul.
+  // Faixas de peso em gramas.
   correios: {
-    cepOrigem: '66000000',
+    cepOrigem: window.ORIGEM_CEP,
     endpoint: '',
     freteGratisAcima: 0,
     tabela: {
-      pa: {
+      belem: {
+        '300': { PAC: { valor: 9.90, prazoDias: 2 }, SEDEX: { valor: 16.90, prazoDias: 1 } },
+        '500': { PAC: { valor: 11.90, prazoDias: 2 }, SEDEX: { valor: 19.90, prazoDias: 1 } },
+        '1000': { PAC: { valor: 14.90, prazoDias: 2 }, SEDEX: { valor: 23.90, prazoDias: 1 } },
+        '2000': { PAC: { valor: 19.90, prazoDias: 3 }, SEDEX: { valor: 29.90, prazoDias: 2 } },
+        '5000': { PAC: { valor: 29.90, prazoDias: 4 }, SEDEX: { valor: 44.90, prazoDias: 2 } }
+      },
+      regiao: {
+        '300': { PAC: { valor: 13.90, prazoDias: 3 }, SEDEX: { valor: 22.90, prazoDias: 1 } },
+        '500': { PAC: { valor: 15.90, prazoDias: 3 }, SEDEX: { valor: 25.90, prazoDias: 1 } },
+        '1000': { PAC: { valor: 18.90, prazoDias: 3 }, SEDEX: { valor: 29.90, prazoDias: 2 } },
+        '2000': { PAC: { valor: 24.90, prazoDias: 4 }, SEDEX: { valor: 37.90, prazoDias: 2 } },
+        '5000': { PAC: { valor: 35.90, prazoDias: 5 }, SEDEX: { valor: 54.90, prazoDias: 3 } }
+      },
+      para: {
         '300': { PAC: { valor: 18, prazoDias: 3 }, SEDEX: { valor: 28, prazoDias: 1 } },
         '500': { PAC: { valor: 19, prazoDias: 3 }, SEDEX: { valor: 30, prazoDias: 1 } },
         '1000': { PAC: { valor: 22, prazoDias: 4 }, SEDEX: { valor: 34, prazoDias: 2 } },

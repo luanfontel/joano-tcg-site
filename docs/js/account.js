@@ -5,13 +5,13 @@
 (function () {
   'use strict';
   var Shop = window.JoanoShop || {};
-  var Auth = Shop.Auth, Orders = Shop.Orders;
+  var Auth = Shop.Auth || window.JoanoAuth, Orders = Shop.Orders;
   if (!Auth || !Orders) return;
 
   var PANELS = ['perfil', 'enderecos', 'pedidos'];
   var PLACEHOLDER = 'COLE_SEU_CLIENT_ID.apps.googleusercontent.com';
   var GIS_URL = 'https://accounts.google.com/gsi/client';
-  var state = { panel: 'perfil', editingAddr: null, addrOpen: false, started: false };
+  var state = { panel: 'perfil', editingAddr: null, addrOpen: false, started: false, entrarStarted: false, pwPromptDismissed: false };
   var mqMobile = window.matchMedia ? window.matchMedia('(max-width: 820px)') : { matches: false };
   var lastCep = '';
   var cepSeq = 0;
@@ -67,6 +67,31 @@
     el.textContent = msg || '';
     el.classList.toggle('ok', kind === 'ok');
     el.classList.toggle('bad', kind === 'bad');
+  }
+  function pageName() { return (document.body && document.body.dataset.page) || ''; }
+  function go(url) { window.location.href = url; }
+  function nextUrl() {
+    var m = (location.search || '').match(/[?&]next=([^&]+)/);
+    var n = m ? decodeURIComponent(m[1].replace(/\+/g, ' ')) : 'conta.html';
+    if (!/^[\w\-.]+\.html(\?[\w=&%\-]*)?$/.test(n)) n = 'conta.html';
+    return n;
+  }
+  function wirePwMeters(root) {
+    $$('input[data-pw-strength]', root).forEach(function (inp) {
+      if (inp.dataset.pwMeterBound) return; inp.dataset.pwMeterBound = '1';
+      var group = inp.closest('.pw-group') || inp.parentElement;
+      var bar = group ? group.querySelector('.pw-meter i') : null;
+      var txt = group ? group.querySelector('.pw-strength') : null;
+      function upd() {
+        var r = Auth.passwordStrength(inp.value);
+        if (bar) { bar.style.width = Math.round((r.score / 4) * 100) + '%'; bar.setAttribute('data-score', String(r.score)); }
+        if (txt) {
+          txt.textContent = inp.value ? r.label : 'Mínimo de 8 caracteres. Use letras, números e símbolos para ficar mais forte.';
+          txt.setAttribute('data-score', String(r.score));
+        }
+      }
+      inp.addEventListener('input', upd); upd();
+    });
   }
 
   /* ---------- avatar / selo Google ---------- */
@@ -157,7 +182,13 @@
     var origin = u.google
       ? googleSelo() + ' <span class="fine">Foto, nome e e-mail preenchidos automaticamente pelo Google.</span>'
       : (u.visitante ? '<span class="ca-selo-visitante">Cadastro manual</span> <span class="fine">Seus dados ficam salvos apenas neste navegador. Entre com Google usando o mesmo e-mail para usar sua foto.</span>' : '<span class="ca-selo-visitante">Conta local</span>');
-    card.innerHTML = avatarHtml(u, 'xl') + '<div class="ca-google-info"><div class="ca-google-name">' + esc(u.nome || '') + '</div><div class="ca-google-mail">' + esc(u.email || '') + '</div><div class="ca-google-origin">' + origin + '</div></div>';
+    var pwExtra = '';
+    if (u.google && !Auth.hasPassword(u)) {
+      pwExtra = '<div class="ca-pw-cta"><button type="button" class="btn btn-ghost btn-sm" data-ca-criar-senha>Criar senha para entrar por e-mail</button><span class="fine">Ainda não há senha: hoje esta conta entra só com Google.</span></div>';
+    } else if (Auth.hasPassword(u)) {
+      pwExtra = '<div class="ca-pw-cta"><span class="fine">Senha do e-mail ativa · login por e-mail: ' + esc(u.email || '') + '</span></div>';
+    }
+    card.innerHTML = avatarHtml(u, 'xl') + '<div class="ca-google-info"><div class="ca-google-name">' + esc(u.nome || '') + '</div><div class="ca-google-mail">' + esc(u.email || '') + '</div><div class="ca-google-origin">' + origin + '</div>' + pwExtra + '</div>';
   }
   function fillPerfilForm(u) {
     var form = $('#ca-perfil-form'); if (!form) return;
@@ -346,16 +377,125 @@
     var json = (typeof TextDecoder !== 'undefined') ? new TextDecoder('utf-8').decode(bytes) : decodeURIComponent(escape(bin));
     return JSON.parse(json);
   }
+  /* ---------- passo "Crie uma senha para também entrar pelo e-mail" ---------- */
+  var pwModal = null, pwEscHandler = null;
+  function closePasswordModal() {
+    if (pwModal) { pwModal.remove(); pwModal = null; }
+    document.body.style.overflow = '';
+    if (pwEscHandler) { document.removeEventListener('keydown', pwEscHandler); pwEscHandler = null; }
+  }
+  function openPasswordModal(opts) {
+    opts = opts || {};
+    var u = Auth.current(); if (!u) return;
+    closePasswordModal();
+    var wrap = document.createElement('div');
+    wrap.className = 'ca-pw-modal'; wrap.id = 'ca-pw-modal';
+    wrap.innerHTML =
+      '<div class="ca-pw-bg" data-pw-skip></div>' +
+      '<div class="ca-pw-box" role="dialog" aria-modal="true" aria-labelledby="ca-pw-title">' +
+        '<button type="button" class="ca-pw-x" data-pw-skip aria-label="Fechar">×</button>' +
+        '<p class="ca-eyebrow">Conta Google conectada</p>' +
+        '<h2 class="ca-pw-title" id="ca-pw-title">Crie uma senha para também entrar pelo e-mail</h2>' +
+        '<p class="ca-pw-sub">Sua conta entra com Google. Crie uma senha de pelo menos 8 caracteres para entrar também com <b>e-mail e senha</b> neste navegador. O e-mail é sempre o login.</p>' +
+        '<p class="ca-pw-mail">' + esc(u.email || '') + '</p>' +
+        '<form class="form ca-pw-form" id="ca-pw-form" novalidate>' +
+          '<div class="pw-group">' +
+            '<label>Nova senha<input name="senha" type="password" data-pw-strength autocomplete="new-password" minlength="8" placeholder="Mínimo de 8 caracteres"></label>' +
+            '<div class="pw-meter" aria-hidden="true"><i></i></div>' +
+            '<small class="pw-strength" id="ca-pw-strength" role="status" aria-live="polite">Mínimo de 8 caracteres. Use letras, números e símbolos para ficar mais forte.</small>' +
+          '</div>' +
+          '<div class="pw-group"><label>Confirmar senha<input name="senha2" type="password" autocomplete="new-password" minlength="8" placeholder="Repita a senha"></label></div>' +
+          '<p class="err" id="ca-pw-msg" role="alert"></p>' +
+          '<div class="ca-pw-actions">' +
+            '<button type="submit" class="btn btn-red" id="ca-pw-save">Salvar senha</button>' +
+            '<button type="button" class="btn btn-ghost" id="ca-pw-skip" data-pw-skip>Agora não</button>' +
+          '</div>' +
+          '<p class="fine ca-pw-note">' + ((window.JoanoAuth && window.JoanoAuth.backend === 'supabase') ? 'Com a senha criada, você poderá entrar com o seu e-mail em qualquer aparelho.' : 'Sem backend a conta fica salva somente neste navegador/dispositivo. Guardamos apenas um hash PBKDF2 da senha, nunca o texto.') + '</p>' +
+        '</form>' +
+      '</div>';
+    document.body.appendChild(wrap);
+    document.body.style.overflow = 'hidden';
+    pwModal = wrap;
+    var form = $('#ca-pw-form', wrap), msg = $('#ca-pw-msg', wrap), save = $('#ca-pw-save', wrap);
+    wirePwMeters(form);
+    function dismiss() {
+      closePasswordModal();
+      state.pwPromptDismissed = true;
+      if (opts.onSkip) opts.onSkip();
+    }
+    $$('[data-pw-skip]', wrap).forEach(function (b) { b.addEventListener('click', dismiss); });
+    pwEscHandler = function (e) { if (e.key === 'Escape') dismiss(); };
+    document.addEventListener('keydown', pwEscHandler);
+    form.addEventListener('input', function (e) {
+      if (e.target && e.target.name) setErr(form, e.target.name, '');
+      if (msg) msg.textContent = '';
+    });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      clearFormErr(form); if (msg) msg.textContent = '';
+      var p1 = form.elements.senha.value, p2 = form.elements.senha2.value, ok = true;
+      if (p1.length < 8) { setErr(form, 'senha', 'Use ao menos 8 caracteres.'); ok = false; }
+      if (p2 !== p1) { setErr(form, 'senha2', 'As senhas não coincidem.'); ok = false; }
+      if (!ok) { focusInvalid(form); return; }
+      save.disabled = true; save.textContent = 'Salvando…';
+      Auth.setPassword(p1).then(function () {
+        closePasswordModal();
+        state.pwPromptDismissed = true;
+        toast('Senha salva. Você também pode entrar com e-mail e senha.');
+        if (pageName() === 'conta') { renderAll(); updateHeader(); }
+        if (opts.onSave) opts.onSave();
+      }).catch(function (err) {
+        save.disabled = false; save.textContent = 'Salvar senha';
+        if (msg) msg.textContent = (err && err.message) ? err.message : (typeof err === 'string' ? err : 'Não foi possível salvar a senha.');
+      });
+    });
+    setTimeout(function () { try { form.elements.senha.focus(); } catch (e) { } }, 60);
+  }
+  function maybePromptPassword() {
+    var u = Auth.current();
+    if (!u || Auth.hasPassword(u) || state.pwPromptDismissed) return;
+    try {
+      if (sessionStorage.getItem('joano_pw_skip') === '1') {
+        sessionStorage.removeItem('joano_pw_skip');
+        state.pwPromptDismissed = true;
+        return;
+      }
+    } catch (e) { /* sessionStorage indisponível */ }
+    openPasswordModal({
+      onSave: function () { if (pageName() === 'conta') { renderAll(); updateHeader(); } },
+      onSkip: function () { state.pwPromptDismissed = true; }
+    });
+  }
+  function completeGoogleLogin(profile) {
+    return Auth.loginWithGoogle(profile).then(function (u) {
+      var note = $('#google-note'); if (note) { note.hidden = true; note.textContent = ''; }
+      if (pageName() === 'entrar') {
+        var next = nextUrl();
+        function finish(skip) {
+          if (skip && next.indexOf('conta.html') === 0) {
+            try { sessionStorage.setItem('joano_pw_skip', '1'); } catch (e) { /* ignore */ }
+          }
+          go(next);
+        }
+        if (!Auth.hasPassword(u)) {
+          openPasswordModal({ onSave: function () { finish(false); }, onSkip: function () { finish(true); } });
+        } else finish(false);
+        return u;
+      }
+      showApp();
+      toast('Conectado com Google.');
+      return u;
+    });
+  }
   function onGoogleCredential(res) {
     var note = $('#google-note');
     try {
       if (!res || !res.credential) throw new Error('Resposta do Google sem credencial.');
       var p = decodeJwt(res.credential);
       if (!p || !p.email) throw new Error('Token sem e-mail.');
-      Auth.upsertGoogle({ nome: p.name || String(p.email).split('@')[0], email: p.email, foto: p.picture || '', sub: p.sub || '' });
-      if (note) { note.hidden = true; note.textContent = ''; }
-      showApp();
-      toast('Conectado com Google.');
+      completeGoogleLogin({ nome: p.name || String(p.email).split('@')[0], email: p.email, foto: p.picture || '', sub: p.sub || '' }).catch(function () {
+        if (note) { note.hidden = false; note.textContent = 'Não foi possível entrar com Google. Tente novamente.'; }
+      });
     } catch (e) {
       if (note) { note.hidden = false; note.textContent = 'Não foi possível entrar com Google. Tente novamente.'; }
     }
@@ -367,6 +507,17 @@
       wrap.hidden = true; wrap.innerHTML = '';
       dis.hidden = false; dis.disabled = true;
       note.hidden = false; note.textContent = 'login Google ainda não configurado';
+      return;
+    }
+    /* Em localhost o Google Identity Services recusa a origem (403 no console).
+       Mostramos o botão local com orientação; no domínio publicado o GIS carrega normal. */
+    if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) {
+      wrap.hidden = true; wrap.innerHTML = '';
+      dis.hidden = false; dis.disabled = false;
+      dis.onclick = function () {
+        note.hidden = false;
+        note.textContent = 'O login Google real funciona no domínio publicado (joano.com.br). Neste ambiente local, use e-mail e senha.';
+      };
       return;
     }
     dis.hidden = true; note.hidden = true; note.textContent = '';
@@ -408,11 +559,14 @@
     if (app) app.hidden = false;
     renderAll();
     setPanel(readHash(), { hash: false });
+    maybePromptPassword();
   }
 
   /* ---------- ações ---------- */
   function doLogout() {
     Auth.logout();
+    closePasswordModal();
+    state.pwPromptDismissed = false;
     if (window.google && window.google.accounts && window.google.accounts.id) { try { window.google.accounts.id.disableAutoSelect(); } catch (e) { } }
     state.addrOpen = false; state.editingAddr = null;
     resetAddrForm();
@@ -437,8 +591,8 @@
     chk('cpf', validCPFOrEmpty(cpf), 'CPF inválido. Deixe em branco se não quiser informar.');
     if (ok) {
       var exist = (Auth.users() || []).filter(function (x) { return x.email === email; })[0];
-      if (exist && exist.google) { setErr(f, 'email', 'Este e-mail está ligado a uma conta Google. Use “Entrar com Google”.'); ok = false; }
-      else if (exist && exist.hash) { setErr(f, 'email', 'Este e-mail já tem conta com senha. Entre pela página Entrar.'); ok = false; }
+      if (exist && exist.google && !Auth.hasPassword(exist)) { setErr(f, 'email', 'Este e-mail está ligado a uma conta Google. Use “Entrar com Google” ou entre com e-mail e senha.'); ok = false; }
+      else if (exist && Auth.hasPassword(exist)) { setErr(f, 'email', 'Este e-mail já tem conta com senha. Entre com e-mail e senha.'); ok = false; }
     }
     if (!ok) { if (msg) msg.textContent = 'Confira os campos destacados.'; focusInvalid(f); return; }
     try {
@@ -556,6 +710,11 @@
     document.addEventListener('click', function (e) {
       var t = e.target.closest ? e.target.closest('[data-conta="logout"]') : null;
       if (t) { doLogout(); return; }
+      var pwBtn = e.target.closest ? e.target.closest('[data-ca-criar-senha]') : null;
+      if (pwBtn) {
+        openPasswordModal({ onSave: function () { if (pageName() === 'conta') { renderAll(); updateHeader(); } }, onSkip: function () { state.pwPromptDismissed = true; } });
+        return;
+      }
       var go = e.target.closest ? e.target.closest('[data-ca-goto]') : null;
       if (go) {
         var name = go.dataset.caGoto;
@@ -599,6 +758,31 @@
     function onMqChange() { setPanel(state.panel, { hash: false }); }
     if (mqMobile.addEventListener) mqMobile.addEventListener('change', onMqChange);
     else if (mqMobile.addListener) mqMobile.addListener(onMqChange);
+
+    /* login normal por e-mail e senha na tela Minha conta */
+    var clf = $('#conta-login-form'), clmsg = $('#conta-login-msg');
+    if (clf) {
+      clf.addEventListener('input', function (e) {
+        if (e.target && e.target.name) setErr(clf, e.target.name, '');
+        if (clmsg) clmsg.textContent = '';
+      });
+      clf.addEventListener('submit', function (e) {
+        e.preventDefault();
+        clearFormErr(clf); if (clmsg) clmsg.textContent = '';
+        var f = clf, em = f.elements.email.value.trim().toLowerCase(), pw = f.elements.senha.value, ok = true;
+        if (!Auth.validEmail(em)) { setErr(f, 'email', 'Digite um e-mail válido.'); ok = false; }
+        if (!pw) { setErr(f, 'senha', 'Digite sua senha.'); ok = false; }
+        if (!ok) { focusInvalid(f); return; }
+        var btn = f.querySelector('button[type="submit"]'); if (btn) btn.disabled = true;
+        Auth.login(em, pw).then(function () {
+          if (btn) btn.disabled = false;
+          f.reset(); showApp(); toast('Você entrou com e-mail e senha.');
+        }).catch(function (err) {
+          if (btn) btn.disabled = false;
+          if (clmsg) clmsg.textContent = (err && err.message) ? err.message : (typeof err === 'string' ? err : 'Não foi possível entrar.');
+        });
+      });
+    }
 
     /* estado deslogado: visitante */
     var vbtn = $('#conta-visitante'), vform = $('#conta-visitante-form'), vcancel = $('#conta-visitante-cancelar'), vmsg = $('#conta-visitante-msg');
@@ -700,5 +884,98 @@
     if (u) showApp(); else showGuest();
   }
 
-  window.JoanoAccount = { init: init };
+  /* ---------- página Entrar: login normal (e-mail + senha), criar conta, esqueci a senha e Google ---------- */
+  function setupEntrar() {
+    var loginPanel = $('#panel-login'), createPanel = $('#panel-criar'), forgotPanel = $('#panel-esqueci');
+    if (!loginPanel || !createPanel) return;
+    bindMasks(document);
+    if (Auth.current()) { go(nextUrl()); return; }
+    function panelFromHash() {
+      var h = (location.hash || '').replace('#', '').toLowerCase();
+      return (h === 'criar' || h === 'esqueci') ? h : 'login';
+    }
+    function showPanel(w) {
+      loginPanel.hidden = w !== 'login';
+      createPanel.hidden = w !== 'criar';
+      if (forgotPanel) forgotPanel.hidden = w !== 'esqueci';
+      var h = w === 'login' ? '' : '#' + w;
+      if ((location.hash || '') !== h) { try { history.replaceState(null, '', location.pathname + location.search + h); } catch (e) { /* file:// */ } }
+    }
+    showPanel(panelFromHash());
+    $$('[data-show]').forEach(function (b) { b.addEventListener('click', function () { showPanel(b.dataset.show); }); });
+    window.addEventListener('hashchange', function () { showPanel(panelFromHash()); });
+    setupGoogle();
+
+    var lf = $('#form-login'), lm = $('#login-msg');
+    if (lf) {
+      lf.addEventListener('input', function (e) {
+        if (e.target && e.target.name) setErr(lf, e.target.name, '');
+        if (lm) lm.textContent = '';
+      });
+      lf.addEventListener('submit', function (e) {
+        e.preventDefault();
+        clearFormErr(lf); if (lm) lm.textContent = '';
+        var f = lf, em = f.elements.email.value.trim().toLowerCase(), pw = f.elements.senha.value, ok = true;
+        if (!Auth.validEmail(em)) { setErr(f, 'email', 'Digite um e-mail válido.'); ok = false; }
+        if (!pw) { setErr(f, 'senha', 'Digite sua senha.'); ok = false; }
+        if (!ok) { focusInvalid(f); return; }
+        var btn = f.querySelector('button[type="submit"]'); if (btn) btn.disabled = true;
+        Auth.login(em, pw).then(function () { go(nextUrl()); }).catch(function (err) {
+          if (btn) btn.disabled = false;
+          if (lm) lm.textContent = (err && err.message) ? err.message : (typeof err === 'string' ? err : 'Não foi possível entrar.');
+        });
+      });
+    }
+
+    var cf = $('#form-criar');
+    if (cf) {
+      wirePwMeters(cf);
+      cf.addEventListener('input', function (e) {
+        if (e.target && e.target.name) setErr(cf, e.target.name, '');
+        if (e.target && e.target.name === 'senha' && cf.elements.senha2.value) {
+          setErr(cf, 'senha2', cf.elements.senha2.value === e.target.value ? '' : 'As senhas não coincidem.');
+        }
+      });
+      cf.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var f = cf, ok = true;
+        function chk(n, cond, m) { setErr(f, n, cond ? '' : m); if (!cond) ok = false; }
+        var em = f.elements.email.value.trim().toLowerCase(), pw = f.elements.senha.value, pw2 = f.elements.senha2.value;
+        chk('email', Auth.validEmail(em), 'Digite um e-mail válido.');
+        chk('senha', pw.length >= 8, 'Use ao menos 8 caracteres.');
+        chk('senha2', pw2 === pw, 'As senhas não coincidem.');
+        chk('nome', f.elements.nome.value.trim().split(/\s+/).filter(Boolean).length >= 2, 'Informe nome e sobrenome.');
+        chk('tel', onlyDigits(f.elements.tel.value).length >= 10, 'Informe o telefone com DDD.');
+        var cpfVal = f.elements.cpf ? f.elements.cpf.value.trim() : '';
+        chk('cpf', validCPFOrEmpty(cpfVal), 'CPF inválido. Deixe em branco se não quiser informar.');
+        if (!ok) { focusInvalid(f); return; }
+        var btn = f.querySelector('button[type="submit"]');
+        if (btn) { btn.disabled = true; btn.textContent = 'Criando conta…'; }
+        Auth.register({ email: em, senha: pw, nome: f.elements.nome.value.trim(), tel: f.elements.tel.value, cpf: cpfVal }).then(function () {
+          go(nextUrl());
+        }).catch(function (err) {
+          if (btn) { btn.disabled = false; btn.textContent = 'Criar conta'; }
+          var m = (err && err.message) ? err.message : (typeof err === 'string' ? err : 'Erro ao criar a conta.');
+          if (/e-mail/i.test(m)) setErr(f, 'email', m); else setErr(f, 'senha', m);
+          focusInvalid(f);
+        });
+      });
+    }
+  }
+  function entrarInit() {
+    if (state.entrarStarted) return; state.entrarStarted = true;
+    setupEntrar();
+  }
+
+  window.JoanoAccount = {
+    init: init,
+    entrar: entrarInit,
+    completeGoogleLogin: completeGoogleLogin,
+    simulateGoogleLogin: completeGoogleLogin,
+    openPasswordModal: openPasswordModal
+  };
+  if (pageName() === 'entrar') {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', entrarInit);
+    else entrarInit();
+  }
 })();
