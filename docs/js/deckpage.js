@@ -191,6 +191,46 @@
   /* ---------- detalhe do deck (#deck=ID) ---------- */
   var detail = { id: null, data: null, selection: 0 };
   function selectorOptions(groups) { return groups; }
+  /* Conexões do deck: quais cartas do deck cada efeito ajuda ou prejudica */
+  function deckConexoesHtml(d) {
+    var CX = window.JoanoConexoes; if (!CX) return '';
+    var inDeck = d.cartas.map(function (c) { return { c: c, info: byFile[c.arquivo] }; }).filter(function (x) { return x.info; });
+    var chars = inDeck.filter(function (x) { return x.info.tipo === 'Personagem'; });
+    var effs = CX.effects.filter(function (e) { return inDeck.some(function (x) { return x.info === e.c; }); });
+    if (!effs.length) return '<section class="dkd-box"><h3 class="dkd-lab">Conexões do deck</h3><p class="dkd-side-note">Este deck não tem cartas de efeito que mudam status, então não há conexões para mostrar.</p></section>';
+    var helped = {};
+    function chip(x, cls) { return '<span class="dkc-ch ' + cls + '"><img src="assets/cards/' + esc(x.info.arquivo) + '-256.webp" alt="" loading="lazy" width="30" height="53"><b>' + esc(x.info.nome) + '</b>' + (x.c.qtd > 1 ? ' <small>×' + x.c.qtd + '</small>' : '') + '</span>'; }
+    var html = effs.map(function (e) {
+      var segs = e.segs.map(function (s) {
+        var good = CX.net(s.mods) >= 0;
+        var hit = s.self ? [] : chars.filter(function (x) { return s.all || s.groups.some(function (g) { return CX.matches(x.info, g); }); });
+        if (!s.adv && good) hit.forEach(function (x) { helped[x.info.arquivo] = 1; });
+        var body = s.self ? '<p class="dkc-note">Vale só para quem usa a carta.</p>'
+          : s.adv ? '<p class="dkc-note">Atinge os personagens do adversário.</p>'
+          : hit.length ? '<div class="dkc-chs">' + hit.map(function (x) { return chip(x, good ? 'good' : 'bad'); }).join('') + '</div>'
+          : '<p class="dkc-note">Nenhum personagem do seu deck é alvo desta parte do efeito.</p>';
+        return '<div class="dkc-seg ' + (good ? 'good' : 'bad') + '"><div class="dkc-h"><span class="dkc-tag">' + (good ? '▲ AJUDA' : '▼ PREJUDICA') + '</span> <b>' + esc(s.label) + '</b> <span class="dkc-mods">' + esc(CX.modTxt(s.mods)) + '</span></div>' + body + '</div>';
+      }).join('');
+      return '<div class="dkc-eff"><div class="dkc-eh"><img src="assets/cards/' + esc(e.c.arquivo) + '-256.webp" alt="" loading="lazy" width="36" height="64"><b>' + esc(e.c.nome) + '</b></div>' + segs + '</div>';
+    }).join('');
+    var lonely = chars.filter(function (x) { return !helped[x.info.arquivo]; });
+    var sum = lonely.length ? '<p class="dkc-sum"><b>Sem reforço de efeito neste deck (' + lonely.length + '):</b> ' + lonely.map(function (x) { return esc(x.info.nome); }).join(', ') + '.</p>' : '<p class="dkc-sum">Todos os personagens do deck são reforçados por pelo menos um efeito.</p>';
+    return '<section class="dkd-box dkc"><h3 class="dkd-lab">Conexões do deck <small>(quem cada efeito reforça ou enfraquece)</small></h3>' + html + sum + '</section>';
+  }
+  /* Bolinhas do hero: quantas cartas por valor, por tipo e por raça */
+  function deckBubblesHtml(d) {
+    var porValor = {}, tipos = { Personagem: 0, Efeito: 0 }, racas = {}, total = 0;
+    d.cartas.forEach(function (c) {
+      var i = byFile[c.arquivo]; if (!i) return; total += c.qtd;
+      if (i.tipo === 'Personagem') { tipos.Personagem += c.qtd; var v = i.valor == null ? 0 : i.valor; porValor[v] = (porValor[v] || 0) + c.qtd; if (i.raca) racas[i.raca] = (racas[i.raca] || 0) + c.qtd; }
+      else tipos.Efeito += c.qtd;
+    });
+    function b(n, lab, cls) { return '<li class="dkb ' + (cls || '') + '" style="--s:' + Math.min(92, 56 + n * 4) + 'px"><span class="dkb-c"><b>' + n + '</b></span><small>' + esc(lab) + '</small></li>'; }
+    var h = b(tipos.Personagem, 'Personagens', 'p') + b(tipos.Efeito, 'Efeitos', 'e');
+    Object.keys(porValor).sort(function (a, c) { return a - c; }).forEach(function (v) { h += b(porValor[v], 'Valor ' + v, 'v'); });
+    Object.keys(racas).sort().forEach(function (r) { h += b(racas[r], r, 'r'); });
+    return '<ul class="dkb-wrap" aria-label="Quantidade de cartas do deck por categoria">' + h + '</ul>';
+  }
   function detailHtml(d) {
     var grupos = { Personagens: [], Efeitos: [], Outras: [] };
     d.cartas.forEach(function (c) {
@@ -226,12 +266,12 @@
       '<nav class="dkd-crumb" aria-label="Você está em"><a href="decks.html" data-dk-back>Decks</a><i>›</i><span>' + esc(d.nome) + '</span></nav>' +
       '<header class="dkd-hero">' +
         '<img class="dkd-cover" src="assets/cards/' + esc(d.capa) + '.jpg" alt="" loading="lazy">' +
-        '<div class="dkd-hero-in">' +
+        '<div class="dkd-hero-in"><div class="dkd-hero-l">' +
           (d.exemplo ? '<p class="dkd-demo">DECK DE EXEMPLO · demonstração da comunidade</p>' : '') +
           '<h2 class="dkd-title">' + esc(d.nome) + '</h2>' +
           '<p class="dkd-by">por <b>' + esc(d.autor.nome) + '</b> · ' + esc(d.formatoLabel) + '</p>' +
           '<ul class="dkd-tags"><li>' + d.formatoLabel + '</li>' + (d.estrategia ? '<li>' + esc(d.estrategia) + '</li>' : '') + '<li>Publicado em ' + fmtDate(d.criadoEm) + '</li><li>' + d.usos + ' usos</li></ul>' +
-        '</div>' +
+        '</div>' + deckBubblesHtml(d) + '</div>' +
       '</header>' +
       '<div class="dkd-actions"><a class="btn btn-ghost btn-sm" href="decks.html" data-dk-back>← Todos os decks</a><button type="button" class="btn btn-ghost btn-sm" id="dkd-copy">Copiar lista</button><span class="meta" id="dkd-msg" role="status"></span></div>' +
       '<div class="dkd-cols"><main class="dkd-main">' +
@@ -241,7 +281,7 @@
           '<div class="dkd-rate-form">' + rateHtml + '</div></div>' +
           '<p class="dkd-author-note">Nota do autor (separada da média da comunidade): ' + starsHtml(d.notaAutor) + ' <b>' + fmtNota(d.notaAutor) + '</b></p>' +
         '</section>' +
-        '<section class="dkd-box"><h3 class="dkd-lab">Lista de cartas <small>(' + d.totalCartas + ' cartas)</small></h3>' + cardsHtml + '</section>' +
+        '<section class="dkd-box"><h3 class="dkd-lab">Lista de cartas <small>(' + d.totalCartas + ' cartas)</small></h3>' + cardsHtml + '</section>' + deckConexoesHtml(d) +
       '</main><aside class="dkd-side">' +
         '<section class="dkd-box"><h3 class="dkd-lab">Média da comunidade</h3><div class="dkd-side-avg">' + (d.notaMedia != null ? '<b>' + fmtNota(d.notaMedia) + '</b> ' + starsHtml(d.notaMedia) + '<small>' + d.totalAvaliacoes + ' avaliações de outros usuários</small>' : '<span class="meta">Ainda sem avaliações da comunidade.</span>') + '</div><p class="dkd-side-note">A média considera somente as avaliações dos outros usuários. A nota do autor aparece separada.</p></section>' +
         '<section class="dkd-box"><h3 class="dkd-lab">Como funciona</h3><p class="dkd-side-note">1 avaliação por usuário logado por deck. Você pode alterar a sua nota depois. O autor não pode avaliar o próprio deck.</p></section>' +
@@ -552,6 +592,15 @@
     return v || 'Joano TCG';
   }
   function maxCopies(arquivo) { return Store.copyLimit(arquivo); }
+  function valOf(arquivo) { var c = byFile[arquivo]; return (c && c.tipo === 'Personagem' && c.valor != null) ? c.valor : null; }
+  function valueUsed(v) { var n = 0; Object.keys(builder.qty).forEach(function (f) { if (valOf(f) === v) n += builder.qty[f]; }); return n; }
+  function renderValueLimits() {
+    var el = $('#dk-valor-limits'); if (!el) return;
+    el.innerHTML = [2, 3, 4, 5, 6, 7].map(function (v) {
+      var l = Store.valueLimit(v), u = valueUsed(v);
+      return '<span class="dk-vl-chip' + (u >= l ? ' full' : '') + '">Valor ' + v + ': ' + u + '/' + l + '</span>';
+    }).join('') + '<span class="dk-vl-chip free">Valor 0, 1 e armas: sem limite</span>';
+  }
   /* Checklist da conta e do deck; habilita "Publicar deck" só quando tudo está ok */
   function refreshReqs() {
     var f = $('#dk-deck-form'), btn = $('#dk-publish-btn'); if (!f || !btn) return;
@@ -585,7 +634,8 @@
       var span = row.querySelector('[data-qty]'); if (span) span.textContent = q;
       var minus = row.querySelector('[data-d="-1"]'), plus = row.querySelector('[data-d="1"]');
       if (minus) minus.disabled = q <= 0;
-      if (plus) plus.disabled = q >= lim;
+      var vv = valOf(f), vl = vv == null ? 0 : Store.valueLimit(vv);
+      if (plus) plus.disabled = q >= lim || (vl && valueUsed(vv) >= vl);
       row.classList.toggle('on', q > 0);
     });
     if (msg) {
@@ -593,7 +643,8 @@
       if (builder.total === builder.target) msg.textContent = '✓ Deck completo: ' + builder.total + '/' + builder.target + ' cartas. Dê sua nota e publique.';
       else if (builder.total > builder.target) { msg.classList.add('error'); msg.textContent = 'O deck passou do limite do formato (' + builder.target + ' cartas). Tire ' + (builder.total - builder.target) + '.'; }
       else msg.textContent = 'Faltam ' + (builder.target - builder.total) + (builder.target - builder.total === 1 ? ' carta' : ' cartas') + ' para fechar o deck de ' + builder.target + '.';
-    }    refreshReqs();
+    }    renderValueLimits();
+    refreshReqs();
   }
   function flashBuilder(text) {
     var msg = $('#dk-builder-msg'); if (!msg) return;
@@ -606,11 +657,15 @@
     var qq = ($('#dk-card-search') && $('#dk-card-search').value || '').trim().toLowerCase();
     var exp = $('#dk-card-exp') ? $('#dk-card-exp').value : '';
     var typ = $('#dk-card-type') ? $('#dk-card-type').value : '';
+    var val = $('#dk-card-val') ? $('#dk-card-val').value : '';
+    var ra = $('#dk-card-raca') ? $('#dk-card-raca').value : '', cl = $('#dk-card-classe') ? $('#dk-card-classe').value : '', hb = $('#dk-card-hab') ? $('#dk-card-hab').value : '';
     var shown = 0;
     CARDS.forEach(function (c) {
       var row = builder.rows[c.arquivo]; if (!row) return;
-      var ok = (!qq || String(c.nome).toLowerCase().indexOf(qq) >= 0) &&
-        (!exp || shortVersao(c.versao) === exp) && (!typ || c.tipo === typ);
+      var okx = (!ra || c.raca === ra) && (!cl || String(c.categoria || '').split('/').some(function (x) { return x.trim() === cl; })) && (!hb || (hb === 'com' ? !!c.habilidade : !c.habilidade));
+      var ok = okx && (!qq || String(c.nome).toLowerCase().indexOf(qq) >= 0) &&
+        (!exp || shortVersao(c.versao) === exp) && (!typ || c.tipo === typ) &&
+        (!val || (val === 'arma' ? (c.tipo !== 'Personagem' || c.valor == null) : (c.tipo === 'Personagem' && String(c.valor) === val)));
       row.hidden = !ok; if (ok) shown++;
     });
     var empty = $('#dk-builder-empty'); if (empty) empty.hidden = shown > 0;
@@ -621,6 +676,10 @@
     var exps = [];
     CARDS.forEach(function (c) { var v = shortVersao(c.versao); if (exps.indexOf(v) < 0) exps.push(v); });
     exps.sort();
+    var rs = $('#dk-card-raca'), cs = $('#dk-card-classe'), rl = [], cl2 = [];
+    CARDS.forEach(function (c) { if (c.tipo !== 'Personagem') return; if (c.raca && rl.indexOf(c.raca) < 0) rl.push(c.raca); String(c.categoria || '').split('/').forEach(function (x) { x = x.trim(); if (x && cl2.indexOf(x) < 0) cl2.push(x); }); });
+    if (rs) rl.sort().forEach(function (v) { var o = document.createElement('option'); o.value = v; o.textContent = v; rs.appendChild(o); });
+    if (cs) cl2.sort().forEach(function (v) { var o = document.createElement('option'); o.value = v; o.textContent = v; cs.appendChild(o); });
     if (expSel) exps.forEach(function (v) { var o = document.createElement('option'); o.value = v; o.textContent = v; expSel.appendChild(o); });
     list.innerHTML = CARDS.map(function (c) {
       var lim = maxCopies(c.arquivo);
@@ -646,7 +705,8 @@
     var rr = $('#dk-author-rating-read'); if (rr) rr.textContent = 'Sua nota: —';
     var cnt = $('#dk-strategy-count'); if (cnt) cnt.textContent = '0/180 caracteres';
     var ps = $('#dk-publish-status'); if (ps) { ps.textContent = ''; ps.className = 'form-status'; }
-    var se = $('#dk-card-search'), ex = $('#dk-card-exp'), ty = $('#dk-card-type');
+    var se = $('#dk-card-search'), ex = $('#dk-card-exp'), ty = $('#dk-card-type'), va = $('#dk-card-val');
+    ['#dk-card-val', '#dk-card-raca', '#dk-card-classe', '#dk-card-hab'].forEach(function (i) { var e = $(i); if (e) e.value = ''; });
     if (se) se.value = ''; if (ex) ex.value = ''; if (ty) ty.value = '';
     applyBuilderFilter();
     updateCounter();
@@ -697,6 +757,8 @@
       var f = row.dataset.arquivo, step = +btn.dataset.d, q = builder.qty[f] || 0, lim = maxCopies(f);
       if (step > 0) {
         if (q >= lim) { flashBuilder('Limite de ' + lim + (lim === 1 ? ' cópia' : ' cópias') + ' por carta atingido em “' + ((byFile[f] && byFile[f].nome) || f) + '”.'); return; }
+        var vv2 = valOf(f), vl2 = vv2 == null ? 0 : Store.valueLimit(vv2);
+        if (vl2 && valueUsed(vv2) >= vl2) { flashBuilder('Limite de cartas de valor ' + vv2 + ': máximo ' + vl2 + '.'); return; }
         if (builder.total >= builder.target) { flashBuilder('Limite do formato: ' + builder.target + ' cartas. Tire uma carta ou mude para Longa (50).'); return; }
         builder.qty[f] = q + 1;
       } else {
@@ -705,7 +767,7 @@
       }
       updateCounter();
     });
-    ['#dk-card-search', '#dk-card-exp', '#dk-card-type'].forEach(function (sel) {
+    ['#dk-card-search', '#dk-card-exp', '#dk-card-type', '#dk-card-val', '#dk-card-raca', '#dk-card-classe', '#dk-card-hab'].forEach(function (sel) {
       var el = $(sel); if (el) { el.addEventListener('input', applyBuilderFilter); el.addEventListener('change', applyBuilderFilter); }
     });
     deckForm.addEventListener('submit', function (e) {

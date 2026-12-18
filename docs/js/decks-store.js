@@ -57,6 +57,9 @@
     if (max && out.length > max) out = out.slice(0, max).trim();
     return out;
   }
+  /* Limite de cartas por valor (soma de todas as cartas Personagem daquele valor). Valor 0/1 e armas: sem limite. */
+  var VALUE_LIMITS = { 2: 10, 3: 2, 4: 1, 5: 1, 6: 1, 7: 1 };
+  function valueLimit(v) { return (v != null && VALUE_LIMITS[v]) ? VALUE_LIMITS[v] : 0; }
   function copyLimitFor(card) {
     if (!card) return MAX_COPY_DEFAULT;
     var txt = [card.efeito, card.habilidade, card.requisito].join(' ');
@@ -148,6 +151,9 @@
       if (c.qtd > lim) negadas.push((cInfo ? cInfo.nome : c.arquivo) + ' (máx. ' + lim + ')');
     });
     if (negadas.length) errors.push('Limite de cópias excedido: ' + negadas.join(', ') + '.');
+    var porValor = {};
+    cartas.forEach(function (c) { var ci = cardBy[c.arquivo]; if (ci && ci.tipo === 'Personagem' && ci.valor != null) porValor[ci.valor] = (porValor[ci.valor] || 0) + c.qtd; });
+    Object.keys(porValor).forEach(function (v) { var l = valueLimit(+v); if (l && porValor[v] > l) errors.push('Limite de cartas de valor ' + v + ': máximo ' + l + ' (você tem ' + porValor[v] + ').'); });
     if ((formato === 20 || formato === 50) && total !== formato) errors.push('O deck precisa ter exatamente ' + formato + ' cartas (atual: ' + total + ').');
     return {
       ok: !errors.length, errors: errors,
@@ -653,6 +659,7 @@
     metaStats: function () { return adapter.metaStats(); },
     sanitizeText: sanitizeText,
     copyLimit: maxCopyForFile,
+    valueLimit: valueLimit,
     formatoLabel: formatoLabel,
     validateDeck: validateDeckPayload,
     adapterName: adapter.name

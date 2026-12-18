@@ -476,7 +476,8 @@ def critical_css(fname, body_text=''):
         tokens.update(('card-thumb c3d front back flipped v3d v3d-bg v3d-out v3d-stage v3d-pos v3d-card v3d-x v3d-bar v3d-name v3d-hint glare').split())
     extra = {
         'como-jogar.html': 'btn btn-red btn-ghost mk-wrap mk-trail mk-row mk-main mk-tip mk-msg mk-grid mk-c mk-nm mk-fx mk-qty mk-nav mk-side mk-lab mk-big mk-bar mk-sum mk-slots mk-clear mk-rev mk-chk mk-tips mk-final mk-actions mk-next mk-mini done cur ok bad y n f on d6 cube f1 f2 f3 f4 f5 f6 ht-video ht-poster ht-play ht-play-ic cj-section cj-container cj-content cj-tabs cj-head cj-howto-content',
-        'decks.html': 'dk-banner dk-tabs pill-tab on dk-hero2 dk-stats dk-stat dk-cta2 dk-cta2-copy dk-cta2-btns dk-more dk-check dk-check-t dk-check-li dk-check-ok dk-check-no dk-check-go dk-empty-big dk-bar dk-grid dk-card dk-bg dk-badge dk-info dk-name dk-sub dk-row dk-pilot dk-reg-cta dk-reg-copy dk-reg-btn dk-user-line dk-store-note dk-detail dk-modal dk-modal-bg dk-modal-box dk-modal-x dk-gate-box dk-modal-title dk-modal-sub dk-auth-form dk-gate-note dk-form-box dk-deck-form dk-form-grid dk-builder dk-builder-head dk-builder-tools dk-builder-list dk-builder-msg dk-card-row dk-card-line dk-card-qty dk-rating-field dk-author-stars dk-rating-read dk-deck-card dk-detail dkd-wrap dkd-crumb dkd-hero dkd-hero-in dkd-tags dkd-actions dkd-box dkd-cols dkd-main dkd-side dkd-cards dkd-c dkd-t dkd-link dkd-bars dkd-rate dkd-stars dkd-rate-btn dkd-avg dkd-dist dkd-mine dk-box dk-head dk-av dk-facts dk-actions dk-cards dk-qty dk-rules dk-pilot dk-stars dk-author-rating dk-example dk-empty dk-logged-actions dk-sim dk-req-panel dk-req-title dk-req-list dk-req-actions dk-req dk-account-pending dk-avatar-preview-wrap dk-avatar-preview',
+        'decks.html': 'dk-banner dk-tabs pill-tab on dkb dkb-c dkb-wrap dkd-hero-l dkc dkc-ch dkc-chs dkc-seg dkc-h dkc-tag dkc-mods dkc-note dkc-eff dkc-eh dkc-sum good bad dk-hero2 dk-stats dk-stat dk-cta2 dk-cta2-copy dk-cta2-btns dk-more dk-check dk-check-t dk-check-li dk-check-ok dk-check-no dk-check-go dk-empty-big dk-bar dk-grid dk-card dk-bg dk-badge dk-info dk-name dk-sub dk-row dk-pilot dk-reg-cta dk-reg-copy dk-reg-btn dk-user-line dk-store-note dk-detail dk-modal dk-modal-bg dk-modal-box dk-modal-x dk-gate-box dk-modal-title dk-modal-sub dk-auth-form dk-gate-note dk-form-box dk-deck-form dk-form-grid dk-builder dk-builder-head dk-builder-tools dk-builder-list dk-builder-msg dk-card-row dk-card-line dk-card-qty dk-rating-field dk-author-stars dk-rating-read dk-deck-card dk-detail dkd-wrap dkd-crumb dkd-hero dkd-hero-in dkd-tags dkd-actions dkd-box dkd-cols dkd-main dkd-side dkd-cards dkd-c dkd-t dkd-link dkd-bars dkd-rate dkd-stars dkd-rate-btn dkd-avg dkd-dist dkd-mine dk-box dk-head dk-av dk-facts dk-actions dk-cards dk-qty dk-rules dk-pilot dk-stars dk-author-rating dk-example dk-empty dk-logged-actions dk-sim dk-req-panel dk-req-title dk-req-list dk-req-actions dk-req dk-vl dk-vl-chip dk-account-pending dk-avatar-preview-wrap dk-avatar-preview',
+        'conexoes.html': 'cx-hero cx-page cx-filters cx-list cx-item cx-lab req cx-intro cx-leg good bad cx-box cx-card cx-txt cx-seg cx-seg-h cx-tag cx-mods cx-note cx-chs cx-ch cx-cols cx-col cx-row cx-scroll cx-tab nil cls cx-other cx-foot input',
         'decks-meta.html': 'dkmeta dkmeta-head dkmeta-badge dkmeta-kpis dkmeta-kpi dkmeta-grid dkmeta-card dkmeta-rank dkmeta-rank-item dkmeta-pos dkmeta-name dkmeta-sub dkmeta-val dkmeta-bars dkmeta-bar-row dkmeta-bar-top dkmeta-bar-track dkmeta-arch-row dkmeta-weeks dkmeta-week-col dkmeta-wb dkmeta-table dkmeta-denied dkmeta-note',
         'carrinho.html': 'cart-line cl-main cl-price qty cl-empty cb-in co-sum cb-total cb-btns strip add-sq radio ec-frete ec-frete-form ec-frete-opcoes toast empty',
         'checkout.html': 'co-grid addr-pick radio ec-frete ec-frete-opcoes co-sum grand ped-side ped-items toast err',
@@ -526,7 +527,7 @@ def page(fname, title, body, desc, extra_head='', jsonld=None):
     is_exp_page = fname.startswith('expansao-') or fname == 'promocionais.html'
     needs_dice3d = fname in ('index.html', 'como-jogar.html')
     needs_cards3d = fname in ('index.html', 'expansao.html', 'loja.html', 'decks.html', 'deck.html') or is_exp_page
-    needs_cards_js = needs_cards3d or fname in ('como-jogar.html', 'decks-meta.html')
+    needs_cards_js = needs_cards3d or fname in ('como-jogar.html', 'decks-meta.html', 'conexoes.html')
     needs_importmap = needs_dice3d
     unpkg_preconnect = '<link rel="preconnect" href="https://unpkg.com" crossorigin>\n' if (needs_dice3d or fname == 'onde-jogar.html') else ''
     importmap_html = '<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>\n' if needs_importmap else ''
@@ -537,9 +538,11 @@ def page(fname, title, body, desc, extra_head='', jsonld=None):
     if fname == 'como-jogar.html':
         extra_scripts = f'<script src="js/montador.js?v={VER}" defer></script>\n'
     elif fname == 'decks.html':
-        extra_scripts = f'<script src="js/decks.js?v={VER}" defer></script>\n<script src="js/decks-store.js?v={VER}" defer></script>\n<script src="js/deckpage.js?v={VER}" defer></script>\n'
+        extra_scripts = f'<script src="js/decks.js?v={VER}" defer></script>\n<script src="js/decks-store.js?v={VER}" defer></script>\n<script src="js/conexoes.js?v={VER}" defer></script>\n<script src="js/deckpage.js?v={VER}" defer></script>\n'
     elif fname == 'decks-meta.html':
         extra_scripts = f'<script src="js/decks.js?v={VER}" defer></script>\n<script src="js/decks-store.js?v={VER}" defer></script>\n<script src="js/decks-meta.js?v={VER}" defer></script>\n'
+    elif fname == 'conexoes.html':
+        extra_scripts = f'<script src="js/conexoes.js?v={VER}" defer></script>\n'
     elif fname == 'deck.html':
         extra_scripts = f'<script src="js/decks.js?v={VER}" defer></script>\n<script src="js/deckview.js?v={VER}" defer></script>\n'
     elif fname == 'contador.html':
@@ -548,7 +551,7 @@ def page(fname, title, body, desc, extra_head='', jsonld=None):
     crit_css = critical_css(fname, body + nav + foot_nav)
     # Páginas estáticas (e as 5 URLs do teste) usam só o CSS crítico filtrado (sem CSS externo bloqueando/baixando à toa).
     # Páginas com componentes dinâmicos pesados (conta, carrinho, decks, contador, mapa) mantêm o CSS completo assíncrono.
-    self_css = fname not in ('carrinho.html', 'checkout.html', 'entrar.html', 'conta.html', 'pedido.html', 'decks.html', 'decks-meta.html', 'deck.html', 'onde-jogar.html', 'contador.html')
+    self_css = fname not in ('carrinho.html', 'checkout.html', 'entrar.html', 'conta.html', 'pedido.html', 'decks.html', 'decks-meta.html', 'deck.html', 'onde-jogar.html', 'contador.html', 'conexoes.html')
     if self_css:
         css_tags = f'<style>{crit_css}</style>\n'
     else:
@@ -1046,6 +1049,7 @@ decks = f'''
       <div class="dk-cta2-btns">
         <button class="btn btn-red dk-reg-btn" id="dk-register-btn" type="button">REGISTRAR MEU DECK →</button>
         <a class="dk-more" href="como-jogar.html#monte">Como montar um deck</a>
+        <a class="dk-more" href="conexoes.html">Conexões entre cartas</a>
       </div>
     </div>
     <div class="dk-check" id="dk-check" aria-live="polite"></div>
@@ -1226,7 +1230,12 @@ decks = f'''
           <input class="input" id="dk-card-search" type="search" placeholder="Buscar carta pelo nome…" aria-label="Buscar carta pelo nome">
           <select class="input" id="dk-card-exp" aria-label="Filtrar por expansão"><option value="">Expansão: todas</option></select>
           <select class="input" id="dk-card-type" aria-label="Filtrar por tipo"><option value="">Tipo: todos</option><option value="Personagem">Personagem</option><option value="Efeito">Efeito</option></select>
+          <select class="input" id="dk-card-raca" aria-label="Filtrar por raça"><option value="">Raça: todas</option></select>
+          <select class="input" id="dk-card-classe" aria-label="Filtrar por classe"><option value="">Classe: todas</option></select>
+          <select class="input" id="dk-card-hab" aria-label="Filtrar por habilidade"><option value="">Habilidade: todas</option><option value="com">Com habilidade</option><option value="sem">Sem habilidade</option></select>
+          <select class="input" id="dk-card-val" aria-label="Filtrar por valor"><option value="">Valor: todos</option><option value="0">Valor 0</option><option value="1">Valor 1</option><option value="2">Valor 2</option><option value="3">Valor 3</option><option value="4">Valor 4</option><option value="5">Valor 5</option><option value="arma">Armas / efeitos (sem valor)</option></select>
         </div>
+        <div class="dk-vl" id="dk-valor-limits" aria-live="polite"></div>
         <ul class="dk-builder-list" id="dk-builder-list"></ul>
         <p class="dk-builder-msg" id="dk-builder-msg" role="status" aria-live="polite">Use +/− para montar o deck.</p>
       </div>
@@ -1255,6 +1264,15 @@ decks = f'''
 
 deck_page = f'''<div id="dv"><div class="dv-wrap"><p class="lead">Carregando deck…</p></div></div>
 '''
+conexoes = '''
+<section class="page-hero compact cx-hero">
+  <div class="ink ink-a"></div>
+  <h1>CONEXÕES ENTRE CARTAS</h1>
+  <p class="tagline">Veja qual carta ajuda ou prejudica qual tipo de personagem.</p>
+</section>
+<section class="section cx-page"><div id="cx-root"><p class="lead">Carregando…</p></div><p class="cx-foot"><a class="btn btn-ghost" href="decks.html">← Voltar aos decks</a></p></section>
+'''
+
 decks_meta = '''
 <section class="page-hero compact">
   <div class="ink ink-a"></div>
@@ -2103,6 +2121,7 @@ pages = {
     'como-jogar.html': ('Como jogar Joano TCG — Regras, dado e primeiro deck de 20 cartas', comojogar, 'Aprenda as regras do Joano TCG em 5 passos: dado de atributo, compra de cartas, armas e efeitos e duelo. Monte seu primeiro deck passo a passo.'),
     'contador.html': ('Contador de pontos e dado de atributos para Joano TCG', contador, 'Marque pontos de dois jogadores, role o dado de atributos e acompanhe o registro de rolagens da partida de Joano TCG.'),
     'decks.html': ('Decks de Joano TCG — Listas e estratégias da comunidade', decks, 'Descubra decks de 20 cartas de Joano TCG compartilhados pela comunidade, com estratégia, formato e lista completa de cartas.'),
+    'conexoes.html': ('Conexões entre cartas — quem ajuda quem | Joano TCG', conexoes, 'Descubra quais cartas de efeito ajudam ou prejudicam cada tipo de personagem em Joano TCG.'),
     'decks-meta.html': ('Painel do Meta — Decks da Comunidade | Joano TCG', decks_meta, 'Painel interno de estatísticas dos decks da comunidade Joano TCG.'),
     'deck.html': ('Deck', deck_page, 'Página de um deck da comunidade de Joano TCG.'),
     'carrinho.html': ('Meu pedido', carrinho, 'Seu pedido Joano TCG.'),
@@ -2380,7 +2399,7 @@ TODAY = time.strftime('%Y-%m-%d')
 SITEMAP_PRIO = {
     'index.html': '1.0',
     'loja.html': '0.9', 'expansao.html': '0.9', 'como-jogar.html': '0.9', 'onde-jogar.html': '0.9',
-    'agenda.html': '0.7', 'decks.html': '0.7', 'contador.html': '0.7', 'representante.html': '0.7',
+    'agenda.html': '0.7', 'decks.html': '0.7', 'conexoes.html': '0.6', 'contador.html': '0.7', 'representante.html': '0.7',
     'privacidade.html': '0.3', 'termos.html': '0.3', 'sobre.html': '0.6',
 }
 EXP_PAGE_FILES = set(EXP_SLUGS.values())
