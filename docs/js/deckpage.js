@@ -60,6 +60,7 @@
     try { h = decodeURIComponent(h); } catch (e) { /* mantém */ }
     if (h.indexOf('deck=') === 0) return { view: 'deck', id: h.slice(5) };
     if (h === 'registrar') return { view: 'registrar' };
+    if (h === 'torneio' || h.indexOf('torneio') === 0) return { view: 'torneio' };
     return { view: 'list' };
   }
   function setRobotsForRoute(view) {
@@ -133,6 +134,16 @@
     }
     strategiesFilled = true;
   }
+  /* ---------- selo de campeão ---------- */
+  var champSeen = {}, latestChamp = '';
+  function champDate(d) { return (d.campeao && d.campeao.data) || String(d.criadoEm || '').slice(0, 10); }
+  function noteChamps(list) {
+    list.forEach(function (d) { if (d.campeao) champSeen[d.id] = champDate(d) + '|' + (d.criadoEm || ''); });
+    var best = '', bk = '';
+    Object.keys(champSeen).forEach(function (k) { if (champSeen[k] > bk) { bk = champSeen[k]; best = k; } });
+    latestChamp = best;
+  }
+  function champLine(d) { var c = d.campeao; return c ? '<span class="dk-champ">🏆 ' + (d.id === latestChamp ? 'Último campeão' : 'Campeão') + ' · ' + esc(c.torneio) + ' · ' + esc(c.local) + '</span>' : ''; }
   function cardHtml(d) {
     var capa = esc(d.capa || (d.cartas[0] && d.cartas[0].arquivo) || '');
     var nota = d.notaMedia != null
@@ -140,9 +151,9 @@
       : '<span class="meta">Sem avaliações da comunidade ainda</span>';
     return '<li><a class="dk-card" href="#deck=' + encodeURIComponent(d.id) + '" data-deck-id="' + esc(d.id) + '" aria-label="Abrir deck ' + esc(d.nome) + '">' +
       '<img class="dk-bg" src="assets/cards/' + capa + '.jpg" alt="" loading="lazy" decoding="async">' +
-      '<span class="dk-badge' + (d.exemplo ? ' dk-example' : '') + '">' + (d.exemplo ? 'Exemplo' : 'Comunidade') + '</span>' +
+      '<span class="dk-badge' + (d.exemplo ? ' dk-example' : '') + (d.campeao ? ' dk-champ-b' : '') + '">' + (d.exemplo ? 'Exemplo' : d.campeao ? '🏆 Campeão' : 'Comunidade') + '</span>' +
       '<span class="dk-info"><b class="dk-name">' + esc(d.nome) + '</b>' +
-      '<span class="dk-sub">' + esc(d.estrategia) + '</span>' +
+      '<span class="dk-sub">' + esc(d.estrategia) + '</span>' + champLine(d) +
       '<span class="dk-rating">' + nota + '</span>' +
       '<span class="dk-author-rating">Nota do autor: ' + starsHtml(d.notaAutor) + ' <b>' + fmtNota(d.notaAutor) + '</b></span>' +
       '<span class="dk-row"><span>' + d.formatoLabel + '</span><span>' + d.usos + ' usos</span><span>' + fmtDate(d.criadoEm) + '</span></span>' +
@@ -154,10 +165,11 @@
     if (storeNote) storeNote.textContent = Store.isSupabase ? '' : 'Dados locais deste navegador (localStorage) · os decks marcados como Exemplo são demonstração.';
     return Store.listDecks(opts).then(function (decks) {
       if (seq !== listSeq) return;
+      noteChamps(decks);
       grid.innerHTML = decks.length ? decks.map(cardHtml).join('') : (!onlyMine && !opts.search && !opts.estrategia && !opts.formato ? '<li class="dk-empty dk-empty-big"><b>Seja o primeiro a registrar</b><span>Ainda não há decks publicados. Monte o seu em poucos minutos e apareça aqui.</span><button type="button" class="btn btn-red" data-dk-first>REGISTRAR MEU DECK →</button></li>' : '<li class="dk-empty">Nenhum deck encontrado com esses filtros.' + (onlyMine ? ' <button type="button" class="link" id="dk-my-empty-all">Ver todos os decks</button>' : '') + '</li>');
       if (countEl) countEl.textContent = (onlyMine ? 'Meus decks: ' : '') + decks.length + (decks.length === 1 ? ' deck' : ' decks') + ' · todos públicos';
       if (!strategiesFilled) {
-        return Store.listDecks({ sort: 'recent' }).then(function (all) { if (seq === listSeq) { fillStrategies(all); renderStats(all); } });
+        return Store.listDecks({ sort: 'recent' }).then(function (all) { if (seq === listSeq) { fillStrategies(all); renderStats(all); noteChamps(all); grid.innerHTML = decks.length ? decks.map(cardHtml).join('') : grid.innerHTML; } });
       }
     }).catch(function (err) {
       if (seq !== listSeq) return;
@@ -265,6 +277,16 @@
         (c.qtd > 1 ? '<em class="dkb-n" aria-label="' + c.qtd + ' unidades">' + c.qtd + '</em>' : '') + '</span><small>' + esc(String(i.nome).replace(/\s*\(.*$/, '')) + '</small></li>';
     }).join('') + '</ul>';
   }
+  function champBoxHtml(d) {
+    var c = d.campeao; if (!c) return '';
+    return '<section class="dkd-box dkd-champ-box"><h3 class="dkd-lab">🏆 ' + (d.id === latestChamp ? 'Último campeão' : 'Campeão') + '</h3><div class="dkd-champ-in">' +
+      (c.foto ? '<img src="' + esc(c.foto) + '" alt="Foto de ' + esc(c.vencedor || 'campeão') + '" width="96" height="96">' : '<i class="dkd-champ-ph">🏆</i>') +
+      '<div><p class="dkd-champ-t"><b>' + esc(c.vencedor || d.autor.nome) + '</b> venceu <b>' + esc(c.torneio) + '</b></p><p class="dkd-champ-s">📍 ' + esc(c.local) + (c.data ? ' · ' + fmtDate(c.data + 'T12:00:00') : '') + '</p><p class="dkd-champ-s" id="dkd-champ-mine" hidden>✔ Este título está creditado à sua conta.</p></div></div></section>';
+  }
+  function markChampMine(d) {
+    var c = d.campeao, u = user(); if (!c || !c.emailHash || !u || !u.email || !Store.hashEmail) return;
+    Store.hashEmail(u.email).then(function (h) { var el = $('#dkd-champ-mine'); if (el && h && h === c.emailHash) el.hidden = false; });
+  }
   /* Estrelas no banner */
   function heroStarsHtml(d) {
     var sel = d.minhaAvaliacao || detail.selection || 0, base = sel || Math.round(d.notaMedia || 0);
@@ -339,7 +361,7 @@
           heroStarsHtml(d) +
         '</div>' + deckBubblesHtml(d) + '</div>' +
       '</header>' +
-      '<section class="dkd-box dkd-cbox" id="dkd-cbox" hidden></section>' +
+      '<section class="dkd-box dkd-cbox" id="dkd-cbox" hidden></section>' + champBoxHtml(d) +
       '<div class="dkd-actions"><a class="btn btn-ghost btn-sm" href="decks.html" data-dk-back>← Todos os decks</a><button type="button" class="btn btn-ghost btn-sm" id="dkd-copy">Copiar lista</button><span class="meta" id="dkd-msg" role="status"></span></div>' +
       '<div class="dkd-cols"><main class="dkd-main">' + deckConexoesHtml(d) +
         '<section class="dkd-box dkd-strat-m"><h3 class="dkd-lab">Estratégia do autor</h3><p>' + esc(d.estrategia) + '</p>' + (d.resultados ? '<p class="dkd-results"><b>Resultados recentes:</b> ' + esc(d.resultados) + '</p>' : '') + '</section>' +
@@ -372,13 +394,23 @@
       detail.data = d; detail.selection = d.minhaAvaliacao || 0;
       detailView.innerHTML = detailHtml(d);
       detailView.dataset.deckId = d.id;
+      noteChamps([d]); markChampMine(d);
       loadComments(d.id);
     }).catch(function (err) {
       if (seq !== detailSeq) return;
       detailView.innerHTML = '<div class="dkd-wrap"><p class="lead">Não foi possível abrir o deck: ' + esc(err && err.message || err) + '</p><a class="btn btn-red" href="decks.html" data-dk-back>Ver todos os decks</a></div>';
     });
   }
+  function leaveTorneio() { var tv = document.getElementById('dk-torneio-view'); if (tv) tv.hidden = true; document.body.classList.remove('dk-torneio-mode'); }
+  function showTorneio() {
+    detailSeq++; setRobotsForRoute('list');
+    document.body.classList.remove('dk-detail-mode'); document.body.classList.add('dk-torneio-mode');
+    if (detailView) { detailView.hidden = true; detailView.innerHTML = ''; }
+    if (listView) listView.hidden = true;
+    var tv = document.getElementById('dk-torneio-view'); if (tv) { tv.hidden = false; if (window.JoanoTorneio) window.JoanoTorneio.show(tv); }
+  }
   function showList() {
+    leaveTorneio();
     detailSeq++;
     setRobotsForRoute('list');
     document.body.classList.remove('dk-detail-mode');
@@ -440,7 +472,8 @@
   function route() {
     if (authModal && !authModal.hidden) return; /* não troca de tela enquanto o gate está aberto */
     var r = parseHash();
-    if (r.view === 'deck') { renderDetail(r.id); return; }
+    if (r.view === 'deck') { leaveTorneio(); renderDetail(r.id); return; }
+    if (r.view === 'torneio') { showTorneio(); return; }
     if (r.view === 'registrar') {
       if (user()) { showList(); openForm(); }
       else { showList(); pendingAfterLogin = { action: 'register' }; openAuth('login'); }
@@ -785,6 +818,19 @@
     setTimeout(refreshReqs, 0);
     $$('#dk-author-stars [data-star]').forEach(function (b) { b.classList.toggle('on', +b.dataset.star <= n); b.setAttribute('aria-pressed', (+b.dataset.star === n) ? 'true' : 'false'); });
   }
+  /* Deck de campeão de torneio: dados vindos da tela de torneios (sessionStorage) */
+  var CHAMP_KEY = 'joano-campeao-pend';
+  function pendChamp() { try { var c = JSON.parse(sessionStorage.getItem(CHAMP_KEY) || 'null'); return c && c.torneio && c.local ? c : null; } catch (e) { return null; } }
+  function applyChampBanner() {
+    var b = $('#dk-champ-banner'); if (!b) return; var c = pendChamp();
+    if (!c) { b.hidden = true; b.innerHTML = ''; return; }
+    b.hidden = false;
+    b.innerHTML = (c.foto ? '<img src="' + esc(c.foto) + '" alt="" width="56" height="56">' : '<i>🏆</i>') + '<div><b>Registrando o deck do campeão</b><span>' + esc(c.vencedor || '') + ' · ' + esc(c.torneio) + ' · ' + esc(c.local) + '</span></div><button type="button" class="btn btn-ghost btn-sm" data-champ-cancel>Não é deck de campeão</button>';
+    var n = $('#dk-deck-name'), r = $('#dk-results');
+    if (n && !n.value && c.vencedor) n.value = ('Deck de ' + c.vencedor).slice(0, 60);
+    if (r && !r.value) r.value = ('Campeão de ' + c.torneio).slice(0, 120);
+  }
+  document.addEventListener('click', function (e) { if (e.target.closest('[data-champ-cancel]')) { try { sessionStorage.removeItem(CHAMP_KEY); } catch (x) {} applyChampBanner(); } });
   function openForm() {
     var u = user();
     if (!u) { pendingAfterLogin = { action: 'register' }; openAuth('login'); return; }
@@ -792,6 +838,7 @@
     if (!formModal) return;
     formModal.hidden = false; document.body.style.overflow = 'hidden';
     buildBuilderOnce();
+    applyChampBanner();
     updateCounter();
     setTimeout(function () { var n = $('#dk-deck-name'); if (n) { try { n.focus({ preventScroll: true }); } catch (e) { n.focus(); } } }, 60);
   }
@@ -857,12 +904,13 @@
       }
       var btn = $('#dk-publish-btn'); if (btn) { btn.disabled = true; btn.textContent = 'Publicando…'; }
       var cartas = Object.keys(builder.qty).filter(function (k) { return builder.qty[k] > 0; }).map(function (k) { return { arquivo: k, qtd: builder.qty[k] }; });
-      Store.createDeck({ nome: nome, estrategia: est, formato: builder.target, cartas: cartas, notaAutor: builder.authorRating, resultados: resultados })
+      Store.createDeck({ nome: nome, estrategia: est, formato: builder.target, cartas: cartas, notaAutor: builder.authorRating, resultados: resultados, campeao: pendChamp() })
         .then(function (deck) {
+          var hadChamp = !!pendChamp(); try { sessionStorage.removeItem(CHAMP_KEY); } catch (x) {}
           if (btn) { btn.disabled = false; btn.textContent = 'Publicar deck'; }
           closeModal('form'); resetForm();
           refreshMyCount();
-          toast('Deck publicado! Ele é público e já aparece na lista.');
+          toast(deck && deck.semSelo ? 'Deck publicado, mas o selo de campeão ainda não está ativo no servidor.' : hadChamp ? 'Deck do campeão publicado com o selo de campeão!' : 'Deck publicado! Ele é público e já aparece na lista.');
           if (('#deck=' + encodeURIComponent(deck.id)) === location.hash) renderDetail(deck.id, { track: false });
           else location.hash = 'deck=' + encodeURIComponent(deck.id);
         }).catch(function (err) {

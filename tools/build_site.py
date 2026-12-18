@@ -496,6 +496,11 @@ def critical_css(fname, body_text=''):
         extra += ' carta-page carta-voltar carta-layout carta-figura carta-info carta-tabela carta-bloco carta-dur carta-mais carta-mais-grid carta-mini'
     if extra:
         tokens.update(extra.split())
+    if fname == 'decks.html':
+        import re as _re
+        _js = open(S + '/js/torneio.js').read()
+        tokens.update(_re.findall(r"tr-[a-z0-9-]+", _js))
+        tokens.update('dk-champ-banner dk-champ dk-champ-b dkd-champ-box dkd-champ-in dkd-champ-ph dkd-champ-t dkd-champ-s tr-champ dk-tor-btn dk-torneio-mode win bye skip first done cur on andamento finalizado setup bad'.split())
     sel = _select_css_blocks(_css_blocks(), tokens)
     return _minify_css(sel)
 
@@ -538,7 +543,7 @@ def page(fname, title, body, desc, extra_head='', jsonld=None):
     if fname == 'como-jogar.html':
         extra_scripts = f'<script src="js/montador.js?v={VER}" defer></script>\n'
     elif fname == 'decks.html':
-        extra_scripts = f'<script src="js/decks.js?v={VER}" defer></script>\n<script src="js/decks-store.js?v={VER}" defer></script>\n<script src="js/conexoes.js?v={VER}" defer></script>\n<script src="js/deckpage.js?v={VER}" defer></script>\n'
+        extra_scripts = f'<script src="js/decks.js?v={VER}" defer></script>\n<script src="js/decks-store.js?v={VER}" defer></script>\n<script src="js/conexoes.js?v={VER}" defer></script>\n<script src="js/torneio.js?v={VER}" defer></script>\n<script src="js/deckpage.js?v={VER}" defer></script>\n'
     elif fname == 'decks-meta.html':
         extra_scripts = f'<script src="js/decks.js?v={VER}" defer></script>\n<script src="js/decks-store.js?v={VER}" defer></script>\n<script src="js/decks-meta.js?v={VER}" defer></script>\n'
     elif fname == 'conexoes.html':
@@ -1039,6 +1044,7 @@ decks = f'''
 <section class="page-hero compact dk-hero2">
   <div class="ink ink-a"></div>
   <h1>DECKS DA COMUNIDADE</h1>
+  <a class="btn btn-ghost btn-sm dk-tor-btn" href="#torneio" id="dk-tor-btn">Criar torneio</a>
   <div class="dk-stats" id="dk-stats" aria-live="polite"></div>
 </section>
 <section class="section dk-start">
@@ -1075,6 +1081,7 @@ decks = f'''
 <section class="section"><ul class="dk-grid" id="dk-grid"></ul></section>
 </div>
 <section class="section dk-detail" id="dk-detail-view" hidden></section>
+<section class="section dk-torneio" id="dk-torneio-view" hidden></section>
 <section class="section dk-rules">
   <details class="rules">
     <summary>Como montar um deck de 20 cartas <small>regras oficiais</small></summary>
@@ -1207,6 +1214,7 @@ decks = f'''
     </div>
     <form class="form dk-deck-form" id="dk-deck-form" novalidate>
       <div class="dk-form-grid">
+        <div class="dk-champ-banner" id="dk-champ-banner" hidden></div>
         <label>Nome do deck<input name="nome" id="dk-deck-name" maxlength="60" required placeholder="Ex.: Meu deck de Natal" autocomplete="off"></label>
         <div class="field">
           <label for="dk-deck-strategy">Estratégia / descrição curta</label>

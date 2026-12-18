@@ -114,8 +114,23 @@
       criadoEm: criado,
       atualizadoEm: atualizado,
       usos: Math.max(0, +raw.usos || 0),
-      exemplo: !!(raw.exemplo || raw.status === 'demonstracao')
+      exemplo: !!(raw.exemplo || raw.status === 'demonstracao'),
+      campeao: sanitizeCampeao(raw.campeao)
     };
+  }
+  /* Selo de campeão (opcional): torneio, loja, data, vencedor, foto pequena e assinatura (hash) do e-mail do campeão */
+  function sanitizeCampeao(c) {
+    if (!c || typeof c !== 'object') return null;
+    var torneio = sanitizeText(c.torneio, 80), local = sanitizeText(c.local, 80);
+    if (!torneio || !local) return null;
+    var data = String(c.data || '').slice(0, 10); if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) data = '';
+    var foto = String(c.foto || ''); if (foto.indexOf('data:image/') !== 0 || foto.length > 120000) foto = '';
+    var h = String(c.emailHash || '').toLowerCase(); if (!/^[0-9a-f]{64}$/.test(h)) h = '';
+    return { torneio: torneio, local: local, data: data, vencedor: sanitizeText(c.vencedor, 60), foto: foto, emailHash: h };
+  }
+  function hashEmail(email) {
+    var e = normEmail(email); if (!e || !window.crypto || !crypto.subtle) return Promise.resolve('');
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(e)).then(function (b) { return Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); });
   }
   function validateDeckPayload(data) {
     data = data || {};
@@ -157,7 +172,7 @@
     if ((formato === 20 || formato === 50) && total !== formato) errors.push('O deck precisa ter exatamente ' + formato + ' cartas (atual: ' + total + ').');
     return {
       ok: !errors.length, errors: errors,
-      value: { nome: nome, estrategia: estrategia, resultados: resultados, formato: formato, notaAutor: Math.round(nota), cartas: cartas }
+      value: { nome: nome, estrategia: estrategia, resultados: resultados, formato: formato, notaAutor: Math.round(nota), cartas: cartas, campeao: sanitizeCampeao(data.campeao) }
     };
   }
 
@@ -402,7 +417,7 @@
           formatoNum: v.value.formato, notaAutor: v.value.notaAutor,
           ownerEmail: email, autor: { email: email, nome: display }, criador: { nome: display },
           capa: v.value.cartas[0].arquivo, cartas: v.value.cartas,
-          criadoEm: now, atualizadoEm: now, publicado: today, atualizado: today, usos: 0, exemplo: false, status: 'publicado'
+          criadoEm: now, atualizadoEm: now, publicado: today, atualizado: today, usos: 0, exemplo: false, status: 'publicado', campeao: v.value.campeao
         };
         all.unshift(deck); save(LOCAL_DECKS, all);
         return enrichDeck(deck, rawLocalRatings(), user);
@@ -514,18 +529,25 @@
       formato: row.formato, notaAutor: row.nota_autor,
       autor: { id: row.owner_id, nome: prof.display_name || 'Treinador', foto: prof.avatar_url || '', email: '' },
       cartas: (row.deck_cards || []).map(function (c) { return { arquivo: c.arquivo, qtd: c.qtd }; }),
-      capa: row.capa, criadoEm: row.criado_em, atualizadoEm: row.atualizado_em, usos: row.usos, exemplo: row.exemplo
+      capa: row.capa, criadoEm: row.criado_em, atualizadoEm: row.atualizado_em, usos: row.usos, exemplo: row.exemplo, campeao: row.campeao
     });
   }
-  var SB_SELECT = 'select=id,owner_id,nome,estrategia,resultados,formato,nota_autor,capa,usos,exemplo,criado_em,atualizado_em,owner:profiles!decks_owner_id_fkey(display_name,avatar_url),deck_cards(arquivo,qtd),ratings(deck_id,user_id,nota,criado_em,atualizado_em)';
+  var campeaoCol = true;
+  function sbSel() { var q = 'select=id,owner_id,nome,estrategia,resultados,formato,nota_autor,capa,usos,exemplo,criado_em,atualizado_em,owner:profiles!decks_owner_id_fkey(display_name,avatar_url),deck_cards(arquivo,qtd),ratings(deck_id,user_id,nota,criado_em,atualizado_em)'; return campeaoCol ? q.replace('exemplo,criado_em', 'exemplo,campeao,criado_em') : q; }
+  function sbGetDecks(pathFn, tok) {
+    return sbRequest(pathFn(), {}, tok || undefined).catch(function (err) {
+      if (campeaoCol && /campeao/i.test((err && err.message) || '')) { campeaoCol = false; return sbRequest(pathFn(), {}, tok || undefined); }
+      throw err;
+    });
+  }
   function sbFetchDeckRow(id) {
     return getBackendToken().then(function (tok) {
-      return sbRequest('/decks?id=eq.' + encodeURIComponent(id) + '&' + SB_SELECT + '&limit=1', {}, tok || undefined);
+      return sbGetDecks(function () { return '/decks?id=eq.' + encodeURIComponent(id) + '&' + sbSel() + '&limit=1'; }, tok);
     }).then(function (rows) { return Array.isArray(rows) ? rows[0] || null : null; });
   }
   function sbListEnriched(opts) {
     return getBackendToken().then(function (tok) {
-      return sbRequest('/decks?' + SB_SELECT + '&order=atualizado_em.desc', {}, tok || undefined);
+      return sbGetDecks(function () { return '/decks?' + sbSel() + '&order=atualizado_em.desc'; }, tok);
     }).then(function (rows) {
       rows = Array.isArray(rows) ? rows : [];
       var cur = currentAuthUser();
@@ -580,6 +602,7 @@
       });
     },
     createDeck: function (data) {
+      var semSelo = false;
       var user = currentAuthUser();
       if (!user) return Promise.reject(new Error('Entre na sua conta para publicar seu deck.'));
       var contaErr = accountRequirementError(user, 'publicar seu deck');
@@ -591,14 +614,17 @@
           nome: v.value.nome, estrategia: v.value.estrategia, resultados: v.value.resultados,
           formato: v.value.formato, nota_autor: v.value.notaAutor, capa: v.value.cartas[0].arquivo
         };
-        return sbRequest('/decks', { method: 'POST', body: body, headers: { 'Prefer': 'return=representation' } }, tok).then(function (created) {
+        var camp = v.value.campeao; if (camp) body.campeao = camp;
+        var post = sbRequest('/decks', { method: 'POST', body: body, headers: { 'Prefer': 'return=representation' } }, tok);
+        if (camp) post = post.catch(function () { var b2 = Object.assign({}, body); delete b2.campeao; semSelo = true; return sbRequest('/decks', { method: 'POST', body: b2, headers: { 'Prefer': 'return=representation' } }, tok); });
+        return post.then(function (created) {
           var row = Array.isArray(created) ? created[0] : created;
           if (!row || !row.id) throw new Error('Supabase não retornou o deck criado.');
           return sbRequest('/deck_cards', {
             method: 'POST', headers: { 'Prefer': 'return=minimal' },
             body: v.value.cartas.map(function (c) { return { deck_id: row.id, arquivo: c.arquivo, qtd: c.qtd }; })
           }, tok).then(function () {
-            return supabaseAdapter.getDeck(row.id, { track: false });
+            return supabaseAdapter.getDeck(row.id, { track: false }).then(function (dk) { if (dk && semSelo) dk.semSelo = true; return dk; });
           }).catch(function (err) {
             /* rollback best-effort: não deixa deck sem cartas se o lote falhar */
             return sbRequest('/decks?id=eq.' + encodeURIComponent(row.id), { method: 'DELETE' }, tok)
@@ -672,6 +698,7 @@
     listDecks: function (opts) { return adapter.listDecks(opts); },
     getDeck: function (id, opts) { return adapter.getDeck(id, opts); },
     createDeck: function (data) { return adapter.createDeck(data); },
+    hashEmail: hashEmail,
     rateDeck: function (id, nota, comentario) { return adapter.rateDeck(id, nota, comentario); },
     listComments: function (id) { return adapter.listComments(id); },
     myDecks: function () { return adapter.myDecks(); },
