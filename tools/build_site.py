@@ -1665,6 +1665,8 @@ pedido = '''
 '''
 
 # ------------------------------------------------------------- ONDE JOGAR
+WA_LINKS = {'heyheropokestore': 'https://chat.whatsapp.com/GsCezle7qG7ERJI6cTGjvH', 'verobrick': 'https://wa.me/5591980292111',
+            'imperiumcard.games': 'https://wa.me/5591980859436', 'hitlegendsbelem': 'https://wa.me/5591920084439', 'supracards_': 'https://wa.me/5591985320200'}
 STORES = [('Hey! Hero Geek Store', 'heyheropokestore', 'Travessa Mauriti, 1426, entre Av. Marquês de Herval e Av. Pedro Miranda · Belém', 'Joano toda quarta, às 19h. Boosters à venda na loja e no site da loja.'),
           ('Hit Legends TCG', 'hitlegendsbelem', 'Golden Shopping, loja 6 · Av. Brás de Aguiar, 492 · Belém', 'Seg a sex, 10h às 20h; sáb, 10h às 18h. Sedia o desafio final de Joano em 21/12. WhatsApp (91) 92008-4439.'),
           ('Ver-O-Brick', 'verobrick', 'Shopping São Brás · Belém', 'Torneios semanais de Joano, com “learn to play” 1 hora antes. Confira o dia no perfil da loja.'),
@@ -1673,7 +1675,7 @@ STORES = [('Hey! Hero Geek Store', 'heyheropokestore', 'Travessa Mauriti, 1426, 
           ('Corujão Geek', 'corujao.geek', 'Pérola Recepções · Belém', '3º Corujão Geek — Edição de Natal, de 19/12 às 22h a 20/12 às 6h, com campeonato de Joano às 23h.')]
 COORDS = {'heyheropokestore': (-1.4291032, -48.4707157), 'hitlegendsbelem': (-1.4549349, -48.4873763), 'verobrick': (-1.4475285, -48.4662336),
           'supracards_': (-1.4022386, -48.4493434), 'imperiumcard.games': (-1.4461525, -48.4870308), 'corujao.geek': (-1.4581865, -48.489231)}
-MAP_DATA = json.dumps([{'n': n, 'a': a, 'd': d, 'ig': h, 'p': COORDS[h]} for n, h, a, d in STORES], ensure_ascii=False)
+MAP_DATA = json.dumps([{'n': n, 'a': a, 'd': d, 'ig': h, 'p': COORDS[h], 'wa': WA_LINKS.get(h, '')} for n, h, a, d in STORES], ensure_ascii=False)
 
 # Lojas parceiras na página da loja (apenas lojas físicas; Corujão Geek é evento, não loja)
 PARTNER_STORES = [s for s in STORES if s[1] != 'corujao.geek']
@@ -1684,8 +1686,8 @@ def store_whatsapp(desc):
 
 def partner_card(n, h, a, d):
     lat, lng = COORDS[h]
-    wa = store_whatsapp(d)
-    wa_btn = f'<a class="btn btn-ghost btn-sm" href="https://wa.me/{wa}" target="_blank" rel="noopener">WhatsApp</a>' if wa else ''
+    wa = WA_LINKS.get(h, '')
+    wa_btn = f'<a class="btn btn-ghost btn-sm" href="{wa}" target="_blank" rel="noopener">WhatsApp</a>' if wa else ''
     return (
         f'<li class="parceira-card">'
         f'<div class="parceira-head"><img class="parceira-logo" src="assets/lojas/{h}.webp" alt="" width="52" height="52" loading="lazy">'
@@ -1711,7 +1713,7 @@ st_html = ''.join(f'<li class="store sl" data-i="{i}" tabindex="0" role="button"
 ev_html = tn_home
 
 def _maps(h): return f'https://www.google.com/maps/dir/?api=1&destination={COORDS[h][0]},{COORDS[h][1]}'
-store_articles = ''.join(f'<article class="store-art"><h3>{n}</h3><address>{a}</address><p>{d}</p><p><a href="https://www.instagram.com/{h}/" target="_blank" rel="noopener">@{h} no Instagram</a> · <a href="{_maps(h)}" target="_blank" rel="noopener">Como chegar</a></p></article>' for n, h, a, d in STORES)
+store_articles = ''.join(f'<article class="store-art"><h3>{n}</h3><address>{a}</address><p>{d}</p><p><a href="https://www.instagram.com/{h}/" target="_blank" rel="noopener">@{h} no Instagram</a> · <a href="{_maps(h)}" target="_blank" rel="noopener">Como chegar</a>' + (f' · <a href="{WA_LINKS[h]}" target="_blank" rel="noopener">WhatsApp</a>' if h in WA_LINKS else '') + '</p></article>' for n, h, a, d in STORES)
 EVENTS_ISO = {'corujao.geek': ('2026-12-19T22:00:00-03:00', '2026-12-20T06:00:00-03:00'), 'hitlegendsbelem': ('2026-12-21', None)}
 _today = time.strftime('%Y-%m-%d')
 event_ld = []
@@ -1758,7 +1760,7 @@ onde = f'''
     var items=[].slice.call(document.querySelectorAll('.sl'));
     var det=document.getElementById('sl-detail');
     function sel(i,fly){{ items.forEach(function(e,k){{e.classList.toggle('on',k===i)}}); var s=D[i];
-      det.innerHTML='<span class="sd-tag">Loja selecionada</span><div class="sd-head"><img src="assets/lojas/'+s.ig+'.webp" alt="" width="56" height="56"><div><h3>'+s.n+'</h3><p class="addr">'+s.a+'</p></div></div><p>'+s.d+'</p><div class="sd-act"><a class="btn btn-red btn-sm" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+s.p[0]+','+s.p[1]+'">Como chegar</a><a class="ig" target="_blank" rel="noopener" href="https://www.instagram.com/'+s.ig+'/">@'+s.ig+'</a></div>';
+      det.innerHTML='<span class="sd-tag">Loja selecionada</span><div class="sd-head"><img src="assets/lojas/'+s.ig+'.webp" alt="" width="56" height="56"><div><h3>'+s.n+'</h3><p class="addr">'+s.a+'</p></div></div><p>'+s.d+'</p><div class="sd-act"><a class="btn btn-red btn-sm" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+s.p[0]+','+s.p[1]+'">Como chegar</a><a class="ig" target="_blank" rel="noopener" href="https://www.instagram.com/'+s.ig+'/">@'+s.ig+'</a>'+(s.wa?'<a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="'+s.wa+'">WhatsApp</a>':'')+'</div>';
       if(fly){{ map.flyTo(s.p,16,{{duration:.8}}); M[i].openPopup(); var mp=document.getElementById('map'); if(mp && mp.scrollIntoView) mp.scrollIntoView({{behavior:'smooth',block:'center'}}); }} }}
     items.forEach(function(e,i){{ e.addEventListener('click',function(ev){{ if(ev.target.closest('a')) return; sel(i,true); }}); e.addEventListener('keydown',function(ev){{ if(ev.key==='Enter') sel(i,true); }}); }});
     M.forEach(function(m,i){{ m.on('click',function(){{ sel(i,false); }}); }}); sel(0,false); map.on('focus',function(){{map.scrollWheelZoom.enable()}}); }} if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go(); }})();
