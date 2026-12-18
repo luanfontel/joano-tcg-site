@@ -2755,3 +2755,12 @@ body.dk-detail-mode #dk-detail-view{padding-top:.4rem!important}
 .dk-empty-big{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;border:2px dashed rgba(255,255,255,.25);border-radius:16px;padding:32px 20px}
 .dk-empty-big b{font-size:1.25rem;text-transform:uppercase}
 @media(max-width:800px){.dk-cta2{grid-template-columns:1fr;padding:16px}.dk-cta2-btns .btn{width:100%;text-align:center}.dk-stat{flex:1;min-width:0}.dk-hero2{padding-left:16px;padding-right:16px}}
+/* Decks: título compacto no topo */
+.dk-hero2{padding-top:18px;padding-bottom:6px;min-height:0}
+.dk-hero2 h1{font-size:clamp(1.3rem,2.4vw,1.8rem);margin:0;letter-spacing:.04em}
+.dk-hero2 .tagline.big{font-size:.95rem;margin-top:4px}
+.dk-hero2 .ink{display:none}
+.dk-hero2 + .dk-start{padding-top:12px}
+section.page-hero.dk-hero2 h1{font-size:1.5rem!important;line-height:1.1}
+section.page-hero.dk-hero2{padding-top:14px!important;padding-bottom:0!important;min-height:0!important}
+section.page-hero.dk-hero2 .tagline.big{font-size:.9rem!important;margin:2px 0 0}
