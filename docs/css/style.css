@@ -2991,3 +2991,14 @@ body.dk-torneio-mode .page-hero,body.dk-torneio-mode .dk-start,body.dk-torneio-m
 .tr-champ-grid{display:grid;grid-template-columns:1fr 1fr;gap:.9rem}.tr-champ-photo{display:flex;gap:.8rem;align-items:center}
 .tr-champ-photo img{width:72px;height:72px;border-radius:50%;object-fit:cover;border:2px solid #f0b24a}
 @media(max-width:700px){.tr-champ-grid{grid-template-columns:1fr}}
+
+/* Decks: botões no topo (opção A) */
+.dk-hero-row{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+.dk-hero-btns{display:flex;gap:.6rem;flex-wrap:wrap}
+.dk-hero-btns .btn{white-space:nowrap}
+.dk-hero2 .dk-tor-btn{position:static;border:1.5px solid rgba(255,255,255,.55);background:transparent;color:#fff;border-radius:99px;padding:.55rem 1.2rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+.dk-hero2 .dk-tor-btn:hover{border-color:#f0b24a;color:#f0b24a}
+.dk-hero2 .dk-reg-btn{border-radius:99px;padding:.55rem 1.3rem}
+.dk-cta3{display:block;background:none;border:0;padding:0;margin:0}
+.dk-cta3 .dk-cta2-btns{display:flex;gap:1.2rem;flex-wrap:wrap}
+@media(max-width:700px){.dk-hero-btns{width:100%;flex-direction:column}.dk-hero-btns .btn{width:100%;justify-content:center;text-align:center}}

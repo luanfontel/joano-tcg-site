@@ -500,7 +500,7 @@ def critical_css(fname, body_text=''):
         import re as _re
         _js = open(S + '/js/torneio.js').read()
         tokens.update(_re.findall(r"tr-[a-z0-9-]+", _js))
-        tokens.update('dk-champ-banner dk-champ dk-champ-b dkd-champ-box dkd-champ-in dkd-champ-ph dkd-champ-t dkd-champ-s tr-champ dk-tor-btn dk-torneio-mode win bye skip first done cur on andamento finalizado setup bad'.split())
+        tokens.update('dk-hero-row dk-hero-btns dk-cta3 dk-champ-banner dk-champ dk-champ-b dkd-champ-box dkd-champ-in dkd-champ-ph dkd-champ-t dkd-champ-s tr-champ dk-tor-btn dk-torneio-mode win bye skip first done cur on andamento finalizado setup bad'.split())
     sel = _select_css_blocks(_css_blocks(), tokens)
     return _minify_css(sel)
 
@@ -1043,22 +1043,22 @@ _stars_btns = ''.join(f'<button type="button" data-star="{i}" aria-label="{i} es
 decks = f'''
 <section class="page-hero compact dk-hero2">
   <div class="ink ink-a"></div>
-  <h1>DECKS DA COMUNIDADE</h1>
-  <a class="btn btn-ghost btn-sm dk-tor-btn" href="#torneio" id="dk-tor-btn">Criar torneio</a>
+  <div class="dk-hero-row">
+    <h1>DECKS DA COMUNIDADE</h1>
+    <div class="dk-hero-btns">
+      <a class="btn btn-ghost dk-tor-btn" href="#torneio" id="dk-tor-btn">🏆 Criar torneio</a>
+      <button class="btn btn-red dk-reg-btn" id="dk-register-btn" type="button">+ Registrar meu deck</button>
+    </div>
+  </div>
   <div class="dk-stats" id="dk-stats" aria-live="polite"></div>
 </section>
 <section class="section dk-start">
-  <div class="dk-cta2">
-    <div class="dk-cta2-copy">
-      <h2>REGISTRE O SEU DECK</h2>
-      <p>Monte a lista, dê sua nota e receba avaliações de 1 a 5 estrelas. Todos os decks são públicos.</p>
-      <div class="dk-cta2-btns">
-        <button class="btn btn-red dk-reg-btn" id="dk-register-btn" type="button">REGISTRAR MEU DECK →</button>
-        <a class="dk-more" href="como-jogar.html#monte">Como montar um deck</a>
-        <a class="dk-more" href="conexoes.html">Conexões entre cartas</a>
-      </div>
+  <div class="dk-cta2 dk-cta3">
+    <div class="dk-cta2-btns">
+      <a class="dk-more" href="como-jogar.html#monte">Como montar um deck</a>
+      <a class="dk-more" href="conexoes.html">Conexões entre cartas</a>
     </div>
-    <div class="dk-check" id="dk-check" aria-live="polite"></div>
+    <div class="dk-check" id="dk-check" aria-live="polite" hidden></div>
   </div>
   <div class="dk-user-line" id="dk-user-line"></div>
   <div class="dk-tabs" id="dk-tabs" role="group" aria-label="Estratégia"></div>
