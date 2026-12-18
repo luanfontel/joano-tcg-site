@@ -476,7 +476,7 @@ def critical_css(fname, body_text=''):
         tokens.update(('card-thumb c3d front back flipped v3d v3d-bg v3d-out v3d-stage v3d-pos v3d-card v3d-x v3d-bar v3d-name v3d-hint glare').split())
     extra = {
         'como-jogar.html': 'btn btn-red btn-ghost mk-wrap mk-trail mk-row mk-main mk-tip mk-msg mk-grid mk-c mk-nm mk-fx mk-qty mk-nav mk-side mk-lab mk-big mk-bar mk-sum mk-slots mk-clear mk-rev mk-chk mk-tips mk-final mk-actions mk-next mk-mini done cur ok bad y n f on d6 cube f1 f2 f3 f4 f5 f6 ht-video ht-poster ht-play ht-play-ic cj-section cj-container cj-content cj-tabs cj-head cj-howto-content',
-        'decks.html': 'dk-banner dk-tabs pill-tab on dk-bar dk-grid dk-card dk-bg dk-badge dk-info dk-name dk-sub dk-row dk-pilot dk-reg-cta dk-reg-copy dk-reg-btn dk-user-line dk-store-note dk-detail dk-modal dk-modal-bg dk-modal-box dk-modal-x dk-gate-box dk-modal-title dk-modal-sub dk-auth-form dk-gate-note dk-form-box dk-deck-form dk-form-grid dk-builder dk-builder-head dk-builder-tools dk-builder-list dk-builder-msg dk-card-row dk-card-line dk-card-qty dk-rating-field dk-author-stars dk-rating-read dk-deck-card dk-detail dkd-wrap dkd-crumb dkd-hero dkd-hero-in dkd-tags dkd-actions dkd-box dkd-cols dkd-main dkd-side dkd-cards dkd-c dkd-t dkd-link dkd-bars dkd-rate dkd-stars dkd-rate-btn dkd-avg dkd-dist dkd-mine dk-box dk-head dk-av dk-facts dk-actions dk-cards dk-qty dk-rules dk-pilot dk-stars dk-author-rating dk-example dk-empty dk-logged-actions dk-sim dk-req-panel dk-req-title dk-req-list dk-req-actions dk-req dk-account-pending dk-avatar-preview-wrap dk-avatar-preview',
+        'decks.html': 'dk-banner dk-tabs pill-tab on dk-hero2 dk-stats dk-stat dk-cta2 dk-cta2-copy dk-cta2-btns dk-more dk-check dk-check-t dk-check-li dk-check-ok dk-check-no dk-check-go dk-empty-big dk-bar dk-grid dk-card dk-bg dk-badge dk-info dk-name dk-sub dk-row dk-pilot dk-reg-cta dk-reg-copy dk-reg-btn dk-user-line dk-store-note dk-detail dk-modal dk-modal-bg dk-modal-box dk-modal-x dk-gate-box dk-modal-title dk-modal-sub dk-auth-form dk-gate-note dk-form-box dk-deck-form dk-form-grid dk-builder dk-builder-head dk-builder-tools dk-builder-list dk-builder-msg dk-card-row dk-card-line dk-card-qty dk-rating-field dk-author-stars dk-rating-read dk-deck-card dk-detail dkd-wrap dkd-crumb dkd-hero dkd-hero-in dkd-tags dkd-actions dkd-box dkd-cols dkd-main dkd-side dkd-cards dkd-c dkd-t dkd-link dkd-bars dkd-rate dkd-stars dkd-rate-btn dkd-avg dkd-dist dkd-mine dk-box dk-head dk-av dk-facts dk-actions dk-cards dk-qty dk-rules dk-pilot dk-stars dk-author-rating dk-example dk-empty dk-logged-actions dk-sim dk-req-panel dk-req-title dk-req-list dk-req-actions dk-req dk-account-pending dk-avatar-preview-wrap dk-avatar-preview',
         'decks-meta.html': 'dkmeta dkmeta-head dkmeta-badge dkmeta-kpis dkmeta-kpi dkmeta-grid dkmeta-card dkmeta-rank dkmeta-rank-item dkmeta-pos dkmeta-name dkmeta-sub dkmeta-val dkmeta-bars dkmeta-bar-row dkmeta-bar-top dkmeta-bar-track dkmeta-arch-row dkmeta-weeks dkmeta-week-col dkmeta-wb dkmeta-table dkmeta-denied dkmeta-note',
         'carrinho.html': 'cart-line cl-main cl-price qty cl-empty cb-in co-sum cb-total cb-btns strip add-sq radio ec-frete ec-frete-form ec-frete-opcoes toast empty',
         'checkout.html': 'co-grid addr-pick radio ec-frete ec-frete-opcoes co-sum grand ped-side ped-items toast err',
@@ -1033,22 +1033,25 @@ DECKS = [
 open(S + '/js/decks.js', 'w').write('window.DECKS = ' + json.dumps(DECKS, ensure_ascii=False) + ';\n')
 _stars_btns = ''.join(f'<button type="button" data-star="{i}" aria-label="{i} estrela{"s" if i > 1 else ""}">★</button>' for i in range(1, 6))
 decks = f'''
-<section class="page-hero compact">
+<section class="page-hero compact dk-hero2">
   <div class="ink ink-a"></div>
   <h1>DECKS DA COMUNIDADE</h1>
-  <p class="tagline big">Descubra estratégias, conheça os decks que estão em destaque e compartilhe suas combinações com a comunidade.</p>
+  <p class="tagline big">Veja o que a comunidade está jogando, avalie os decks e registre o seu.</p>
+  <div class="dk-stats" id="dk-stats" aria-live="polite"></div>
 </section>
 <section class="section dk-start">
-  <div class="dk-reg-cta">
-    <div class="dk-reg-copy">
-      <p class="tagline">Sua vez</p>
+  <div class="dk-cta2">
+    <div class="dk-cta2-copy">
       <h2>REGISTRE O SEU DECK</h2>
-      <p>Monte a lista que você anda jogando, dê sua nota de desempenho e receba avaliações da comunidade. Todos os decks são públicos.</p>
+      <p>Monte a lista, dê sua nota e receba avaliações de 1 a 5 estrelas. Todos os decks são públicos.</p>
+      <div class="dk-cta2-btns">
+        <button class="btn btn-red dk-reg-btn" id="dk-register-btn" type="button">REGISTRAR MEU DECK →</button>
+        <a class="dk-more" href="como-jogar.html#monte">Como montar um deck</a>
+      </div>
     </div>
-    <button class="btn btn-red dk-reg-btn" id="dk-register-btn" type="button">REGISTRE O SEU DECK →</button>
+    <div class="dk-check" id="dk-check" aria-live="polite"></div>
   </div>
   <div class="dk-user-line" id="dk-user-line"></div>
-  <div class="dk-banner"><div><b>Novo por aqui? Monte seu primeiro deck passo a passo</b><span>Só cartas simples. Leva poucos minutos.</span></div><a class="btn btn-red" href="como-jogar.html#monte">Montar meu deck →</a></div>
   <div class="dk-tabs" id="dk-tabs" role="group" aria-label="Estratégia"></div>
 </section>
 <div id="dk-list-view">
@@ -1675,10 +1678,16 @@ STORES = [('Hey! Hero Geek Store', 'heyheropokestore', 'Travessa Mauriti, 1426, 
           ('Corujão Geek', 'corujao.geek', 'Pérola Recepções · Belém', '3º Corujão Geek — Edição de Natal, de 19/12 às 22h a 20/12 às 6h, com campeonato de Joano às 23h.')]
 COORDS = {'heyheropokestore': (-1.4291032, -48.4707157), 'hitlegendsbelem': (-1.4549349, -48.4873763), 'verobrick': (-1.4475285, -48.4662336),
           'supracards_': (-1.4022386, -48.4493434), 'imperiumcard.games': (-1.4461525, -48.4870308), 'corujao.geek': (-1.4581865, -48.489231)}
-MAP_DATA = json.dumps([{'n': n, 'a': a, 'd': d, 'ig': h, 'p': COORDS[h], 'wa': WA_LINKS.get(h, '')} for n, h, a, d in STORES], ensure_ascii=False)
+IG_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>'
+STORE_HL = {'heyheropokestore': 'Joano toda quarta · 19h', 'hitlegendsbelem': 'Seg–sex 10h–20h · sáb 10h–18h',
+            'verobrick': 'Torneios semanais de Joano', 'supracards_': 'Campeonatos de Joano na loja',
+            'imperiumcard.games': 'Envio para todo o Brasil', 'corujao.geek': '19/12 às 22h · 20/12 às 6h'}
+STORE_EV = {h: {'d': d, 'l': l, 't': t} for d, l, t, i, h in EVENTS}
+MAP_DATA = json.dumps([{'n': n, 'a': a, 'd': d, 'ig': h, 'p': COORDS[h], 'wa': WA_LINKS.get(h, ''), 'hr': STORE_HL.get(h, ''), 'ev': STORE_EV.get(h)} for n, h, a, d in STORES], ensure_ascii=False)
 
 # Lojas parceiras na página da loja (apenas lojas físicas; Corujão Geek é evento, não loja)
 PARTNER_STORES = [s for s in STORES if s[1] != 'corujao.geek']
+
 
 def store_whatsapp(desc):
     m = re.search(r'WhatsApp\s*\((\d{2})\)\s*(\d{4,5})-?(\d{4})', desc or '')
@@ -1687,17 +1696,22 @@ def store_whatsapp(desc):
 def partner_card(n, h, a, d):
     lat, lng = COORDS[h]
     wa = WA_LINKS.get(h, '')
-    wa_btn = f'<a class="btn btn-ghost btn-sm" href="{wa}" target="_blank" rel="noopener">WhatsApp</a>' if wa else ''
+    maps = f'https://www.google.com/maps/dir/?api=1&amp;destination={lat},{lng}'
+    hl = STORE_HL.get(h, '')
+    chip = f'<p class="parceira-chip">{html.escape(hl)}</p>' if hl else ''
+    if wa:
+        main = f'<a class="btn btn-red btn-sm" href="{wa}" target="_blank" rel="noopener">WhatsApp</a>'
+        sec = f'<a class="btn btn-ghost btn-sm" href="{maps}" target="_blank" rel="noopener">Como chegar</a>'
+    else:
+        main = f'<a class="btn btn-red btn-sm" href="{maps}" target="_blank" rel="noopener">Como chegar</a>'
+        sec = ''
     return (
         f'<li class="parceira-card">'
-        f'<div class="parceira-head"><img class="parceira-logo" src="assets/lojas/{h}.webp" alt="" width="52" height="52" loading="lazy">'
-        f'<h3>{html.escape(n)}</h3></div>'
-        f'<address>{html.escape(a)}</address>'
-        f'<p>{html.escape(d)}</p>'
-        f'<div class="parceira-actions">'
-        f'<a class="btn btn-red btn-sm" href="https://www.google.com/maps/dir/?api=1&amp;destination={lat},{lng}" target="_blank" rel="noopener">Como chegar</a>'
-        f'<a class="btn btn-ghost btn-sm" href="https://www.instagram.com/{h}/" target="_blank" rel="noopener">@{h}</a>'
-        f'{wa_btn}</div></li>'
+        f'<div class="parceira-head"><img class="parceira-logo" src="assets/lojas/{h}.webp" alt="" width="56" height="56" loading="lazy">'
+        f'<div class="parceira-id"><h3>{html.escape(n)}</h3><address>{html.escape(a)}</address></div></div>'
+        f'{chip}'
+        f'<div class="parceira-actions">{main}{sec}'
+        f'<a class="btn btn-ghost btn-sm btn-ico" href="https://www.instagram.com/{h}/" target="_blank" rel="noopener" aria-label="Instagram de {html.escape(n)}">{IG_SVG}</a></div></li>'
     )
 
 lojas_cards = ''.join(partner_card(n, h, a, d) for n, h, a, d in PARTNER_STORES)
@@ -1706,6 +1720,7 @@ lojas_html = f'''
   {sec_head('Lojas parceiras', 'Compre também nas lojas físicas que vendem Joano em Belém (PA)')}
   <p class="lead">Além da loja online, você encontra produtos e partidas de Joano TCG nas lojas físicas parceiras abaixo.</p>
   <ul class="parceiras-grid">{lojas_cards}</ul>
+  <p class="parceiras-all"><a class="btn btn-ghost btn-sm" href="onde-jogar.html">Ver todas no mapa →</a></p>
 </section>
 '''
 loja = loja.replace('@@LOJAS_PARCEIRAS@@', lojas_html)
@@ -1737,13 +1752,10 @@ agenda = f'''
 '''
 onde = f'''
 <h1 class="sr-only">Onde jogar Joano TCG em Belém — lojas e campeonatos</h1>
+<div class="onde-split">
 <section class="section onde-mapa" aria-label="Mapa das lojas de Joano em Belém">
   <div id="map" class="store-map" role="region" aria-label="Mapa das lojas em Belém"></div>
   <p class="meta map-note onde-mapa-nota">Clique numa loja da lista abaixo para vê-la no mapa. A posição da Supra Cards (Marambaia) é aproximada.</p>
-</section>
-<section class="section tourneys onde-eventos" aria-label="Próximos campeonatos">
-  {sec_head('Próximos campeonatos', 'Agenda de Joano')}
-  <ul class="tn-grid">{ev_html}</ul>
 </section>
 <section class="section" id="lojas-onde">
   {sec_head('Lojas com Joano', 'Onde jogar em Belém')}
@@ -1760,12 +1772,17 @@ onde = f'''
     var items=[].slice.call(document.querySelectorAll('.sl'));
     var det=document.getElementById('sl-detail');
     function sel(i,fly){{ items.forEach(function(e,k){{e.classList.toggle('on',k===i)}}); var s=D[i];
-      det.innerHTML='<span class="sd-tag">Loja selecionada</span><div class="sd-head"><img src="assets/lojas/'+s.ig+'.webp" alt="" width="56" height="56"><div><h3>'+s.n+'</h3><p class="addr">'+s.a+'</p></div></div><p>'+s.d+'</p><div class="sd-act"><a class="btn btn-red btn-sm" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+s.p[0]+','+s.p[1]+'">Como chegar</a><a class="ig" target="_blank" rel="noopener" href="https://www.instagram.com/'+s.ig+'/">@'+s.ig+'</a>'+(s.wa?'<a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="'+s.wa+'">WhatsApp</a>':'')+'</div>';
+      det.innerHTML='<span class="sd-tag">Loja selecionada</span><div class="sd-head"><img src="assets/lojas/'+s.ig+'.webp" alt="" width="56" height="56"><div><h3>'+s.n+'</h3><p class="addr">'+s.a+'</p></div></div>'+(s.hr?'<p class="sd-chip">'+s.hr+'</p>':'')+'<p>'+s.d+'</p><div class="sd-act2"><a class="btn btn-red btn-sm" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+s.p[0]+','+s.p[1]+'">Como chegar</a>'+(s.wa?'<a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="'+s.wa+'">WhatsApp</a>':'')+'<a class="btn btn-ghost btn-sm btn-ico" target="_blank" rel="noopener" aria-label="Instagram de '+s.n+'" href="https://www.instagram.com/'+s.ig+'/">{IG_SVG}</a></div>'+(s.ev?'<div class="sd-ev"><span class="sd-ev-d">'+s.ev.d+'</span><div><b>'+s.ev.l+'</b><small>'+s.ev.t+'</small></div></div>':'');
       if(fly){{ map.flyTo(s.p,16,{{duration:.8}}); M[i].openPopup(); var mp=document.getElementById('map'); if(mp && mp.scrollIntoView) mp.scrollIntoView({{behavior:'smooth',block:'center'}}); }} }}
     items.forEach(function(e,i){{ e.addEventListener('click',function(ev){{ if(ev.target.closest('a')) return; sel(i,true); }}); e.addEventListener('keydown',function(ev){{ if(ev.key==='Enter') sel(i,true); }}); }});
     M.forEach(function(m,i){{ m.on('click',function(){{ sel(i,false); }}); }}); sel(0,false); map.on('focus',function(){{map.scrollWheelZoom.enable()}}); }} if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go(); }})();
   </script>
 
+</section>
+</div>
+<section class="section tourneys onde-eventos" aria-label="Próximos campeonatos">
+  {sec_head('Próximos campeonatos', 'Agenda de Joano')}
+  <ul class="tn-grid">{ev_html}</ul>
 </section>
 <section class="section" id="detalhes-lojas">
   {sec_head('Detalhes das lojas', 'Endereços e como chegar')}

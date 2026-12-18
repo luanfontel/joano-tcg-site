@@ -2696,3 +2696,62 @@ body.dk-detail-mode #dk-detail-view{padding-top:.4rem!important}
 .store-art h3{margin:0 0 6px;font-size:1.05rem}
 .store-art address{font-style:normal;opacity:.8;margin-bottom:8px}
 .store-art p{margin:0 0 8px}
+
+/* ===== Lojas parceiras (Loja) e detalhe da loja (Onde jogar) — layout novo ===== */
+.parceiras-grid{align-items:stretch}
+.parceira-card{gap:.75rem}
+.parceira-logo{width:56px;height:56px}
+.parceira-id{min-width:0;display:flex;flex-direction:column;gap:.25rem}
+.parceira-card h3{font-size:clamp(1.45rem,1.8vw,1.8rem)}
+.parceira-card address{border-left:0;padding-left:0;font-size:.95rem;line-height:1.35;color:#c4c8de}
+.parceira-chip{align-self:flex-start;margin:0;border:1.5px solid var(--red);border-radius:999px;padding:.3rem .85rem;font:700 .9rem var(--body);color:#fff;background:#e8505b1f}
+.parceira-actions{flex-wrap:nowrap;align-items:stretch;gap:.5rem;margin-top:auto}
+.parceira-actions .btn{flex:1 1 0;min-width:0;white-space:nowrap}
+.parceira-actions .btn-ico,.sd-act2 .btn-ico{flex:0 0 48px;width:48px;padding:0;display:inline-grid;place-items:center}
+.parceiras-all{margin:1.4rem 0 0;text-align:center}
+@media(max-width:1000px){.parceiras-grid{grid-template-columns:1fr}}
+
+.sd-chip{margin:0;align-self:flex-start;border:1.5px solid var(--red);border-radius:999px;padding:.25rem .8rem;font:700 .85rem var(--body);background:#e8505b1f}
+.sd-act2{display:flex;gap:.5rem;align-items:stretch;margin-top:.3rem}
+.sd-act2 .btn{flex:1 1 0;min-width:0;min-height:46px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+.sd-ev{display:flex;gap:.8rem;align-items:center;margin-top:.7rem;border:1.5px dashed var(--line);border-radius:var(--r);padding:.6rem .8rem}
+.sd-ev-d{font:700 .9rem var(--display);letter-spacing:.04em;border:1.5px solid var(--red);border-radius:8px;padding:.3rem .5rem;white-space:nowrap}
+.sd-ev b{display:block;font-size:1rem}.sd-ev small{color:#c4c8de}
+.store-detail{display:flex;flex-direction:column;gap:.55rem}
+
+/* mapa + lojas lado a lado no desktop; no celular, mapa, faixa de lojas e detalhe em sequência */
+@media (max-width:900px){
+  .onde-split .store-list{display:flex!important;grid-template-columns:none!important;overflow-x:auto;gap:.5rem!important;padding-bottom:.4rem;scroll-snap-type:x proximity}
+  .onde-split .store.sl{flex:none!important;scroll-snap-align:start}
+  .onde-split #lojas-onde{padding-top:.6rem!important}
+}
+@media (min-width:901px){
+  .onde-split{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:1.4rem;align-items:start;max-width:var(--max);margin:0 auto;padding:0 1.2rem}
+  .onde-split .section{padding-left:0!important;padding-right:0!important}
+  .onde-split .onde-mapa .store-map{height:clamp(460px,70vh,720px)}
+  .onde-split .sec-head{margin-bottom:.8rem}
+  .onde-split .store-list{grid-template-columns:1fr!important;max-height:210px;overflow-y:auto}
+  .onde-split .map-store-side{gap:.9rem}
+}
+
+/* Decks da comunidade — layout novo */
+.dk-hero2{text-align:left;max-width:1180px;margin:0 auto;padding-left:24px;padding-right:24px}
+.dk-hero2 h1{text-align:left}
+.dk-hero2 .tagline.big{text-align:left;font-size:1.05rem;max-width:560px;margin-left:0}
+.dk-stats{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.dk-stat{border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:8px 16px;text-align:center;min-width:96px;background:rgba(255,255,255,.04)}
+.dk-stat b{display:block;font-size:1.4rem}.dk-stat small{opacity:.7;letter-spacing:.08em}
+.dk-cta2{display:grid;grid-template-columns:1.1fr 1fr;gap:24px;align-items:center;border:1px solid var(--red,#d93a4a);border-radius:18px;padding:22px 26px;background:linear-gradient(135deg,rgba(217,58,74,.16),rgba(10,10,20,.4))}
+.dk-cta2 h2{margin:0 0 6px}
+.dk-cta2-btns{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.dk-more{text-decoration:underline;font-weight:600}
+.dk-check{border:1px dashed rgba(255,255,255,.3);border-radius:12px;padding:12px 16px;background:rgba(0,0,0,.25)}
+.dk-check-t{margin:0 0 8px;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;opacity:.8}
+.dk-check ul{list-style:none;margin:0;padding:0}
+.dk-check-li{display:flex;align-items:center;gap:10px;padding:4px 0}
+.dk-check-ok,.dk-check-no{width:20px;height:20px;border-radius:5px;border:1.5px solid currentColor;display:inline-grid;place-items:center;font-size:.8rem;flex:none}
+.dk-check-ok{background:#2fa66a;border-color:#2fa66a;color:#fff}
+.dk-check-go{margin-left:auto;font-weight:700;text-decoration:underline;font-size:.85rem}
+.dk-empty-big{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;border:2px dashed rgba(255,255,255,.25);border-radius:16px;padding:32px 20px}
+.dk-empty-big b{font-size:1.25rem;text-transform:uppercase}
+@media(max-width:800px){.dk-cta2{grid-template-columns:1fr;padding:16px}.dk-cta2-btns .btn{width:100%;text-align:center}.dk-stat{flex:1;min-width:0}.dk-hero2{padding-left:16px;padding-right:16px}}

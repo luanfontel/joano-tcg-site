@@ -78,6 +78,7 @@
     } catch (e) { /* ignore */ }
   }
   function renderUserLine(myCount) {
+    renderCheck();
     var el = $('#dk-user-line'); if (!el) return;
     var u = user();
     if (!u) {
@@ -91,6 +92,24 @@
       (isAdmin(u) ? ' <a class="link" href="decks-meta.html">Painel do Meta</a>' : '') +
       ' <button type="button" class="link" id="dk-logout">Sair</button></span>';
   }
+
+  function renderStats(all) {
+    var el = $('#dk-stats'); if (!el || !all || !all.length) return;
+    var av = 0, au = {};
+    all.forEach(function (d) { av += +d.totalAvaliacoes || 0; if (d.autor && d.autor.nome) au[d.autor.nome] = 1; });
+    el.innerHTML = '<div class="dk-stat"><b>' + all.length + '</b><small>DECKS</small></div><div class="dk-stat"><b>' + av + '</b><small>AVALIAÇÕES</small></div><div class="dk-stat"><b>' + Object.keys(au).length + '</b><small>JOGADORES</small></div>';
+  }
+  function renderCheck() {
+    var el = $('#dk-check'); if (!el) return;
+    var u = user();
+    if (!u || !Auth.accountStatus) { el.innerHTML = '<p class="dk-check-t">Para registrar um deck você precisa de</p><ul><li class="dk-check-li"><span class="dk-check-no"></span>Conta no site <a class="dk-check-go" href="entrar.html">Entrar →</a></li><li class="dk-check-li"><span class="dk-check-no"></span>E-mail confirmado</li><li class="dk-check-li"><span class="dk-check-no"></span>Nome e foto no perfil</li></ul>'; return; }
+    var st = Auth.accountStatus(u);
+    var rows = [['Conta criada', true, ''], ['E-mail confirmado', !!st.emailVerificado, ''], ['Foto de perfil', !!st.fotoOk, 'Adicionar →'], ['Nome no perfil', !!st.nomeOk, 'Completar →']];
+    el.innerHTML = '<p class="dk-check-t">Para registrar um deck você precisa de</p><ul>' + rows.map(function (r) {
+      return '<li class="dk-check-li"><span class="' + (r[1] ? 'dk-check-ok' : 'dk-check-no') + '">' + (r[1] ? '✓' : '') + '</span>' + r[0] + (!r[1] && r[2] ? ' <a class="dk-check-go" href="conta.html">' + r[2] + '</a>' : '') + '</li>';
+    }).join('') + '</ul>';
+  }
+  document.addEventListener('click', function (e) { if (e.target.closest('[data-dk-first]')) { var b = $('#dk-register-btn'); if (b) b.click(); } });
   function refreshMyCount() {
     return Store.myDecks().then(function (mine) {
       renderUserLine(mine.length);
@@ -132,13 +151,13 @@
   function renderList() {
     var seq = ++listSeq;
     var opts = { sort: sortSel ? sortSel.value : 'rating', search: q ? q.value.trim() : '', estrategia: fEst ? fEst.value : '', formato: fFmt ? fFmt.value : '', mine: onlyMine };
-    if (storeNote) storeNote.textContent = Store.isSupabase ? 'Dados públicos via Supabase.' : 'Dados locais deste navegador (localStorage) · os decks marcados como Exemplo são demonstração.';
+    if (storeNote) storeNote.textContent = Store.isSupabase ? '' : 'Dados locais deste navegador (localStorage) · os decks marcados como Exemplo são demonstração.';
     return Store.listDecks(opts).then(function (decks) {
       if (seq !== listSeq) return;
-      grid.innerHTML = decks.length ? decks.map(cardHtml).join('') : '<li class="dk-empty">Nenhum deck encontrado com esses filtros.' + (onlyMine ? ' <button type="button" class="link" id="dk-my-empty-all">Ver todos os decks</button>' : '') + '</li>';
+      grid.innerHTML = decks.length ? decks.map(cardHtml).join('') : (!onlyMine && !opts.search && !opts.estrategia && !opts.formato ? '<li class="dk-empty dk-empty-big"><b>Seja o primeiro a registrar</b><span>Ainda não há decks publicados. Monte o seu em poucos minutos e apareça aqui.</span><button type="button" class="btn btn-red" data-dk-first>REGISTRAR MEU DECK →</button></li>' : '<li class="dk-empty">Nenhum deck encontrado com esses filtros.' + (onlyMine ? ' <button type="button" class="link" id="dk-my-empty-all">Ver todos os decks</button>' : '') + '</li>');
       if (countEl) countEl.textContent = (onlyMine ? 'Meus decks: ' : '') + decks.length + (decks.length === 1 ? ' deck' : ' decks') + ' · todos públicos';
       if (!strategiesFilled) {
-        return Store.listDecks({ sort: 'recent' }).then(function (all) { if (seq === listSeq) { fillStrategies(all); } });
+        return Store.listDecks({ sort: 'recent' }).then(function (all) { if (seq === listSeq) { fillStrategies(all); renderStats(all); } });
       }
     }).catch(function (err) {
       if (seq !== listSeq) return;
@@ -694,12 +713,19 @@
           else location.hash = 'deck=' + encodeURIComponent(deck.id);
         }).catch(function (err) {
           if (btn) { btn.disabled = false; btn.textContent = 'Publicar deck'; }
-          if (ps) { ps.className = 'form-status bad'; ps.textContent = (err && err.message) ? err.message : (typeof err === 'string' ? err : 'Não foi possível publicar o deck.'); }
+          if (ps) { ps.className = 'form-status bad'; ps.textContent = friendlyErr((err && err.message) ? err.message : (typeof err === 'string' ? err : '')); }
         });
     });
     var cancel = deckForm.querySelector('[data-dk-close="form"]');
   }
 
+  function friendlyErr(m) {
+    m = String(m || '');
+    if (/row-level|violates|policy|42501|permission|403/i.test(m)) return 'Não foi possível publicar. Confirme se seu e-mail está confirmado e se o perfil tem nome e foto (veja a lista no topo da página).';
+    if (/jwt|token|expired|401/i.test(m)) return 'Sua sessão expirou. Saia, entre de novo e tente publicar outra vez.';
+    if (/exatamente|cartas/i.test(m)) return m;
+    return m || 'Não foi possível publicar o deck. Tente de novo em instantes.';
+  }
   /* ---------- init ---------- */
   updateHeaderUser();
   route();
