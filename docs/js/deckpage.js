@@ -217,19 +217,15 @@
     var sum = lonely.length ? '<p class="dkc-sum"><b>Sem reforço de efeito neste deck (' + lonely.length + '):</b> ' + lonely.map(function (x) { return esc(x.info.nome); }).join(', ') + '.</p>' : '<p class="dkc-sum">Todos os personagens do deck são reforçados por pelo menos um efeito.</p>';
     return '<section class="dkd-box dkc"><h3 class="dkd-lab">Conexões do deck <small>(quem cada efeito reforça ou enfraquece)</small></h3>' + html + sum + '</section>';
   }
-  /* Bolinhas do hero: quantas cartas por valor, por tipo e por raça */
+  /* Bolinhas do hero: rosto de cada personagem do deck, com a quantidade ao lado */
   function deckBubblesHtml(d) {
-    var porValor = {}, tipos = { Personagem: 0, Efeito: 0 }, racas = {}, total = 0;
-    d.cartas.forEach(function (c) {
-      var i = byFile[c.arquivo]; if (!i) return; total += c.qtd;
-      if (i.tipo === 'Personagem') { tipos.Personagem += c.qtd; var v = i.valor == null ? 0 : i.valor; porValor[v] = (porValor[v] || 0) + c.qtd; if (i.raca) racas[i.raca] = (racas[i.raca] || 0) + c.qtd; }
-      else tipos.Efeito += c.qtd;
-    });
-    function b(n, lab, cls) { return '<li class="dkb ' + (cls || '') + '" style="--s:' + Math.min(92, 56 + n * 4) + 'px"><span class="dkb-c"><b>' + n + '</b></span><small>' + esc(lab) + '</small></li>'; }
-    var h = b(tipos.Personagem, 'Personagens', 'p') + b(tipos.Efeito, 'Efeitos', 'e');
-    Object.keys(porValor).sort(function (a, c) { return a - c; }).forEach(function (v) { h += b(porValor[v], 'Valor ' + v, 'v'); });
-    Object.keys(racas).sort().forEach(function (r) { h += b(racas[r], r, 'r'); });
-    return '<ul class="dkb-wrap" aria-label="Quantidade de cartas do deck por categoria">' + h + '</ul>';
+    var items = d.cartas.filter(function (c) { var i = byFile[c.arquivo]; return i && i.tipo === 'Personagem'; });
+    if (!items.length) return '';
+    return '<ul class="dkb-wrap" aria-label="Personagens do deck">' + items.map(function (c) {
+      var i = byFile[c.arquivo];
+      return '<li class="dkb" title="' + esc(i.nome) + (c.qtd > 1 ? ' ×' + c.qtd : '') + '"><span class="dkb-c"><i class="dkb-f"><img src="assets/cards/' + esc(c.arquivo) + '-256.webp" alt="' + esc(i.nome) + '" loading="lazy" width="256" height="456"></i>' +
+        (c.qtd > 1 ? '<em class="dkb-n" aria-label="' + c.qtd + ' unidades">' + c.qtd + '</em>' : '') + '</span><small>' + esc(String(i.nome).replace(/\s*\(.*$/, '')) + '</small></li>';
+    }).join('') + '</ul>';
   }
   function detailHtml(d) {
     var grupos = { Personagens: [], Efeitos: [], Outras: [] };
@@ -270,7 +266,7 @@
           (d.exemplo ? '<p class="dkd-demo">DECK DE EXEMPLO · demonstração da comunidade</p>' : '') +
           '<h2 class="dkd-title">' + esc(d.nome) + '</h2>' +
           '<p class="dkd-by">por <b>' + esc(d.autor.nome) + '</b> · ' + esc(d.formatoLabel) + '</p>' +
-          '<ul class="dkd-tags"><li>' + d.formatoLabel + '</li>' + (d.estrategia ? '<li>' + esc(d.estrategia) + '</li>' : '') + '<li>Publicado em ' + fmtDate(d.criadoEm) + '</li><li>' + d.usos + ' usos</li></ul>' +
+          '<ul class="dkd-tags"><li>' + d.formatoLabel + '</li>' + (d.estrategia ? '<li>' + esc(d.estrategia) + '</li>' : '') + '<li>Publicado em ' + fmtDate(d.criadoEm) + '</li></ul>' +
         '</div>' + deckBubblesHtml(d) + '</div>' +
       '</header>' +
       '<div class="dkd-actions"><a class="btn btn-ghost btn-sm" href="decks.html" data-dk-back>← Todos os decks</a><button type="button" class="btn btn-ghost btn-sm" id="dkd-copy">Copiar lista</button><span class="meta" id="dkd-msg" role="status"></span></div>' +

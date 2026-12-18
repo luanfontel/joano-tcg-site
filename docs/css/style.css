@@ -2845,3 +2845,18 @@ section.page-hero.dk-hero2 .tagline.big{max-width:var(--max)}
   .dkb.r .dkb-c{border-color:#7aa8ff;box-shadow:0 0 18px rgba(122,168,255,.3)}
   .dkb small{font-size:.78rem;opacity:.9;text-align:center}
 }
+
+/* Rostos dos personagens no hero do deck (sobrescreve as bolinhas por categoria) */
+@media(min-width:1000px){
+  .dkb{width:84px}
+  .dkb-wrap{gap:12px 12px}
+  .dkb-c{position:relative;width:64px;height:64px;border-radius:50%;overflow:visible;border:2px solid #fff;box-shadow:0 2px 12px rgba(0,0,0,.5);background:#111}
+  .dkb-c img{width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:50% 24%;transform:scale(1.9);transform-origin:50% 26%;clip-path:circle(50%)}
+  .dkb-n{position:absolute;right:-6px;bottom:-4px;min-width:24px;height:24px;border-radius:99px;background:#d93a4a;color:#fff;font:800 .8rem/24px var(--body);text-align:center;font-style:normal;border:2px solid #07070b;padding:0 4px}
+  .dkb small{font-size:.72rem;line-height:1.1;max-width:84px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+}
+
+@media(min-width:1000px){
+  .dkb-f{display:block;width:100%;height:100%;border-radius:50%;overflow:hidden;font-style:normal}
+  .dkb-c img{clip-path:none;border-radius:0;transform:scale(2.1);transform-origin:50% 27%}
+}
