@@ -240,7 +240,7 @@
 
   /* ---------- UI: assistente ---------- */
   function newDraft() {
-    return { nome: '', descricao: '', inicio: '', deck: '20', local: 'Presencial', localTxt: '', oficial: true, loja: '', organizador: '', tipo: 'single', terceiro: true, gf: 2, rrIter: 1, swissRounds: '', pts: { win: 1, tie: 0.5, bye: 1 }, desempate: 'buchholz', inscricao: 'lista', cap: '', checkin: false, hideSeeds: false, quick: false, publico: true, anuncios: true };
+    return { nome: '', descricao: '', inicio: '', deck: '20', local: 'Presencial', localTxt: '', oficial: true, loja: '', evento: '', organizador: '', tipo: 'single', terceiro: true, gf: 2, rrIter: 1, swissRounds: '', pts: { win: 1, tie: 0.5, bye: 1 }, desempate: 'buchholz', inscricao: 'lista', cap: '', checkin: false, hideSeeds: false, quick: false, publico: true, anuncios: true };
   }
   var STEPS = ['Informações básicas', 'Formato', 'Inscrição', 'Opções'];
   function stepper() { return '<ol class="tr-steps">' + STEPS.map(function (s, i) { return '<li class="' + (i + 1 < state.step ? 'done' : i + 1 === state.step ? 'cur' : '') + '"><button type="button" data-tr="step" data-n="' + (i + 1) + '"><i>' + (i + 1 < state.step ? '✓' : i + 1) + '</i>' + s + '</button></li>'; }).join('') + '</ol>'; }
@@ -255,7 +255,7 @@
         '<div class="tr-two">' + fld('Jogo', '<input type="text" value="Joano TCG" disabled>') + fld('Modo de deck', '<select data-k="deck"><option value="20"' + (d.deck === '20' ? ' selected' : '') + '>Simplificado — 20 cartas</option><option value="50"' + (d.deck === '50' ? ' selected' : '') + '>Longa — 50 cartas</option></select>', 'Siga as regras de valor dos decks.') + '</div>' +
         fld('Data e hora de início *', '<input type="datetime-local" data-k="inicio" value="' + esc(d.inicio) + '">') +
         '<div class="tr-opts">' + opt('oficial', 'sim', 'Torneio oficial (vale para o ranking)', d.oficial ? 'sim' : 'nao', 'Só pode ser realizado em uma loja parceira de Joano.') + opt('oficial', 'nao', 'Torneio amistoso (fora do ranking)', d.oficial ? 'sim' : 'nao', 'Pode ser em qualquer lugar, inclusive online.') + '</div>' +
-        (d.oficial ? fld('Loja parceira onde o torneio será realizado *', '<select data-k="loja"><option value="">Escolha a loja…</option>' + LOJAS.map(function (l) { return '<option' + (d.loja === l ? ' selected' : '') + '>' + esc(l) + '</option>'; }).join('') + '</select>', 'Não achou a loja? Ela precisa ser parceira de Joano para o torneio valer pelo ranking.')
+        (d.oficial ? fld('Loja parceira onde o torneio será realizado *', '<select data-k="loja"><option value="">Escolha a loja ou evento…</option>' + LOJAS.map(function (l) { return '<option' + (d.loja === l ? ' selected' : '') + '>' + esc(l) + '</option>'; }).join('') + '<option value="__evento"' + (d.loja === '__evento' ? ' selected' : '') + '>🎪 Evento</option></select>', 'Torneio oficial acontece em loja parceira ou em um evento. Todo resultado passa pela aprovação do Joano antes de entrar no ranking.') + (d.loja === '__evento' ? fld('Nome do evento *', '<input type="text" data-k="evento" maxlength="80" value="' + esc(d.evento) + '" placeholder="Ex.: Corujão Geek — Edição de Natal">') : '')
           : fld('Local ou link da sala', '<input type="text" data-k="localTxt" value="' + esc(d.localTxt) + '" placeholder="Endereço, loja ou link do Joano Online">')) +
         fld('Organizador do torneio *', '<input type="text" data-k="organizador" maxlength="60" value="' + esc(d.organizador) + '" placeholder="Digite o nome completo do organizador">', 'Quem vai conduzir o torneio e responder por ele.');
     } else if (state.step === 2) {
@@ -281,13 +281,14 @@
   function step1Error(d) {
     if (!d.nome.trim()) return 'Dê um nome ao torneio (passo 1).';
     if (!d.inicio) return 'Informe a data e hora de início (passo 1).';
-    if (d.oficial && !d.loja) return 'Torneio oficial só pode ser feito em loja parceira: escolha a loja (passo 1).';
+    if (d.oficial && !d.loja) return 'Torneio oficial: escolha a loja parceira ou Evento (passo 1).';
+    if (d.oficial && d.loja === '__evento' && !d.evento.trim()) return 'Escreva o nome do evento (passo 1).';
     if (!d.organizador.trim()) return 'Digite o nome do organizador do torneio (passo 1).';
     return '';
   }
   function createFromDraft() {
     var d = state.draft; var e1 = step1Error(d); if (e1) return e1;
-    var T = { id: uid('t'), criado: new Date().toISOString(), status: 'setup', players: [], results: {}, log: [], anuncios: [], nome: d.nome.trim(), descricao: d.descricao, inicio: d.inicio, deck: d.deck, local: d.oficial ? 'Presencial' : d.local, oficial: !!d.oficial, loja: d.oficial ? d.loja : '', organizador: d.organizador.trim(), localTxt: d.oficial ? d.loja : d.localTxt, tipo: d.tipo, terceiro: !!d.terceiro, gf: +d.gf || 2, rrIter: +d.rrIter || 1, swissRounds: +d.swissRounds || 0, pts: d.pts, desempate: d.desempate, inscricao: d.inscricao, cap: +d.cap || 0, checkin: !!d.checkin, hideSeeds: !!d.hideSeeds, quick: !!d.quick, publico: !!d.publico, mostrarAnuncios: !!d.anuncios };
+    var T = { id: uid('t'), criado: new Date().toISOString(), status: 'setup', players: [], results: {}, log: [], anuncios: [], nome: d.nome.trim(), descricao: d.descricao, inicio: d.inicio, deck: d.deck, local: d.oficial ? 'Presencial' : d.local, oficial: !!d.oficial, localTipo: d.oficial && d.loja === '__evento' ? 'evento' : 'loja', loja: d.oficial && d.loja !== '__evento' ? d.loja : '', organizador: d.organizador.trim(), localTxt: d.oficial ? (d.loja === '__evento' ? d.evento.trim() : d.loja) : d.localTxt, tipo: d.tipo, terceiro: !!d.terceiro, gf: +d.gf || 2, rrIter: +d.rrIter || 1, swissRounds: +d.swissRounds || 0, pts: d.pts, desempate: d.desempate, inscricao: d.inscricao, cap: +d.cap || 0, checkin: !!d.checkin, hideSeeds: !!d.hideSeeds, quick: !!d.quick, publico: !!d.publico, mostrarAnuncios: !!d.anuncios };
     logAdd(T, 'Torneio criado.'); putT(T); state.view = 'manage'; state.id = T.id; state.tab = 'participantes'; return '';
   }
 
@@ -300,7 +301,26 @@
       '<div class="tr-champ-grid"><div class="tr-champ-photo">' + (foto ? '<img src="' + esc(foto) + '" alt="Foto do campeão">' : '') + fld('Foto do campeão', '<input type="file" accept="image/*" id="tr-champ-foto">', 'Uma foto de rosto ou com o troféu. Ela é reduzida automaticamente.') + '</div>' +
       fld('Onde foi o campeonato? (loja ou local) *', '<input type="text" id="tr-champ-local" maxlength="80" value="' + esc(T.campLocal != null ? T.campLocal : (T.localTxt || '')) + '" placeholder="Ex.: Loja Dragão Verde — Recife">') +
       fld('E-mail do campeão (se ele já tem conta no Joano)', '<input type="email" id="tr-champ-email" autocomplete="off" placeholder="nome@email.com">', 'Usado só para creditar o título na conta dele. O e-mail não é guardado nem exibido: salvamos apenas uma assinatura criptografada.') + '</div>' +
-      '<p><button class="btn btn-red" data-tr="champ">Registrar o deck do campeão →</button></p></div>';
+      '<p><button class="btn btn-red" data-tr="champ">Registrar o deck do campeão →</button></p>' + compBox(T) + '</div>';
+  }
+  /* ---------- competitivo: banidas + envio para aprovação ---------- */
+  var deckCache = null;
+  function cardNames() { var seen = {}, out = []; (window.CARDS || []).forEach(function (c) { if (c.nome && !seen[c.nome]) { seen[c.nome] = 1; out.push(c.nome); } }); return out.sort(function (a, b) { return a.localeCompare(b, 'pt-BR'); }); }
+  function compBox(T) {
+    if (!T.oficial) return '<div class="tr-comp"><p class="tr-note">Torneio amistoso não entra no ranking do Competitivo.</p></div>';
+    var ban = T.banidas || [], names = cardNames();
+    var sel = [0, 1, 2].map(function (i) { return '<select id="tr-ban-' + i + '" data-tr-ban="' + i + '"><option value="">Carta banida ' + (i + 1) + '</option>' + names.map(function (n) { return '<option' + (ban[i] === n ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('') + '</select>'; }).join('');
+    var env = T.envio ? '<p class="tr-sent">' + (T.envio.status === 'aprovado' ? '✅ Aprovado pelo Joano' : T.envio.status === 'recusado' ? '❌ Recusado pelo Joano' : '⏳ Enviado: aguardando aprovação do Joano') + '</p>' : '<p><button class="btn btn-red" data-tr="envio">Enviar resultado para aprovação</button></p>';
+    return '<div class="tr-comp"><h4>🚫 Cartas banidas neste torneio</h4><p class="tr-note">Geralmente 3 cartas são banidas em torneios oficiais.</p><div class="tr-ban">' + sel + '</div>' +
+      fld('Deck do campeão (se já estiver registrado em Decks)', '<select id="tr-champ-deck" data-tr-deck="1"><option value="">' + (T.campDeck ? 'Deck selecionado' : 'Selecione (opcional)') + '</option></select>', 'Usado no ranking de decks e no uso de cartas do Competitivo.') +
+      '<p class="tr-note">O resultado só entra no ranking depois que o Joano aprovar.</p>' + env + '</div>';
+  }
+  function fillDeckSelect(T) {
+    var el = document.getElementById('tr-champ-deck'); if (!el) return;
+    var go = function (list) { var cur = T.campDeck || ''; el.innerHTML = '<option value="">Selecione (opcional)</option>' + list.map(function (d) { return '<option value="' + esc(d.id) + '"' + (d.id === cur ? ' selected' : '') + '>' + esc(d.nome) + '</option>'; }).join(''); };
+    if (deckCache) return go(deckCache);
+    var J = window.JoanoDecks; if (!J || !J.listDecks) return;
+    Promise.resolve(J.listDecks({ sort: 'recent' })).then(function (l) { deckCache = (l || []).map(function (d) { return { id: d.id, nome: d.nome }; }); go(deckCache); }).catch(function () {});
   }
   function resizePhoto(file, cb) {
     var fr = new FileReader();
@@ -401,6 +421,7 @@
     else if (state.view === 'manage') { var T = getT(state.id); if (!T) { state.view = 'list'; h = viewList(); } else h = viewManage(T); }
     else h = viewList();
     root.innerHTML = '<div class="tr-wrap">' + h + '</div>';
+    if (state.view === 'manage') { var T9 = getT(state.id); if (T9 && T9.status === 'finalizado') fillDeckSelect(T9); }
   }
   function msg(t, bad) { var m = document.getElementById('tr-msg'); if (m) { m.textContent = t; m.className = 'tr-msg' + (bad ? ' bad' : ''); } }
   function mutate(fn) { var T = getT(state.id); if (!T) return; var r = fn(T); if (typeof r === 'string' && r) { render(); msg(r, true); return; } putT(T); render(); }
@@ -438,11 +459,21 @@
       if (!loc.trim()) { msg('Informe onde foi o campeonato (loja ou local).', true); return; }
       var J = window.JoanoDecks, hp = (J && J.hashEmail && em.trim()) ? J.hashEmail(em.trim()) : Promise.resolve('');
       hp.then(function (h) {
-        var pend = { torneio: T2.nome, local: loc.trim().slice(0, 80), organizador: T2.organizador || '', oficial: !!T2.oficial, data: String(T2.inicio || '').slice(0, 10) || new Date().toISOString().slice(0, 10), vencedor: win.nome, foto: T2.campFoto || '', emailHash: h || '' };
+        var pend = { torneio: T2.nome, local: loc.trim().slice(0, 80), organizador: T2.organizador || '', oficial: !!T2.oficial, data: String(T2.inicio || '').slice(0, 10) || new Date().toISOString().slice(0, 10), vencedor: win.nome, foto: T2.campFoto || '', emailHash: h || '', banidas: (T2.banidas || []).filter(Boolean) };
         try { sessionStorage.setItem('joano-campeao-pend', JSON.stringify(pend)); } catch (x) {}
         mutate(function (T) { T.campLocal = loc.trim(); logAdd(T, 'Registro do deck do campeão iniciado (' + win.nome + ').'); });
-        location.hash = 'registrar';
+        if (document.getElementById('dk-list-view')) location.hash = 'registrar'; else location.href = 'decks.html#registrar';
       });
+      return;
+    }
+    if (a === 'envio') {
+      var T3 = getT(state.id), B3 = build(T3), w3 = standings(T3, B3)[0], C = window.JoanoComp;
+      if (!C || !C.enabled()) { msg('Envio indisponível neste ambiente.', true); return; }
+      if (!(T3.banidas || []).filter(Boolean).length) { msg('Escolha as cartas banidas deste torneio (geralmente 3).', true); return; }
+      b.disabled = true;
+      C.submit({ nome: T3.nome, localTipo: T3.localTipo, localNome: T3.localTxt || T3.loja, organizador: T3.organizador, inicio: T3.inicio, formato: TIPOS[T3.tipo], jogadores: T3.players.length, campeao: w3.nome, deckId: T3.campDeck, banidas: T3.banidas })
+        .then(function (r) { mutate(function (T) { T.envio = { id: r && r.id, status: 'pendente' }; logAdd(T, 'Resultado enviado para aprovação do Joano.'); }); msg('Enviado! O Joano vai revisar antes de entrar no ranking.'); })
+        .catch(function (e) { b.disabled = false; msg(e.message || String(e), true); });
       return;
     }
     if (a === 'swiss-next') { mutate(function (T) { swissNext(T); logAdd(T, 'Rodada ' + T.swiss.length + ' gerada.'); }); return; }
@@ -455,10 +486,12 @@
   function onChange(e) {
     var el = e.target;
     if (el.id === 'tr-champ-foto' && el.files && el.files[0]) { var loc0 = (document.getElementById('tr-champ-local') || {}).value; resizePhoto(el.files[0], function (d) { if (!d) { msg('Não foi possível ler essa imagem.', true); return; } mutate(function (T) { T.campFoto = d; if (loc0 != null) T.campLocal = loc0; }); }); return; }
+    if (el.dataset && el.dataset.trBan != null) { var bi = +el.dataset.trBan, bv = el.value; var cur = getT(state.id); var arr = ((cur && cur.banidas) || []).slice(); arr[bi] = bv; var keep = arr.map(function (x) { return x || ''; }); putT(Object.assign(cur, { banidas: keep })); return; }
+    if (el.dataset && el.dataset.trDeck) { var c2 = getT(state.id); if (c2) { c2.campDeck = el.value; putT(c2); } return; }
     if (el.dataset && el.dataset.tr === 'ci') { mutate(function (T) { T.players.forEach(function (p) { if (p.id === el.dataset.id) p.ci = el.checked; }); }); return; }
     if (state.view === 'wizard' && el.dataset && el.dataset.k) {
       setDraft(el.dataset.k, el.type === 'checkbox' ? el.checked : el.value);
-      if (el.type === 'radio') { var keep = state.draft; render(); }
+      if (el.type === 'radio' || el.dataset.k === 'loja') { render(); }
     }
   }
   function onInput(e) { var el = e.target; if (state.view === 'wizard' && el.dataset && el.dataset.k && el.type !== 'radio' && el.type !== 'checkbox' && el.tagName !== 'SELECT') setDraft(el.dataset.k, el.value); }

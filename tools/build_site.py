@@ -325,6 +325,7 @@ open(S + '/js/cards.js', 'w').write('window.CARDS = ' + json.dumps(data, ensure_
 
 NAV = [('expansao.html', 'Expansões', None),
        ('decks.html', 'Decks', None),
+       ('competitivo.html', 'Competitivo', None),
        ('como-jogar.html', 'Como jogar', None),
        ('loja.html', 'Loja', None),
        ('onde-jogar.html', 'Onde jogar', None),
@@ -496,6 +497,10 @@ def critical_css(fname, body_text=''):
         extra += ' carta-page carta-voltar carta-layout carta-figura carta-info carta-tabela carta-bloco carta-dur carta-mais carta-mais-grid carta-mini'
     if extra:
         tokens.update(extra.split())
+    if fname == 'competitivo.html':
+        import re as _re
+        tokens.update(_re.findall(r'(?:cp|tr)-[a-z0-9-]+', open(S + '/js/competitivo.js').read() + open(S + '/js/torneio.js').read()))
+        tokens.update('dk-hero-row dk-hero-btns dk-reg-btn dk-torneio cp-hero cp-sec btn btn-red btn-ghost btn-sm win bye skip first done cur on andamento finalizado setup bad ok wait red'.split())
     if fname == 'decks.html':
         import re as _re
         _js = open(S + '/js/torneio.js').read()
@@ -532,7 +537,7 @@ def page(fname, title, body, desc, extra_head='', jsonld=None):
     is_exp_page = fname.startswith('expansao-') or fname == 'promocionais.html'
     needs_dice3d = fname in ('index.html', 'como-jogar.html')
     needs_cards3d = fname in ('index.html', 'expansao.html', 'loja.html', 'decks.html', 'deck.html') or is_exp_page
-    needs_cards_js = needs_cards3d or fname in ('como-jogar.html', 'decks-meta.html', 'conexoes.html')
+    needs_cards_js = needs_cards3d or fname in ('como-jogar.html', 'decks-meta.html', 'conexoes.html', 'competitivo.html')
     needs_importmap = needs_dice3d
     unpkg_preconnect = '<link rel="preconnect" href="https://unpkg.com" crossorigin>\n' if (needs_dice3d or fname == 'onde-jogar.html') else ''
     importmap_html = '<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>\n' if needs_importmap else ''
@@ -546,6 +551,9 @@ def page(fname, title, body, desc, extra_head='', jsonld=None):
         extra_scripts = f'<script src="js/decks.js?v={VER}" defer></script>\n<script src="js/decks-store.js?v={VER}" defer></script>\n<script src="js/conexoes.js?v={VER}" defer></script>\n<script src="js/torneio.js?v={VER}" defer></script>\n<script src="js/deckpage.js?v={VER}" defer></script>\n'
     elif fname == 'decks-meta.html':
         extra_scripts = f'<script src="js/decks.js?v={VER}" defer></script>\n<script src="js/decks-store.js?v={VER}" defer></script>\n<script src="js/decks-meta.js?v={VER}" defer></script>\n'
+    elif fname == 'competitivo.html':
+        extra_scripts = (f'<script src="js/decks-store.js?v={VER}" defer></script>\n<script src="js/torneio.js?v={VER}" defer></script>\n'
+                         f'<script src="js/torneios-store.js?v={VER}" defer></script>\n<script src="js/competitivo.js?v={VER}" defer></script>\n')
     elif fname == 'conexoes.html':
         extra_scripts = f'<script src="js/conexoes.js?v={VER}" defer></script>\n'
     elif fname == 'deck.html':
@@ -556,7 +564,7 @@ def page(fname, title, body, desc, extra_head='', jsonld=None):
     crit_css = critical_css(fname, body + nav + foot_nav)
     # Páginas estáticas (e as 5 URLs do teste) usam só o CSS crítico filtrado (sem CSS externo bloqueando/baixando à toa).
     # Páginas com componentes dinâmicos pesados (conta, carrinho, decks, contador, mapa) mantêm o CSS completo assíncrono.
-    self_css = fname not in ('carrinho.html', 'checkout.html', 'entrar.html', 'conta.html', 'pedido.html', 'decks.html', 'decks-meta.html', 'deck.html', 'onde-jogar.html', 'contador.html', 'conexoes.html')
+    self_css = fname not in ('carrinho.html', 'checkout.html', 'entrar.html', 'conta.html', 'pedido.html', 'decks.html', 'competitivo.html', 'decks-meta.html', 'deck.html', 'onde-jogar.html', 'contador.html', 'conexoes.html')
     if self_css:
         css_tags = f'<style>{crit_css}</style>\n'
     else:
@@ -569,10 +577,10 @@ def page(fname, title, body, desc, extra_head='', jsonld=None):
                        f'<script src="js/products.js?v={VER}" defer></script>\n'
                        f'<script src="js/auth.js?v={VER}" defer></script>\n')
         shop_script = f'<script src="js/shop.js?v={VER}" defer></script>\n'
-    elif fname in ('decks.html', 'decks-meta.html'):
+    elif fname in ('decks.html', 'decks-meta.html', 'competitivo.html'):
         pre_scripts = (f'<script src="js/config.js?v={VER}" defer></script>\n'
                        f'<script src="js/auth.js?v={VER}" defer></script>\n'
-                       + (f'<script src="js/google-config.js?v={VER}" defer></script>\n' if fname == 'decks.html' else ''))
+                       + (f'<script src="js/google-config.js?v={VER}" defer></script>\n' if fname in ('decks.html', 'competitivo.html') else ''))
         shop_script = ('<script>(function(){try{var c=JSON.parse(localStorage.getItem("joano_cart")||"[]");'
                        'var n=0;for(var i=0;i<c.length;i++){if(c[i]&&c[i].q)n+=+c[i].q||0;}'
                        'if(n){var bs=document.querySelectorAll(".cart-count");for(var k=0;k<bs.length;k++){bs[k].textContent=n;bs[k].hidden=false;}}'
@@ -659,7 +667,7 @@ def page(fname, title, body, desc, extra_head='', jsonld=None):
   <div class="more-bg" data-close></div>
   <div class="more-panel" role="dialog" aria-label="Mais opções">
     <i class="more-grip"></i>
-    <a href="expansao.html">Expansões</a><a href="como-jogar.html">Como jogar</a><a href="contador.html">Contador de pontos</a><a href="onde-jogar.html">Onde jogar</a><a href="representante.html">Revenda na sua loja</a><a class="more-play" href="{PLAY_URL}" target="_blank" rel="noopener">{PLAY_INNER}</a><a href="sobre.html">Sobre o Joano TCG</a><a href="conta.html">Minha conta</a><a href="carrinho.html">Meu pedido</a>
+    <a href="competitivo.html">Competitivo</a><a href="expansao.html">Expansões</a><a href="como-jogar.html">Como jogar</a><a href="contador.html">Contador de pontos</a><a href="onde-jogar.html">Onde jogar</a><a href="representante.html">Revenda na sua loja</a><a class="more-play" href="{PLAY_URL}" target="_blank" rel="noopener">{PLAY_INNER}</a><a href="sobre.html">Sobre o Joano TCG</a><a href="conta.html">Minha conta</a><a href="carrinho.html">Meu pedido</a>
   </div>
 </div>
 <footer class="site-footer">
@@ -1046,7 +1054,7 @@ decks = f'''
   <div class="dk-hero-row">
     <h1>DECKS DA COMUNIDADE</h1>
     <div class="dk-hero-btns">
-      <a class="btn btn-ghost dk-tor-btn" href="#torneio" id="dk-tor-btn">🏆 Criar torneio</a>
+      <a class="btn btn-ghost dk-tor-btn" href="competitivo.html#criar" id="dk-tor-btn">🏆 Criar torneio</a>
       <button class="btn btn-red dk-reg-btn" id="dk-register-btn" type="button">+ Registrar meu deck</button>
     </div>
   </div>
@@ -2117,6 +2125,19 @@ sobre = f'''
 
 loja_desc = f"Compre {PRODUCTS[0]['nome']} ({brl_pt(PRODUCTS[0]['preco'])}), {PRODUCTS[1]['nome']} ({brl_pt(PRODUCTS[1]['preco'])}), Pack Box e o jogo Joano Party. Frete por CEP e pedido confirmado pelo WhatsApp."
 
+competitivo = '''
+<section class="page-hero compact dk-hero2 cp-hero">
+  <div class="ink ink-a"></div>
+  <div class="dk-hero-row">
+    <div><h1>COMPETITIVO</h1><p class="lead">Torneios oficiais em lojas parceiras e eventos, rankings e estatísticas de cartas.</p></div>
+    <div class="dk-hero-btns"><a class="btn btn-red dk-reg-btn" href="#criar" id="cp-create">🏆 Criar torneio</a></div>
+  </div>
+</section>
+<section class="section cp-sec">
+  <div id="cp-root"><p class="lead">Carregando…</p></div>
+  <div class="dk-torneio" id="cp-torneio-view" hidden></div>
+</section>
+'''
 pages = {
     'index.html': ('Joano TCG — Card game brasileiro de duelos e cartas colecionáveis', home, 'Joano TCG é um card game de duelos entre guerreiros, com cartas ilustradas, boosters, torneios em Belém (PA) e deck inicial de 20 cartas. Aprenda a jogar.'),
     'expansao.html': ('Joano Especial de Natal — Expansão e todas as cartas do Joano TCG', expansao, 'Veja as 7 cartas novas do Joano Especial de Natal e o catálogo completo das versões 1.0 a 1.3 do Joano TCG, com atributos, habilidades e raridades.'),
@@ -2127,6 +2148,7 @@ pages = {
     'como-jogar.html': ('Como jogar Joano TCG — Regras, dado e primeiro deck de 20 cartas', comojogar, 'Aprenda as regras do Joano TCG em 5 passos: dado de atributo, compra de cartas, armas e efeitos e duelo. Monte seu primeiro deck passo a passo.'),
     'contador.html': ('Contador de pontos e dado de atributos para Joano TCG', contador, 'Marque pontos de dois jogadores, role o dado de atributos e acompanhe o registro de rolagens da partida de Joano TCG.'),
     'decks.html': ('Decks de Joano TCG — Listas e estratégias da comunidade', decks, 'Descubra decks de 20 cartas de Joano TCG compartilhados pela comunidade, com estratégia, formato e lista completa de cartas.'),
+    'competitivo.html': ('Competitivo — Torneios oficiais, ranking e cartas banidas | Joano TCG', competitivo, 'Ranking de jogadores e decks campeões, cartas mais usadas e mais banidas nos torneios oficiais de Joano TCG.'),
     'conexoes.html': ('Conexões entre cartas — quem ajuda quem | Joano TCG', conexoes, 'Descubra quais cartas de efeito ajudam ou prejudicam cada tipo de personagem em Joano TCG.'),
     'decks-meta.html': ('Painel do Meta — Decks da Comunidade | Joano TCG', decks_meta, 'Painel interno de estatísticas dos decks da comunidade Joano TCG.'),
     'deck.html': ('Deck', deck_page, 'Página de um deck da comunidade de Joano TCG.'),
@@ -2172,6 +2194,7 @@ BREADCRUMB_NAMES = {
     'onde-jogar.html': 'Onde jogar',
     'como-jogar.html': 'Como jogar',
     'decks.html': 'Decks da Comunidade',
+    'competitivo.html': 'Competitivo',
     'contador.html': 'Contador de pontos',
     'representante.html': 'Seja um representante',
 }
@@ -2405,7 +2428,7 @@ TODAY = time.strftime('%Y-%m-%d')
 SITEMAP_PRIO = {
     'index.html': '1.0',
     'loja.html': '0.9', 'expansao.html': '0.9', 'como-jogar.html': '0.9', 'onde-jogar.html': '0.9',
-    'agenda.html': '0.7', 'decks.html': '0.7', 'conexoes.html': '0.6', 'contador.html': '0.7', 'representante.html': '0.7',
+    'agenda.html': '0.7', 'decks.html': '0.7', 'competitivo.html': '0.7', 'conexoes.html': '0.6', 'contador.html': '0.7', 'representante.html': '0.7',
     'privacidade.html': '0.3', 'termos.html': '0.3', 'sobre.html': '0.6',
 }
 EXP_PAGE_FILES = set(EXP_SLUGS.values())

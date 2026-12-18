@@ -126,7 +126,7 @@
     var data = String(c.data || '').slice(0, 10); if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) data = '';
     var foto = String(c.foto || ''); if (foto.indexOf('data:image/') !== 0 || foto.length > 120000) foto = '';
     var h = String(c.emailHash || '').toLowerCase(); if (!/^[0-9a-f]{64}$/.test(h)) h = '';
-    return { torneio: torneio, local: local, organizador: sanitizeText(c.organizador, 60), oficial: !!c.oficial, data: data, vencedor: sanitizeText(c.vencedor, 60), foto: foto, emailHash: h };
+    return { torneio: torneio, local: local, organizador: sanitizeText(c.organizador, 60), oficial: !!c.oficial, data: data, vencedor: sanitizeText(c.vencedor, 60), banidas: (Array.isArray(c.banidas) ? c.banidas : []).map(function (x) { return sanitizeText(x, 60); }).filter(Boolean).slice(0, 5), foto: foto, emailHash: h };
   }
   function hashEmail(email) {
     var e = normEmail(email); if (!e || !window.crypto || !crypto.subtle) return Promise.resolve('');
