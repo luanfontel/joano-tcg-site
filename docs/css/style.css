@@ -2895,3 +2895,6 @@ body.dk-detail-mode .dk-start .dk-cta2,body.dk-detail-mode .dk-start .dk-user-li
 .dkc-f{display:block;width:26px;height:26px;border-radius:50%;overflow:hidden;font-style:normal;flex:none}
 .dkc-f img{width:100%;height:100%;object-fit:cover;object-position:50% 24%;transform:scale(2.1);transform-origin:50% 27%}
 @media(max-width:900px){.dkc-grid{grid-template-columns:1fr}}
+
+.dkd-strat-d{display:none}
+@media(min-width:901px){.dkd-strat-m{display:none}.dkd-strat-d{display:block}}

@@ -339,7 +339,7 @@
       '<section class="dkd-box dkd-cbox" id="dkd-cbox" hidden></section>' +
       '<div class="dkd-actions"><a class="btn btn-ghost btn-sm" href="decks.html" data-dk-back>← Todos os decks</a><button type="button" class="btn btn-ghost btn-sm" id="dkd-copy">Copiar lista</button><span class="meta" id="dkd-msg" role="status"></span></div>' +
       '<div class="dkd-cols"><main class="dkd-main">' + deckConexoesHtml(d) +
-        '<section class="dkd-box"><h3 class="dkd-lab">Estratégia do autor</h3><p>' + esc(d.estrategia) + '</p>' + (d.resultados ? '<p class="dkd-results"><b>Resultados recentes:</b> ' + esc(d.resultados) + '</p>' : '') + '</section>' +
+        '<section class="dkd-box dkd-strat-m"><h3 class="dkd-lab">Estratégia do autor</h3><p>' + esc(d.estrategia) + '</p>' + (d.resultados ? '<p class="dkd-results"><b>Resultados recentes:</b> ' + esc(d.resultados) + '</p>' : '') + '</section>' +
         '<section class="dkd-box dkd-rate" id="dkd-rate-block"><h3 class="dkd-lab">Avaliações da comunidade</h3>' +
           '<div class="dkd-rate-grid"><div class="dkd-avg"><div class="dkd-avg-num">' + (d.notaMedia != null ? fmtNota(d.notaMedia) : '—') + '</div><div>' + mediaTxt + '</div></div>' +
           '<p class="dkd-author-note">Nota do autor (separada da média da comunidade): ' + starsHtml(d.notaAutor) + ' <b>' + fmtNota(d.notaAutor) + '</b></p></div>' +
@@ -347,7 +347,7 @@
         '</section>' +
         '<section class="dkd-box"><h3 class="dkd-lab">Lista de cartas <small>(' + d.totalCartas + ' cartas)</small></h3>' + cardsHtml + '</section>' +
       '</main><aside class="dkd-side">' +
-        '<section class="dkd-box"><h3 class="dkd-lab">Média da comunidade</h3><div class="dkd-side-avg">' + (d.notaMedia != null ? '<b>' + fmtNota(d.notaMedia) + '</b> ' + starsHtml(d.notaMedia) + '<small>' + d.totalAvaliacoes + ' avaliações de outros usuários</small>' : '<span class="meta">Ainda sem avaliações da comunidade.</span>') + '</div><p class="dkd-side-note">A média considera somente as avaliações dos outros usuários. A nota do autor aparece separada.</p></section>' +
+        '<section class="dkd-box dkd-strat-d"><h3 class="dkd-lab">Estratégia do autor</h3><p>' + esc(d.estrategia) + '</p>' + (d.resultados ? '<p class="dkd-results"><b>Resultados recentes:</b> ' + esc(d.resultados) + '</p>' : '') + '</section>' +
         '<section class="dkd-box"><h3 class="dkd-lab">Como funciona</h3><p class="dkd-side-note">1 avaliação por usuário logado por deck. Você pode alterar a sua nota depois. O autor não pode avaliar o próprio deck.</p></section>' +
       '</aside></div></div>';
   }
