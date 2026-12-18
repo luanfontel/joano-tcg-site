@@ -191,31 +191,44 @@
   /* ---------- detalhe do deck (#deck=ID) ---------- */
   var detail = { id: null, data: null, selection: 0 };
   function selectorOptions(groups) { return groups; }
-  /* Conexões do deck: quais cartas do deck cada efeito ajuda ou prejudica */
+  /* Conexões do deck (versão D): resumo + cobertura + alertas + cartão por efeito */
   function deckConexoesHtml(d) {
     var CX = window.JoanoConexoes; if (!CX) return '';
     var inDeck = d.cartas.map(function (c) { return { c: c, info: byFile[c.arquivo] }; }).filter(function (x) { return x.info; });
     var chars = inDeck.filter(function (x) { return x.info.tipo === 'Personagem'; });
-    var effs = CX.effects.filter(function (e) { return inDeck.some(function (x) { return x.info === e.c; }); });
-    if (!effs.length) return '<section class="dkd-box"><h3 class="dkd-lab">Conexões do deck</h3><p class="dkd-side-note">Este deck não tem cartas de efeito que mudam status, então não há conexões para mostrar.</p></section>';
-    var helped = {};
-    function chip(x, cls) { return '<span class="dkc-ch ' + cls + '"><img src="assets/cards/' + esc(x.info.arquivo) + '-256.webp" alt="" loading="lazy" width="30" height="53"><b>' + esc(x.info.nome) + '</b>' + (x.c.qtd > 1 ? ' <small>×' + x.c.qtd + '</small>' : '') + '</span>'; }
-    var html = effs.map(function (e) {
+    var seenEff = {};
+    var effs = CX.effects.filter(function (e) { var k = String(e.c.nome).replace(/\s*\(.*$/, ''); if (seenEff[k] || !inDeck.some(function (x) { return x.info === e.c; })) return false; seenEff[k] = 1; return true; });
+    if (!effs.length) return '<section class="dkd-box dkc"><h3 class="dkd-lab">Conexões do deck</h3><p class="dkd-side-note">Este deck não tem cartas de efeito que mudam status, então não há conexões para mostrar.</p></section>';
+    var helped = {}, hurt = {}, nConex = 0;
+    function face(x) { return '<img src="assets/cards/' + esc(x.info.arquivo) + '-256.webp" alt="" loading="lazy" width="40" height="71">'; }
+    function chip(x, cls) { return '<span class="dkc-ch ' + cls + '"><i class="dkc-f">' + face(x) + '</i><b>' + esc(String(x.info.nome).replace(/\s*\(.*$/, '')) + '</b>' + (x.c.qtd > 1 ? ' <small>×' + x.c.qtd + '</small>' : '') + '</span>'; }
+    var cards = effs.map(function (e) {
       var segs = e.segs.map(function (s) {
         var good = CX.net(s.mods) >= 0;
         var hit = s.self ? [] : chars.filter(function (x) { return s.all || s.groups.some(function (g) { return CX.matches(x.info, g); }); });
-        if (!s.adv && good) hit.forEach(function (x) { helped[x.info.arquivo] = 1; });
+        if (!s.adv) hit.forEach(function (x) { nConex++; (good ? helped : hurt)[x.info.arquivo] = 1; });
         var body = s.self ? '<p class="dkc-note">Vale só para quem usa a carta.</p>'
           : s.adv ? '<p class="dkc-note">Atinge os personagens do adversário.</p>'
           : hit.length ? '<div class="dkc-chs">' + hit.map(function (x) { return chip(x, good ? 'good' : 'bad'); }).join('') + '</div>'
-          : '<p class="dkc-note">Nenhum personagem do seu deck é alvo desta parte do efeito.</p>';
+          : '<p class="dkc-note">Nenhum personagem do seu deck é alvo desta parte.</p>';
         return '<div class="dkc-seg ' + (good ? 'good' : 'bad') + '"><div class="dkc-h"><span class="dkc-tag">' + (good ? '▲ AJUDA' : '▼ PREJUDICA') + '</span> <b>' + esc(s.label) + '</b> <span class="dkc-mods">' + esc(CX.modTxt(s.mods)) + '</span></div>' + body + '</div>';
       }).join('');
-      return '<div class="dkc-eff"><div class="dkc-eh"><img src="assets/cards/' + esc(e.c.arquivo) + '-256.webp" alt="" loading="lazy" width="36" height="64"><b>' + esc(e.c.nome) + '</b></div>' + segs + '</div>';
+      return '<div class="dkc-eff"><div class="dkc-eh"><img src="assets/cards/' + esc(e.c.arquivo) + '-256.webp" alt="" loading="lazy" width="36" height="64"><b>' + esc(String(e.c.nome).replace(/\s*\(.*$/, '')) + '</b></div>' + segs + '</div>';
     }).join('');
-    var lonely = chars.filter(function (x) { return !helped[x.info.arquivo]; });
-    var sum = lonely.length ? '<p class="dkc-sum"><b>Sem reforço de efeito neste deck (' + lonely.length + '):</b> ' + lonely.map(function (x) { return esc(x.info.nome); }).join(', ') + '.</p>' : '<p class="dkc-sum">Todos os personagens do deck são reforçados por pelo menos um efeito.</p>';
-    return '<section class="dkd-box dkc"><h3 class="dkd-lab">Conexões do deck <small>(quem cada efeito reforça ou enfraquece)</small></h3>' + html + sum + '</section>';
+    var nChars = chars.length, nHelped = chars.filter(function (x) { return helped[x.info.arquivo]; }).length;
+    var pct = nChars ? Math.round(100 * nHelped / nChars) : 0;
+    var lonely = chars.filter(function (x) { return !helped[x.info.arquivo]; }).map(function (x) { return esc(String(x.info.nome).replace(/\s*\(.*$/, '')); });
+    var onlyHurt = chars.filter(function (x) { return hurt[x.info.arquivo] && !helped[x.info.arquivo]; }).map(function (x) { return esc(String(x.info.nome).replace(/\s*\(.*$/, '')); });
+    var alerts = [];
+    if (onlyHurt.length) alerts.push(onlyHurt.join(', ') + ' só é prejudicado pelos efeitos do deck');
+    if (lonely.length) alerts.push('Sem reforço: ' + lonely.join(', '));
+    if (!alerts.length) alerts.push('Todos os personagens têm pelo menos um reforço');
+    return '<section class="dkd-box dkc"><h3 class="dkd-lab">Conexões do deck <small>(quem cada efeito reforça ou enfraquece)</small></h3>' +
+      '<div class="dkc-grid"><div class="dkc-side">' +
+        '<div class="dkc-kpis"><div class="dkc-kpi"><b>' + nConex + '</b><small>conexões</small></div><div class="dkc-kpi"><b>' + nHelped + '</b><small>reforçadas</small></div><div class="dkc-kpi"><b>' + (nChars - nHelped) + '</b><small>sem reforço</small></div></div>' +
+        '<div class="dkc-cov"><span>Cobertura do deck</span><div class="dkc-bar"><i style="width:' + pct + '%"></i></div><small>' + pct + '% dos personagens têm ao menos 1 reforço</small></div>' +
+        '<ul class="dkc-alerts">' + alerts.map(function (a) { return '<li>' + a + '</li>'; }).join('') + '</ul>' +
+      '</div><div class="dkc-effs">' + cards + '</div></div></section>';
   }
   /* Fundo do banner do deck conforme a composição dos personagens */
   function deckBannerBg(d) {
@@ -249,6 +262,50 @@
         (c.qtd > 1 ? '<em class="dkb-n" aria-label="' + c.qtd + ' unidades">' + c.qtd + '</em>' : '') + '</span><small>' + esc(String(i.nome).replace(/\s*\(.*$/, '')) + '</small></li>';
     }).join('') + '</ul>';
   }
+  /* Estrelas no banner */
+  function heroStarsHtml(d) {
+    var sel = d.minhaAvaliacao || detail.selection || 0, base = sel || Math.round(d.notaMedia || 0);
+    return '<div class="dkd-hstars"><div class="stars dkd-stars" id="dkd-stars" role="group" aria-label="Avalie este deck de 1 a 5 estrelas">' +
+      [1, 2, 3, 4, 5].map(function (i) { return '<button type="button" data-dk-star="' + i + '" class="' + (i <= base ? 'on' : '') + (sel ? ' mine' : '') + '" aria-label="' + i + ' estrela' + (i > 1 ? 's' : '') + '" aria-pressed="' + (sel === i ? 'true' : 'false') + '">★</button>'; }).join('') +
+      '</div><span class="dkd-hstat">' + (d.notaMedia != null ? '<b>' + fmtNota(d.notaMedia) + '</b> · ' + d.totalAvaliacoes + (d.totalAvaliacoes === 1 ? ' avaliação' : ' avaliações') : 'Sem avaliações ainda') + ' · clique numa estrela para avaliar</span></div>';
+  }
+  function reqItems(st) {
+    return [['Conta criada e login feito', !!st.logado], ['E-mail confirmado', !!st.emailVerificado], ['Foto de perfil', !!st.fotoOk], ['Nome de perfil', !!st.nomeOk]];
+  }
+  function renderCommentBox() {
+    var box = $('#dkd-cbox'), d = detail.data; if (!box || !d) return;
+    var u = user(), st = Auth.accountStatus ? Auth.accountStatus(u || null) : { logado: !!u };
+    box.hidden = false;
+    if (d.proprio) { box.innerHTML = '<p class="dkd-cmsg">Você não pode avaliar o seu próprio deck. A sua nota de autor aparece separada da média da comunidade.</p>'; return; }
+    if (!u || !st.completo) {
+      var rows = reqItems(st);
+      box.innerHTML = '<h3 class="dkd-lab">Para avaliar e comentar você precisa cumprir os requisitos da conta</h3><ul class="dkd-reqs">' +
+        rows.map(function (r) { return '<li class="' + (r[1] ? 'ok' : 'no') + '"><span>' + (r[1] ? '✓' : '○') + '</span> ' + r[0] + '</li>'; }).join('') + '</ul>' +
+        (!u ? '<button type="button" class="btn btn-red btn-sm" id="dkd-login-rate">Entrar na minha conta</button>' : '<a class="btn btn-red btn-sm" href="conta.html">Completar minha conta</a>') +
+        '<p class="dkd-note">Sua nota selecionada (' + detail.selection + ' ★) será mantida quando você terminar.</p>';
+      return;
+    }
+    box.innerHTML = '<h3 class="dkd-lab">Sua avaliação: <b>' + detail.selection + ' ★</b> <small>conte o que achou deste deck (opcional)</small></h3>' +
+      '<textarea class="input" id="dkd-comment" maxlength="500" rows="3" placeholder="O que você achou deste deck? Combina bem? Qual carta se destaca?">' + esc(detail.myComment || '') + '</textarea>' +
+      '<div class="dkd-crow"><small id="dkd-ccount">' + (detail.myComment || '').length + '/500</small><span class="form-status" id="dkd-rate-msg" role="status"></span>' +
+      '<button type="button" class="btn btn-red btn-sm" id="dkd-rate-submit">' + (d.minhaAvaliacao ? 'Atualizar avaliação' : 'Enviar avaliação') + '</button></div>';
+  }
+  function renderComments(list) {
+    var el = $('#dkd-comments'); if (!el) return;
+    if (!list.length) { el.innerHTML = '<p class="dkd-note">Ainda não há comentários. Seja o primeiro a avaliar este deck.</p>'; return; }
+    el.innerHTML = list.map(function (c) {
+      var av = c.avatar ? '<img src="' + esc(c.avatar) + '" alt="" width="36" height="36" loading="lazy">' : '<i class="dkd-cav"></i>';
+      return '<article class="dkd-comment">' + av + '<div><div class="dkd-chead"><b>' + esc(c.nome || 'Jogador') + '</b> ' + starsHtml(c.nota) + '<small>' + fmtDate(c.quando) + '</small></div><p>' + esc(c.comentario) + '</p></div></article>';
+    }).join('');
+  }
+  function loadComments(id) {
+    return Store.listComments(id).then(function (list) {
+      if (detail.id !== id) return;
+      var u = user(); detail.myComment = '';
+      list.forEach(function (c) { if (u && c.userId && String(c.userId) === String(u.id)) detail.myComment = c.comentario; });
+      renderComments(list);
+    }).catch(function () { renderComments([]); });
+  }
   function detailHtml(d) {
     var grupos = { Personagens: [], Efeitos: [], Outras: [] };
     d.cartas.forEach(function (c) {
@@ -266,22 +323,9 @@
     }).join('');
 
     var mediaTxt = d.notaMedia != null ? fmtNota(d.notaMedia) + ' <small>· ' + d.totalAvaliacoes + (d.totalAvaliacoes === 1 ? ' avaliação da comunidade' : ' avaliações da comunidade') + '</small>' : '<small>Sem avaliações da comunidade ainda</small>';
-    var rateHtml = '';
-    if (d.proprio) {
-      rateHtml = '<p class="dkd-mine">Você não pode avaliar o seu próprio deck. A sua nota de autor (' + fmtNota(d.notaAutor) + ') aparece separada da média da comunidade.</p>';
-    } else if (!user()) {
-      rateHtml = '<p class="dkd-mine">Entre na sua conta para avaliar este deck (1 avaliação por usuário; você pode alterar depois).</p>' +
-        '<button type="button" class="btn btn-red btn-sm" id="dkd-login-rate">Entrar para avaliar</button>';
-    } else {
-      var sel = detail.selection || 0;
-      rateHtml = '<div class="stars dkd-stars" id="dkd-stars" role="group" aria-label="Sua avaliação de 1 a 5 estrelas">' +
-        [1, 2, 3, 4, 5].map(function (i) { return '<button type="button" data-dk-star="' + i + '" class="' + (i <= sel ? 'on' : '') + '" aria-label="' + i + ' estrela' + (i > 1 ? 's' : '') + '" aria-pressed="' + (sel === i ? 'true' : 'false') + '">★</button>'; }).join('') +
-        '</div><p class="dkd-mine" id="dkd-mine-msg">' + (d.minhaAvaliacao ? 'Sua avaliação atual: ' + fmtNota(d.minhaAvaliacao) + ' (você pode alterar e enviar de novo).' : 'Escolha de 1 a 5 estrelas e envie sua avaliação.') + '</p>' +
-        '<div class="row"><button type="button" class="btn btn-red btn-sm" id="dkd-rate-submit"' + (sel ? '' : ' disabled') + '>' + (d.minhaAvaliacao ? 'Atualizar avaliação' : 'Enviar avaliação') + '</button><span class="form-status" id="dkd-rate-msg" role="status" aria-live="polite"></span></div>';
-    }
 
     return '<div class="dkd-wrap">' +
-      '<nav class="dkd-crumb" aria-label="Você está em"><a href="decks.html" data-dk-back>Decks</a><i>›</i><span>' + esc(d.nome) + '</span></nav>' +
+      '<div class="dkd-top">' + '<nav class="dkd-crumb" aria-label="Você está em"><a href="decks.html" data-dk-back>Decks</a><i>›</i><span>' + esc(d.nome) + '</span></nav>' + '<button type="button" class="dkd-reg" data-dk-reg>+ Registrar meu deck</button></div>' +
       '<header class="dkd-hero">' +
         (function () { var bg = deckBannerBg(d); var POS = { arena: 63, pixel: 30, cemiterio: 58, muro: 42, caverna: 45, castelo: 36, caravana: 70 }; return bg ? '<img class="dkd-cover dkd-cover-bg" style="object-position:50% ' + POS[bg] + '%" src="assets/bg/' + bg + '.jpg" alt="" decoding="async">' : '<img class="dkd-cover" src="assets/cards/' + esc(d.capa) + '.jpg" alt="" loading="lazy">'; })() +
         '<div class="dkd-hero-in"><div class="dkd-hero-l">' +
@@ -289,17 +333,19 @@
           '<h2 class="dkd-title">' + esc(d.nome) + '</h2>' +
           '<p class="dkd-by">por <b>' + esc(d.autor.nome) + '</b> · ' + esc(d.formatoLabel) + '</p>' +
           '<ul class="dkd-tags"><li>' + d.formatoLabel + '</li>' + (d.estrategia ? '<li>' + esc(d.estrategia) + '</li>' : '') + '<li>Publicado em ' + fmtDate(d.criadoEm) + '</li></ul>' +
+          heroStarsHtml(d) +
         '</div>' + deckBubblesHtml(d) + '</div>' +
       '</header>' +
+      '<section class="dkd-box dkd-cbox" id="dkd-cbox" hidden></section>' +
       '<div class="dkd-actions"><a class="btn btn-ghost btn-sm" href="decks.html" data-dk-back>← Todos os decks</a><button type="button" class="btn btn-ghost btn-sm" id="dkd-copy">Copiar lista</button><span class="meta" id="dkd-msg" role="status"></span></div>' +
-      '<div class="dkd-cols"><main class="dkd-main">' +
+      '<div class="dkd-cols"><main class="dkd-main">' + deckConexoesHtml(d) +
         '<section class="dkd-box"><h3 class="dkd-lab">Estratégia do autor</h3><p>' + esc(d.estrategia) + '</p>' + (d.resultados ? '<p class="dkd-results"><b>Resultados recentes:</b> ' + esc(d.resultados) + '</p>' : '') + '</section>' +
-        '<section class="dkd-box dkd-rate" id="dkd-rate-block"><h3 class="dkd-lab">Avalie este deck</h3>' +
+        '<section class="dkd-box dkd-rate" id="dkd-rate-block"><h3 class="dkd-lab">Avaliações da comunidade</h3>' +
           '<div class="dkd-rate-grid"><div class="dkd-avg"><div class="dkd-avg-num">' + (d.notaMedia != null ? fmtNota(d.notaMedia) : '—') + '</div><div>' + mediaTxt + '</div></div>' +
-          '<div class="dkd-rate-form">' + rateHtml + '</div></div>' +
-          '<p class="dkd-author-note">Nota do autor (separada da média da comunidade): ' + starsHtml(d.notaAutor) + ' <b>' + fmtNota(d.notaAutor) + '</b></p>' +
+          '<p class="dkd-author-note">Nota do autor (separada da média da comunidade): ' + starsHtml(d.notaAutor) + ' <b>' + fmtNota(d.notaAutor) + '</b></p></div>' +
+          '<div id="dkd-comments" class="dkd-comments"><p class="dkd-note">Carregando comentários…</p></div>' +
         '</section>' +
-        '<section class="dkd-box"><h3 class="dkd-lab">Lista de cartas <small>(' + d.totalCartas + ' cartas)</small></h3>' + cardsHtml + '</section>' + deckConexoesHtml(d) +
+        '<section class="dkd-box"><h3 class="dkd-lab">Lista de cartas <small>(' + d.totalCartas + ' cartas)</small></h3>' + cardsHtml + '</section>' +
       '</main><aside class="dkd-side">' +
         '<section class="dkd-box"><h3 class="dkd-lab">Média da comunidade</h3><div class="dkd-side-avg">' + (d.notaMedia != null ? '<b>' + fmtNota(d.notaMedia) + '</b> ' + starsHtml(d.notaMedia) + '<small>' + d.totalAvaliacoes + ' avaliações de outros usuários</small>' : '<span class="meta">Ainda sem avaliações da comunidade.</span>') + '</div><p class="dkd-side-note">A média considera somente as avaliações dos outros usuários. A nota do autor aparece separada.</p></section>' +
         '<section class="dkd-box"><h3 class="dkd-lab">Como funciona</h3><p class="dkd-side-note">1 avaliação por usuário logado por deck. Você pode alterar a sua nota depois. O autor não pode avaliar o próprio deck.</p></section>' +
@@ -323,6 +369,7 @@
       detail.data = d; detail.selection = d.minhaAvaliacao || 0;
       detailView.innerHTML = detailHtml(d);
       detailView.dataset.deckId = d.id;
+      loadComments(d.id);
     }).catch(function (err) {
       if (seq !== detailSeq) return;
       detailView.innerHTML = '<div class="dkd-wrap"><p class="lead">Não foi possível abrir o deck: ' + esc(err && err.message || err) + '</p><a class="btn btn-red" href="decks.html" data-dk-back>Ver todos os decks</a></div>';
@@ -343,6 +390,7 @@
       b.setAttribute('aria-pressed', (+b.dataset.dkStar === n) ? 'true' : 'false');
     });
   }
+  document.addEventListener('input', function (e) { if (e.target && e.target.id === 'dkd-comment') { var c = $('#dkd-ccount'); if (c) c.textContent = e.target.value.length + '/500'; } });
   document.addEventListener('click', function (e) {
     var back = e.target.closest('[data-dk-back]'); if (back) {
       e.preventDefault();
@@ -353,10 +401,11 @@
     var star = e.target.closest('#dkd-stars [data-dk-star]'); if (star) {
       detail.selection = +star.dataset.dkStar;
       paintDetailStars(detail.selection);
-      var sub = $('#dkd-rate-submit'); if (sub) sub.disabled = false;
-      var m = $('#dkd-mine-msg'); if (m) m.textContent = 'Sua avaliação selecionada: ' + fmtNota(detail.selection) + '. Clique em enviar para confirmar.';
+      renderCommentBox();
+      var cb = $('#dkd-cbox'); if (cb && cb.scrollIntoView) cb.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
       return;
     }
+    var reg = e.target.closest('[data-dk-reg]'); if (reg) { var rb = $('#dk-register-btn'); if (rb) rb.click(); return; }
     var loginRate = e.target.closest('#dkd-login-rate'); if (loginRate) {
       pendingAfterLogin = { action: 'rate', deckId: detail.id };
       openAuth('login');
@@ -365,8 +414,8 @@
     var submit = e.target.closest('#dkd-rate-submit'); if (submit) {
       var d = detail.data; if (!d || !detail.selection) return;
       var msg = $('#dkd-rate-msg'); submit.disabled = true;
-      Store.rateDeck(d.id, detail.selection).then(function () {
-        toast('Avaliação enviada. Obrigado!');
+      Store.rateDeck(d.id, detail.selection, ($('#dkd-comment') || {}).value || '').then(function (res) {
+        toast(res && res.semComentario ? 'Nota enviada. Os comentários ainda não estão liberados no servidor.' : 'Avaliação enviada. Obrigado!');
         renderDetail(d.id, { track: false });
       }).catch(function (err) {
         submit.disabled = false;

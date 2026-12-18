@@ -43,6 +43,7 @@
   function matches(ch, g) {
     if (ch.tipo !== 'Personagem') return false;
     if (g.k === 'raca') return ch.raca === g.v;
+    if (g.k === 'cat' && /^animai?s?$/.test(g.v) && ch.raca === 'Animal') return true;
     return String(ch.categoria || '').split('/').some(function (cat) { return norm(cat) === g.v; });
   }
   function affected(seg) {

@@ -408,7 +408,14 @@
         return enrichDeck(deck, rawLocalRatings(), user);
       });
     },
-    rateDeck: function (deckId, nota) {
+    listComments: function (deckId) {
+      return Promise.resolve().then(function () {
+        var out = [];
+        rawLocalRatings().forEach(function (r) { if (String(r.deckId) === String(deckId) && r.comentario) out.push({ userId: '', nome: String(r.userEmail || '').split('@')[0] || 'Jogador', avatar: '', nota: r.nota, comentario: r.comentario, quando: r.atualizadoEm || r.criadoEm }); });
+        return out;
+      });
+    },
+    rateDeck: function (deckId, nota, comentario) {
       return Promise.resolve().then(function () {
         var user = currentAuthUser();
         if (!user) throw new Error('Entre na sua conta para avaliar este deck.');
@@ -421,8 +428,9 @@
         if (email === owner) throw new Error('Você não pode avaliar o seu próprio deck.');
         var ratings = rawLocalRatings(), now = new Date().toISOString(), found = null;
         ratings.forEach(function (r) { if (String(r.deckId) === String(raw.id) && normEmail(r.userEmail) === email) found = r; });
-        if (found) { found.nota = Math.round(n); found.atualizadoEm = now; }
-        else ratings.push({ deckId: raw.id, userEmail: email, nota: Math.round(n), criadoEm: now, atualizadoEm: now });
+        var com = String(comentario || '').replace(/[<>]/g, '').trim().slice(0, 500);
+        if (found) { found.nota = Math.round(n); found.comentario = com; found.atualizadoEm = now; }
+        else ratings.push({ deckId: raw.id, userEmail: email, nota: Math.round(n), comentario: com, criadoEm: now, atualizadoEm: now });
         save(LOCAL_RATINGS, ratings);
         return enrichDeck(raw, ratings, user);
       });
@@ -529,14 +537,15 @@
       return sortDecks(decks, (opts || {}).sort || 'rating');
     });
   }
-  function sbUpsertRating(deckId, userId, n, tok) {
+  function sbUpsertRating(deckId, userId, n, tok, comentario) {
     var patch = { nota: Math.round(n), atualizado_em: new Date().toISOString() };
+    if (comentario != null) patch.comentario = comentario;
     var filterPath = '/ratings?deck_id=eq.' + encodeURIComponent(deckId) + '&user_id=eq.' + encodeURIComponent(userId);
     return sbRequest(filterPath, { method: 'PATCH', headers: { 'Prefer': 'return=representation' }, body: patch }, tok).then(function (rows) {
       if (Array.isArray(rows) && rows.length) return rows[0];
       return sbRequest('/ratings', {
         method: 'POST', headers: { 'Prefer': 'return=representation' },
-        body: { deck_id: deckId, user_id: userId, nota: patch.nota }
+        body: (function () { var b = { deck_id: deckId, user_id: userId, nota: patch.nota }; if (patch.comentario != null) b.comentario = patch.comentario; return b; })()
       }, tok).catch(function (err) {
         if (/já avaliou|duplicate key/i.test((err && err.message) || '')) {
           return sbRequest(filterPath, { method: 'PATCH', headers: { 'Prefer': 'return=representation' }, body: patch }, tok);
@@ -599,7 +608,12 @@
         });
       });
     },
-    rateDeck: function (deckId, nota) {
+    listComments: function (deckId) {
+      return sbRequest('/ratings?deck_id=eq.' + encodeURIComponent(deckId) + '&comentario=neq.&select=user_id,nota,comentario,atualizado_em,user:profiles(display_name,avatar_url)&order=atualizado_em.desc&limit=50').then(function (rows) {
+        return (rows || []).map(function (r) { return { userId: r.user_id, nome: r.user && r.user.display_name, avatar: r.user && r.user.avatar_url, nota: r.nota, comentario: r.comentario, quando: r.atualizado_em }; });
+      }).catch(function () { return []; });
+    },
+    rateDeck: function (deckId, nota, comentario) {
       var user = currentAuthUser();
       if (!user) return Promise.reject(new Error('Entre na sua conta para avaliar este deck.'));
       var contaErr = accountRequirementError(user, 'avaliar este deck');
@@ -611,8 +625,12 @@
         if (user.id && row.owner_id && String(row.owner_id) === String(user.id)) throw new Error('Você não pode avaliar o seu próprio deck.');
         return requireBackendToken();
       }).then(function (tok) {
-        return sbUpsertRating(deckId, user.id, n, tok);
-      }).then(function () { return supabaseAdapter.getDeck(deckId, { track: false }); });
+        var com = String(comentario || '').replace(/[<>]/g, '').trim().slice(0, 500);
+        return sbUpsertRating(deckId, user.id, n, tok, com).then(function () { return false; }, function (err) {
+          if (com) return sbUpsertRating(deckId, user.id, n, tok, null).then(function () { return true; });
+          throw err;
+        });
+      }).then(function (semCom) { return supabaseAdapter.getDeck(deckId, { track: false }).then(function (dk) { if (dk && semCom) dk.semComentario = true; return dk; }); });
     },
     myDecks: function () {
       var user = currentAuthUser();
@@ -654,7 +672,8 @@
     listDecks: function (opts) { return adapter.listDecks(opts); },
     getDeck: function (id, opts) { return adapter.getDeck(id, opts); },
     createDeck: function (data) { return adapter.createDeck(data); },
-    rateDeck: function (id, nota) { return adapter.rateDeck(id, nota); },
+    rateDeck: function (id, nota, comentario) { return adapter.rateDeck(id, nota, comentario); },
+    listComments: function (id) { return adapter.listComments(id); },
     myDecks: function () { return adapter.myDecks(); },
     metaStats: function () { return adapter.metaStats(); },
     sanitizeText: sanitizeText,
