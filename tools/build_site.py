@@ -1036,7 +1036,6 @@ decks = f'''
 <section class="page-hero compact dk-hero2">
   <div class="ink ink-a"></div>
   <h1>DECKS DA COMUNIDADE</h1>
-  <p class="tagline big">Veja o que a comunidade está jogando, avalie os decks e registre o seu.</p>
   <div class="dk-stats" id="dk-stats" aria-live="polite"></div>
 </section>
 <section class="section dk-start">

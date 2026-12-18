@@ -2768,3 +2768,7 @@ section.page-hero.dk-hero2 .tagline.big{font-size:.9rem!important;margin:2px 0 0
 section.page-hero.dk-hero2{max-width:none!important;margin:0!important;padding-left:clamp(1.2rem,6vw,5rem)!important;padding-right:clamp(1.2rem,6vw,5rem)!important}
 section.page-hero.dk-hero2>*:not(.ink){max-width:var(--max);margin-left:auto;margin-right:auto}
 section.page-hero.dk-hero2 .tagline.big{max-width:var(--max)}
+
+.dk-req-list{list-style:none;margin:0;padding:0}
+.dk-req{display:flex;gap:8px;padding:2px 0;font-size:.92rem}
+.dk-req.ok{color:#5fd49a}.dk-req.no{opacity:.75}

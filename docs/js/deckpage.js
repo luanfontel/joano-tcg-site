@@ -552,6 +552,26 @@
     return v || 'Joano TCG';
   }
   function maxCopies(arquivo) { return Store.copyLimit(arquivo); }
+  /* Checklist da conta e do deck; habilita "Publicar deck" só quando tudo está ok */
+  function refreshReqs() {
+    var f = $('#dk-deck-form'), btn = $('#dk-publish-btn'); if (!f || !btn) return;
+    var u = user(), st = (u && Auth.accountStatus) ? Auth.accountStatus(u) : null;
+    var acc = [['E-mail confirmado', !!(st && st.emailVerificado)], ['Foto de perfil', !!(st && st.fotoOk)], ['Nome no perfil', !!(st && st.nomeOk)]];
+    var nome = (f.elements.nome.value || '').trim(), est = (f.elements.estrategia.value || '').trim();
+    var deck = [['Nome do deck (mínimo 3 letras)', nome.length >= 3], ['Estratégia preenchida', est.length > 0 && est.length <= 180],
+      ['Exatamente ' + builder.target + ' cartas (você tem ' + builder.total + ')', builder.total === builder.target], ['Sua nota de 1 a 5 estrelas', !!builder.authorRating]];
+    function li(r) { return '<li class="dk-req ' + (r[1] ? 'ok' : 'no') + '"><span aria-hidden="true">' + (r[1] ? '✓' : '○') + '</span> ' + esc(r[0]) + '</li>'; }
+    var ac = $('#dk-form-account-checklist'); if (ac) ac.innerHTML = '<ul class="dk-req-list">' + acc.map(li).join('') + '</ul>';
+    var dc = $('#dk-deck-checklist'); if (dc) dc.innerHTML = deck.map(li).join('');
+    var accOk = acc.every(function (r) { return r[1]; });
+    var acts = $('#dk-form-account-actions'); if (acts) acts.hidden = accOk;
+    var ov = $('#dk-form-open-verify'), op = $('#dk-form-open-profile');
+    if (ov) ov.hidden = !!(st && st.emailVerificado); if (op) op.hidden = !!(st && st.fotoOk && st.nomeOk);
+    btn.disabled = !(accOk && deck.every(function (r) { return r[1]; })) || btn.textContent === 'Publicando…';
+  }
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('#dk-form-open-profile, #dk-form-open-verify')) location.href = 'conta.html';
+  });
   function updateCounter() {
     if (!builder.built) return;
     builder.total = Object.keys(builder.qty).reduce(function (n, k) { return n + builder.qty[k]; }, 0);
@@ -573,7 +593,7 @@
       if (builder.total === builder.target) msg.textContent = '✓ Deck completo: ' + builder.total + '/' + builder.target + ' cartas. Dê sua nota e publique.';
       else if (builder.total > builder.target) { msg.classList.add('error'); msg.textContent = 'O deck passou do limite do formato (' + builder.target + ' cartas). Tire ' + (builder.total - builder.target) + '.'; }
       else msg.textContent = 'Faltam ' + (builder.target - builder.total) + (builder.target - builder.total === 1 ? ' carta' : ' cartas') + ' para fechar o deck de ' + builder.target + '.';
-    }
+    }    refreshReqs();
   }
   function flashBuilder(text) {
     var msg = $('#dk-builder-msg'); if (!msg) return;
@@ -632,6 +652,7 @@
     updateCounter();
   }
   function paintAuthorStars(n) {
+    setTimeout(refreshReqs, 0);
     $$('#dk-author-stars [data-star]').forEach(function (b) { b.classList.toggle('on', +b.dataset.star <= n); b.setAttribute('aria-pressed', (+b.dataset.star === n) ? 'true' : 'false'); });
   }
   function openForm() {
@@ -652,6 +673,7 @@
   var deckForm = $('#dk-deck-form');
   if (deckForm) {
     deckForm.addEventListener('input', function (e) {
+      setTimeout(refreshReqs, 0);
       if (e.target && e.target.name) setFieldError(deckForm, e.target.name, '');
       if (e.target && e.target.id === 'dk-deck-strategy') {
         var c = $('#dk-strategy-count'); if (c) c.textContent = e.target.value.length + '/180 caracteres';
