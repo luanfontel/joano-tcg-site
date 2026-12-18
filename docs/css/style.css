@@ -2905,3 +2905,8 @@ body.dk-detail-mode .dk-start .dk-cta2,body.dk-detail-mode .dk-start .dk-user-li
 
 .mk-rule{font-size:.85rem;opacity:.85;margin-top:.4rem!important}
 @media(max-width:900px){.mk-lim{display:none}}
+
+/* Rosto centralizado: a arte é posicionada de modo que o ponto (--fx,--fy) fique no centro do círculo */
+.dkb-f{position:relative}
+.dkb-c .dkb-f img{position:absolute;width:260%;height:auto;max-width:none;transform:none!important;object-fit:fill;
+  left:calc(50% - var(--fx,50) * 2.6%);top:calc(50% - var(--fy,20) * 2.6% * 1.78125)}
