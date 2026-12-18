@@ -2,9 +2,10 @@ import json, shutil, os, html, re, time, hashlib, unicodedata
 VER = '00000000'
 W = '/Users/teste/Library/Application Support/Claude/scratch-workspaces/5d3aefd7-258e-4ba9-aa73-b03a18304658/f85b169c-a569-4549-ad4e-c6dc7d4c15df/scratch-2026-12-10-8ba8da'
 S = W + '/docs'
-BASE = 'https://luanfontel.github.io/joano-tcg-site/'
+BASE = 'https://joano.com.br/'
 NOINDEX_PAGES = ('carrinho.html', 'checkout.html', 'entrar.html', 'conta.html', 'pedido.html', 'deck.html', 'galeria.html')
 shutil.rmtree(S + '/wireframes', ignore_errors=True)
+open(S + '/CNAME', 'w').write('joano.com.br')
 IMG = '/private/tmp/claude-501/s/229844728276/scratchpad/imgs'
 cards = json.load(open(W + '/data/cards_db.json'))
 by = {c['arquivo']: c for c in cards}
@@ -636,6 +637,7 @@ FAQ_LOJA = [
     ('Como é calculado o frete?', 'Estimativa por CEP e peso, valores de PAC e SEDEX; o valor final pode variar.'),
     ('Posso trocar um produto?', 'Em caso de defeito de fabricação ou item diferente do pedido, fale com a loja em até 7 dias após o recebimento, com fotos'),
     ('Vocês enviam para todo o Brasil?', 'O site calcula o frete por CEP; confirme a entrega no WhatsApp.'),
+    ('Onde comprar pessoalmente?', 'Além da loja online, o Joano TCG é vendido e jogado em lojas físicas parceiras em Belém (PA): Hey! Hero Geek Store, Hit Legends TCG, Ver-O-Brick, Supra Cards e Imperium Card Games. Endereços e links estão na seção “Lojas parceiras” desta página.'),
 ]
 
 def faq_html(items):
@@ -673,6 +675,7 @@ def ecom_hero(t, tag=None):
     return f'<section class="page-hero compact"><div class="ink ink-b"></div><h1>{t}</h1>{tg}</section>'
 
 loja = ecom_hero('LOJA JOANO TCG', 'Boosters, Pack Box e Joano Party. Pedido confirmado pelo WhatsApp.') + f'''
+<nav class="loja-tabs" aria-label="Seções da loja"><a href="#loja-start" class="on">Comprar online</a><a href="#lojas-parceiras">Lojas parceiras</a></nav>
 <section class="section loja-start" id="loja-start">
   <div class="ls-box" id="mais-vendido">
     <div class="ls-copy"><p class="badge static">Mais vendido</p><h3>{PRODUCTS[2]['nome']}</h3><p>{PRODUCTS[2]['desc']}</p><b class="ls-price">R$ {PRODUCTS[2]['preco']:.2f}</b>
@@ -686,6 +689,7 @@ loja = ecom_hero('LOJA JOANO TCG', 'Boosters, Pack Box e Joano Party. Pedido con
   <p class="fine note">Valores sujeitos a alteração; o pedido é confirmado pelo WhatsApp, onde combinamos o pagamento.</p>
   <div class="cta-row"><a class="btn btn-red" href="carrinho.html">Ver meu pedido</a></div>
 </section>
+@@LOJAS_PARCEIRAS@@
 <section class="section faq" id="faq-loja">
   {sec_head('Perguntas frequentes', 'Pedidos, frete e trocas')}
   {faq_html(FAQ_LOJA)}
@@ -951,6 +955,39 @@ STORES = [('Hey! Hero Geek Store', 'heyheropokestore', 'Travessa Mauriti, 1426, 
 COORDS = {'heyheropokestore': (-1.4291032, -48.4707157), 'hitlegendsbelem': (-1.4549349, -48.4873763), 'verobrick': (-1.4475285, -48.4662336),
           'supracards_': (-1.4022386, -48.4493434), 'imperiumcard.games': (-1.4461525, -48.4870308), 'corujao.geek': (-1.4581865, -48.489231)}
 MAP_DATA = json.dumps([{'n': n, 'a': a, 'd': d, 'ig': h, 'p': COORDS[h]} for n, h, a, d in STORES], ensure_ascii=False)
+
+# Lojas parceiras na página da loja (apenas lojas físicas; Corujão Geek é evento, não loja)
+PARTNER_STORES = [s for s in STORES if s[1] != 'corujao.geek']
+
+def store_whatsapp(desc):
+    m = re.search(r'WhatsApp\s*\((\d{2})\)\s*(\d{4,5})-?(\d{4})', desc or '')
+    return ('55' + m.group(1) + m.group(2) + m.group(3)) if m else ''
+
+def partner_card(n, h, a, d):
+    lat, lng = COORDS[h]
+    wa = store_whatsapp(d)
+    wa_btn = f'<a class="btn btn-ghost btn-sm" href="https://wa.me/{wa}" target="_blank" rel="noopener">WhatsApp</a>' if wa else ''
+    return (
+        f'<li class="parceira-card">'
+        f'<div class="parceira-head"><img class="parceira-logo" src="assets/lojas/{h}.jpg" alt="" width="52" height="52" loading="lazy">'
+        f'<h3>{html.escape(n)}</h3></div>'
+        f'<address>{html.escape(a)}</address>'
+        f'<p>{html.escape(d)}</p>'
+        f'<div class="parceira-actions">'
+        f'<a class="btn btn-red btn-sm" href="https://www.google.com/maps/dir/?api=1&amp;destination={lat},{lng}" target="_blank" rel="noopener">Como chegar</a>'
+        f'<a class="btn btn-ghost btn-sm" href="https://www.instagram.com/{h}/" target="_blank" rel="noopener">@{h}</a>'
+        f'{wa_btn}</div></li>'
+    )
+
+lojas_cards = ''.join(partner_card(n, h, a, d) for n, h, a, d in PARTNER_STORES)
+lojas_html = f'''
+<section class="section lojas-parceiras" id="lojas-parceiras">
+  {sec_head('Lojas parceiras', 'Compre também nas lojas físicas que vendem Joano em Belém (PA)')}
+  <p class="lead">Além da loja online, você encontra produtos e partidas de Joano TCG nas lojas físicas parceiras abaixo.</p>
+  <ul class="parceiras-grid">{lojas_cards}</ul>
+</section>
+'''
+loja = loja.replace('@@LOJAS_PARCEIRAS@@', lojas_html)
 st_html = ''.join(f'<li class="store sl" data-i="{i}" tabindex="0" role="button" aria-label="Ver {html.escape(n)} no mapa"><img class="gc-logo" src="assets/lojas/{h}.jpg" alt="" width="34" height="34" loading="lazy"><b>{n}</b><span class="sl-go" aria-hidden="true">⌖</span></li>' for i, (n, h, a, d) in enumerate(STORES))
 ev_html = tn_home
 onde = f'''

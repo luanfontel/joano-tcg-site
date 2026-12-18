@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://luanfontel.github.io/joano-tcg-site/sitemap.xml
+Sitemap: https://joano.com.br/sitemap.xml
