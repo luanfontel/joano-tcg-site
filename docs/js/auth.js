@@ -387,9 +387,44 @@
     var c = load(SB_PROFILE_KEY, null);
     return (c && typeof c === 'object' && !Array.isArray(c)) ? c : {};
   }
+  /* avatar_url: só URLs do Storage do projeto, Google (login) ou imagens locais geradas no upload */
+  function safeAvatar(u) {
+    u = String(u || '').trim();
+    if (!u) return '';
+    var okStorage = SUPABASE_URL && u.indexOf(SUPABASE_URL + '/storage/') === 0;
+    var okGoogle = /^https:\/\/[a-z0-9-]+\.googleusercontent\.com\//i.test(u);
+    var okLocal = /^blob:/.test(u) || /^data:image\/(png|jpe?g|webp);base64,/i.test(u);
+    return (okStorage || okGoogle || okLocal) ? u : '';
+  }
+  /* Turnstile (CAPTCHA): token invisível para cadastro/login; sem chave configurada, segue sem token */
+  var tsLoad = null;
+  function getCaptchaToken() {
+    var key = window.TURNSTILE_SITEKEY;
+    if (!key) return Promise.resolve('');
+    if (!tsLoad) tsLoad = new Promise(function (res) {
+      if (window.turnstile) return res();
+      var sc = document.createElement('script');
+      sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      sc.async = true; sc.onload = function () { res(); }; sc.onerror = function () { res(); };
+      document.head.appendChild(sc);
+    });
+    return tsLoad.then(function () {
+      if (!window.turnstile) return '';
+      return new Promise(function (res) {
+        var box = document.createElement('div');
+        box.style.cssText = 'position:fixed;bottom:12px;left:12px;z-index:2147483000';
+        document.body.appendChild(box);
+        var done = false;
+        function fin(t) { if (done) return; done = true; try { window.turnstile.remove(id); } catch (e) {} box.remove(); res(t || ''); }
+        var id = window.turnstile.render(box, { sitekey: key, appearance: 'interaction-only',
+          callback: fin, 'error-callback': function () { fin(''); }, 'timeout-callback': function () { fin(''); } });
+        setTimeout(function () { fin(''); }, 15000);
+      });
+    });
+  }
   function cacheProfile(uid, display_name, avatar_url) {
     var c = readProfileCache();
-    c[uid] = { display_name: String(display_name || ''), avatar_url: String(avatar_url || '') };
+    c[uid] = { display_name: String(display_name || ''), avatar_url: safeAvatar(avatar_url) };
     save(SB_PROFILE_KEY, c);
   }
   function mapSupaUser(raw) {
@@ -398,7 +433,7 @@
     var meta = raw.user_metadata || {};
     var cached = readProfileCache()[uid];
     var dn = cached ? cached.display_name : String(meta.display_name || meta.full_name || meta.name || '');
-    var av = cached ? cached.avatar_url : String(meta.avatar_url || meta.picture || '');
+    var av = safeAvatar(cached ? cached.avatar_url : String(meta.avatar_url || meta.picture || ''));
     var extras = load('joano_user_extras_' + uid, {}) || {};
     var google = !!(raw.app_metadata && (raw.app_metadata.provider === 'google' || (raw.app_metadata.providers || []).indexOf('google') >= 0));
     return {
@@ -558,7 +593,11 @@
     var redirectTo = '';
     try { if (/^https?:/.test(location.protocol)) redirectTo = location.origin + '/conta.html'; } catch (e) { redirectTo = ''; }
     var url = '/auth/v1/signup' + (redirectTo ? '?redirect_to=' + encodeURIComponent(redirectTo) : '');
-    return sbJson(url, { method: 'POST', body: { email: em, password: senha, data: { display_name: nome, full_name: nome } } }).then(function (j) {
+    return getCaptchaToken().then(function (cap) {
+      var body = { email: em, password: senha, data: { display_name: nome, full_name: nome } };
+      if (cap) body.gotrue_meta_security = { captcha_token: cap };
+      return sbJson(url, { method: 'POST', body: body });
+    }).then(function (j) {
       if (j && j.access_token) {
         var sess = sessionFromTokenResponse(j);
         writeSbSession(sess); scheduleRefresh(); clearPending();
@@ -580,7 +619,11 @@
     if (!validEmail(em)) return Promise.reject('Digite um e-mail válido.');
     var wait = waitSeconds(em);
     if (wait > 0) return Promise.reject('Muitas tentativas de login. Aguarde ' + wait + ' s e tente novamente.');
-    return sbJson('/auth/v1/token?grant_type=password', { method: 'POST', body: { email: em, password: String(senha == null ? '' : senha) } }).then(function (j) {
+    return getCaptchaToken().then(function (cap) {
+      var body = { email: em, password: String(senha == null ? '' : senha) };
+      if (cap) body.gotrue_meta_security = { captcha_token: cap };
+      return sbJson('/auth/v1/token?grant_type=password', { method: 'POST', body: body });
+    }).then(function (j) {
       var sess = sessionFromTokenResponse(j);
       if (!sess) throw new Error('Não foi possível entrar.');
       writeSbSession(sess); clearFailures(em); clearPending(); scheduleRefresh();
@@ -758,10 +801,10 @@
      API PÚBLICA (despacha para Supabase ou local)
      ============================================================ */
   function register(d) {
-    return SB_ENABLED ? sbRegister(d) : localRegister(d);
+    return SB_ENABLED ? sbRegister(d) : Promise.reject('Cadastro temporariamente indisponível. Tente novamente em instantes.');
   }
   function login(email, senha) {
-    return SB_ENABLED ? sbLogin(email, senha) : localLogin(email, senha);
+    return SB_ENABLED ? sbLogin(email, senha) : Promise.reject('Login temporariamente indisponível. Tente novamente em instantes.');
   }
   function loginWithGoogle(profile) {
     if (SB_ENABLED) return sbSignInWithGoogle(profile && profile.redirectPage);
@@ -911,7 +954,7 @@
       if (nome.length > 60) return Promise.reject(new Error('O nome de exibição deve ter até 60 caracteres.'));
       out.display_name = nome;
     }
-    if (patch.avatar_url != null) out.avatar_url = String(patch.avatar_url || '');
+    if (patch.avatar_url != null) out.avatar_url = safeAvatar(patch.avatar_url);
     if (!SB_ENABLED) {
       var u0 = localCurrentUser(); if (!u0) return Promise.reject(new Error('Entre na sua conta.'));
       return Promise.resolve(update(function (u) {

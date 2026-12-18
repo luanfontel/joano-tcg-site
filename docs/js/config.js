@@ -88,3 +88,5 @@ window.JOANO_CONFIG = {
     }
   }
 };
+
+window.TURNSTILE_SITEKEY = '0x4AAAAAAG2iNmDXNsoMWqRh';

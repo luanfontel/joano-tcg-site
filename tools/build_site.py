@@ -612,6 +612,7 @@ def page(fname, title, body, desc, extra_head='', jsonld=None):
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://unpkg.com https://cdn.jsdelivr.net https://accounts.google.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://unpkg.com https://accounts.google.com; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://jgkylxpuxmaawjxxbzpn.supabase.co https://viacep.com.br https://cdn.jsdelivr.net https://accounts.google.com https://challenges.cloudflare.com https://unpkg.com; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://accounts.google.com https://challenges.cloudflare.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title_html}</title>
 <meta name="description" content="{desc_attr}">
@@ -2324,6 +2325,8 @@ for f, (t, b, d) in pages.items():
 
 # ---------- T4: robots.txt e sitemap.xml
 open(S + '/robots.txt', 'w').write(f'User-agent: *\nAllow: /\n\nSitemap: {BASE}sitemap.xml\n')
+os.makedirs(S + '/.well-known', exist_ok=True)
+open(S + '/.well-known/security.txt', 'w').write(f'Contact: mailto:contato@joano.com.br\nExpires: 2027-12-01T00:00:00.000Z\nPreferred-Languages: pt-BR\nCanonical: {BASE}.well-known/security.txt\n')
 TODAY = time.strftime('%Y-%m-%d')
 SITEMAP_PRIO = {
     'index.html': '1.0',

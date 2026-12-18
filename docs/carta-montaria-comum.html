@@ -2,6 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://unpkg.com https://cdn.jsdelivr.net https://accounts.google.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://unpkg.com https://accounts.google.com; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://jgkylxpuxmaawjxxbzpn.supabase.co https://viacep.com.br https://cdn.jsdelivr.net https://accounts.google.com https://challenges.cloudflare.com https://unpkg.com; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://accounts.google.com https://challenges.cloudflare.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Montaria Comum — Carta do Joano TCG (Ver. 1.3 - O Fim Da Jornada)</title>
 <meta name="description" content="[Humano/Étheri] AGI+3; [Lanceiro] FOR+3">
@@ -92,7 +93,7 @@
 <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-label="Detalhes da carta">
   <div class="modal-box"><button class="modal-x" aria-label="Fechar">×</button><div id="modal-body"></div></div>
 </div>
-<script src="js/main.js?v=075da69e" defer></script>
+<script src="js/main.js?v=f6e0838d" defer></script>
 <script>(function(){try{var c=JSON.parse(localStorage.getItem("joano_cart")||"[]");var n=0;for(var i=0;i<c.length;i++){if(c[i]&&c[i].q)n+=+c[i].q||0;}if(n){var bs=document.querySelectorAll(".cart-count");for(var k=0;k<bs.length;k++){bs[k].textContent=n;bs[k].hidden=false;}}var s=JSON.parse(localStorage.getItem("joano_session")||"null"),us=JSON.parse(localStorage.getItem("joano_users")||"[]"),u=null;if(s){for(var j=0;j<us.length;j++){if(us[j].email===s){u=us[j];break;}}}if(u){var l=document.querySelector("#tool-conta .t-label");if(l)l.textContent=(u.nome||"").split(" ")[0]||"Entrar";}}catch(e){}})();</script>
 </body>
 </html>
