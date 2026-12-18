@@ -18,6 +18,7 @@
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
   function fmtDate(iso) { if (!iso) return 'a definir'; var d = new Date(iso); if (isNaN(d)) return 'a definir'; return d.toLocaleDateString('pt-BR') + ' às ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); }
   function toast(msg) { var t = document.getElementById('dk-toast') || document.querySelector('.toast'); if (t) { t.textContent = msg; t.hidden = false; t.classList.add('on'); setTimeout(function () { t.classList.remove('on'); }, 2600); } else alert(msg); }
+  var LOJAS = ['Hey! Hero Geek Store', 'Hit Legends TCG', 'Ver-O-Brick', 'Supra Cards', 'Imperium Card Games'];
   var TIPOS = { single: 'Eliminação simples', double: 'Eliminação dupla', rr: 'Todos contra todos', swiss: 'Suíço' };
 
   /* ---------- engine: eliminatórias ---------- */
@@ -239,7 +240,7 @@
 
   /* ---------- UI: assistente ---------- */
   function newDraft() {
-    return { nome: '', descricao: '', inicio: '', deck: '20', local: 'Presencial', localTxt: '', tipo: 'single', terceiro: true, gf: 2, rrIter: 1, swissRounds: '', pts: { win: 1, tie: 0.5, bye: 1 }, desempate: 'buchholz', inscricao: 'lista', cap: '', checkin: false, hideSeeds: false, quick: false, publico: true, anuncios: true };
+    return { nome: '', descricao: '', inicio: '', deck: '20', local: 'Presencial', localTxt: '', oficial: true, loja: '', organizador: '', tipo: 'single', terceiro: true, gf: 2, rrIter: 1, swissRounds: '', pts: { win: 1, tie: 0.5, bye: 1 }, desempate: 'buchholz', inscricao: 'lista', cap: '', checkin: false, hideSeeds: false, quick: false, publico: true, anuncios: true };
   }
   var STEPS = ['Informações básicas', 'Formato', 'Inscrição', 'Opções'];
   function stepper() { return '<ol class="tr-steps">' + STEPS.map(function (s, i) { return '<li class="' + (i + 1 < state.step ? 'done' : i + 1 === state.step ? 'cur' : '') + '"><button type="button" data-tr="step" data-n="' + (i + 1) + '"><i>' + (i + 1 < state.step ? '✓' : i + 1) + '</i>' + s + '</button></li>'; }).join('') + '</ol>'; }
@@ -252,8 +253,11 @@
       h += fld('Nome do torneio *', '<input type="text" data-k="nome" maxlength="80" value="' + esc(d.nome) + '" placeholder="Ex.: Copa Joano — Dezembro">') +
         fld('Descrição', '<textarea data-k="descricao" rows="3" maxlength="500" placeholder="Regras da casa, premiação, informações para os jogadores…">' + esc(d.descricao) + '</textarea>') +
         '<div class="tr-two">' + fld('Jogo', '<input type="text" value="Joano TCG" disabled>') + fld('Modo de deck', '<select data-k="deck"><option value="20"' + (d.deck === '20' ? ' selected' : '') + '>Simplificado — 20 cartas</option><option value="50"' + (d.deck === '50' ? ' selected' : '') + '>Longa — 50 cartas</option></select>', 'Siga as regras de valor dos decks.') + '</div>' +
-        '<div class="tr-two">' + fld('Data e hora de início *', '<input type="datetime-local" data-k="inicio" value="' + esc(d.inicio) + '">') + fld('Local', '<select data-k="local"><option' + (d.local === 'Presencial' ? ' selected' : '') + '>Presencial</option><option' + (d.local === 'Online' ? ' selected' : '') + '>Online</option></select>') + '</div>' +
-        fld('Endereço ou link da sala', '<input type="text" data-k="localTxt" value="' + esc(d.localTxt) + '" placeholder="Loja, endereço ou link do Joano Online">');
+        fld('Data e hora de início *', '<input type="datetime-local" data-k="inicio" value="' + esc(d.inicio) + '">') +
+        '<div class="tr-opts">' + opt('oficial', 'sim', 'Torneio oficial (vale para o ranking)', d.oficial ? 'sim' : 'nao', 'Só pode ser realizado em uma loja parceira de Joano.') + opt('oficial', 'nao', 'Torneio amistoso (fora do ranking)', d.oficial ? 'sim' : 'nao', 'Pode ser em qualquer lugar, inclusive online.') + '</div>' +
+        (d.oficial ? fld('Loja parceira onde o torneio será realizado *', '<select data-k="loja"><option value="">Escolha a loja…</option>' + LOJAS.map(function (l) { return '<option' + (d.loja === l ? ' selected' : '') + '>' + esc(l) + '</option>'; }).join('') + '</select>', 'Não achou a loja? Ela precisa ser parceira de Joano para o torneio valer pelo ranking.')
+          : fld('Local ou link da sala', '<input type="text" data-k="localTxt" value="' + esc(d.localTxt) + '" placeholder="Endereço, loja ou link do Joano Online">')) +
+        fld('Organizador do torneio *', '<input type="text" data-k="organizador" maxlength="60" value="' + esc(d.organizador) + '" placeholder="Digite o nome completo do organizador">', 'Quem vai conduzir o torneio e responder por ele.');
     } else if (state.step === 2) {
       h += '<div class="tr-opts">' + Object.keys(TIPOS).map(function (k) { return opt('tipo', k, TIPOS[k], d.tipo, { single: 'Perdeu, saiu. Rápido e direto.', double: 'Só sai quem perde duas vezes.', rr: 'Todos jogam contra todos; vence quem somar mais pontos.', swiss: 'Rodadas contra adversários de campanha parecida, sem eliminar.' }[k]); }).join('') + '</div>';
       if (d.tipo === 'single') h += chk('terceiro', 'Disputa de 3º lugar', d.terceiro, 'Os perdedores das semifinais jogam entre si.');
@@ -273,10 +277,17 @@
       (state.step < 4 ? '<button class="btn btn-red" data-tr="next">Continuar →</button>' : '<button class="btn btn-red" data-tr="create">Salvar e continuar</button>') + '</div><p class="tr-msg" id="tr-msg" role="status"></p>';
     return h;
   }
-  function setDraft(k, v) { var d = state.draft; if (k.indexOf('pts.') === 0) { d.pts[k.slice(4)] = +v; return; } if (k === 'gf' || k === 'rrIter') v = +v; d[k] = v; }
+  function setDraft(k, v) { var d = state.draft; if (k === 'oficial') { d.oficial = v === 'sim'; return; } if (k.indexOf('pts.') === 0) { d.pts[k.slice(4)] = +v; return; } if (k === 'gf' || k === 'rrIter') v = +v; d[k] = v; }
+  function step1Error(d) {
+    if (!d.nome.trim()) return 'Dê um nome ao torneio (passo 1).';
+    if (!d.inicio) return 'Informe a data e hora de início (passo 1).';
+    if (d.oficial && !d.loja) return 'Torneio oficial só pode ser feito em loja parceira: escolha a loja (passo 1).';
+    if (!d.organizador.trim()) return 'Digite o nome do organizador do torneio (passo 1).';
+    return '';
+  }
   function createFromDraft() {
-    var d = state.draft; if (!d.nome.trim()) return 'Dê um nome ao torneio (passo 1).'; if (!d.inicio) return 'Informe a data e hora de início (passo 1).';
-    var T = { id: uid('t'), criado: new Date().toISOString(), status: 'setup', players: [], results: {}, log: [], anuncios: [], nome: d.nome.trim(), descricao: d.descricao, inicio: d.inicio, deck: d.deck, local: d.local, localTxt: d.localTxt, tipo: d.tipo, terceiro: !!d.terceiro, gf: +d.gf || 2, rrIter: +d.rrIter || 1, swissRounds: +d.swissRounds || 0, pts: d.pts, desempate: d.desempate, inscricao: d.inscricao, cap: +d.cap || 0, checkin: !!d.checkin, hideSeeds: !!d.hideSeeds, quick: !!d.quick, publico: !!d.publico, mostrarAnuncios: !!d.anuncios };
+    var d = state.draft; var e1 = step1Error(d); if (e1) return e1;
+    var T = { id: uid('t'), criado: new Date().toISOString(), status: 'setup', players: [], results: {}, log: [], anuncios: [], nome: d.nome.trim(), descricao: d.descricao, inicio: d.inicio, deck: d.deck, local: d.oficial ? 'Presencial' : d.local, oficial: !!d.oficial, loja: d.oficial ? d.loja : '', organizador: d.organizador.trim(), localTxt: d.oficial ? d.loja : d.localTxt, tipo: d.tipo, terceiro: !!d.terceiro, gf: +d.gf || 2, rrIter: +d.rrIter || 1, swissRounds: +d.swissRounds || 0, pts: d.pts, desempate: d.desempate, inscricao: d.inscricao, cap: +d.cap || 0, checkin: !!d.checkin, hideSeeds: !!d.hideSeeds, quick: !!d.quick, publico: !!d.publico, mostrarAnuncios: !!d.anuncios };
     logAdd(T, 'Torneio criado.'); putT(T); state.view = 'manage'; state.id = T.id; state.tab = 'participantes'; return '';
   }
 
@@ -303,7 +314,7 @@
     var next = T.status === 'setup' ? (T.players.length < 2 ? 'Próximo passo: <b>adicionar participantes</b> (mínimo 2).' : 'Tudo pronto: <b>inicie o torneio</b> para gerar a chave.') : T.status === 'andamento' ? 'Torneio em andamento. Registre os resultados na aba <b>Chave</b>.' : 'Torneio finalizado. Veja as <b>Posições</b>.';
     var h = '<div class="tr-head"><div><p class="tr-eyebrow"><a href="#torneio" data-tr="list">Torneios</a> › ' + TIPOS[T.tipo] + '</p><h2>' + esc(T.nome) + ' ' + statusBadge(T) + '</h2></div><div class="tr-head-btns">' +
       (T.status === 'setup' ? '<button class="btn btn-red" data-tr="start">Iniciar torneio</button>' : '') + (T.status === 'andamento' && T.tipo === 'swiss' ? swissBtn(T) : '') + '<button class="btn btn-ghost btn-sm" data-tr="copy">Copiar resumo</button></div></div>' +
-      '<div class="tr-info"><span>🎮 Joano TCG · ' + (T.deck === '50' ? 'deck de 50 cartas' : 'deck de 20 cartas') + '</span><span>📅 ' + fmtDate(T.inicio) + '</span><span>📍 ' + esc(T.local) + (T.localTxt ? ' — ' + esc(T.localTxt) : '') + '</span><span>👥 ' + T.players.length + (T.cap ? '/' + T.cap : '') + ' participantes</span></div>' +
+      '<div class="tr-info"><span>🎮 Joano TCG · ' + (T.deck === '50' ? 'deck de 50 cartas' : 'deck de 20 cartas') + '</span><span>📅 ' + fmtDate(T.inicio) + '</span><span>' + (T.oficial ? '✅ Oficial · ranking' : 'Amistoso') + '</span><span>📍 ' + esc(T.local) + (T.localTxt ? ' — ' + esc(T.localTxt) : '') + '</span><span>👤 Organizador: ' + esc(T.organizador || '—') + '</span><span>👥 ' + T.players.length + (T.cap ? '/' + T.cap : '') + ' participantes</span></div>' +
       '<p class="tr-next">' + next + '</p>' + (B ? champPanel(T, B) : '') + '<nav class="tr-tabs">' + tabs.map(function (t) { return '<button class="' + (state.tab === t[0] ? 'on' : '') + '" data-tr="tab" data-t="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</nav><div class="tr-body">';
     if (state.tab === 'chave') h += tabChave(T, B); else if (state.tab === 'participantes') h += tabPart(T); else if (state.tab === 'posicoes') h += tabPos(T, B);
     else if (state.tab === 'anuncios') h += tabAnun(T); else if (state.tab === 'historico') h += tabLog(T); else h += tabConfig(T);
@@ -371,7 +382,7 @@
     var d = T;
     return '<div class="tr-form">' + fld('Nome do torneio', '<input type="text" data-c="nome" maxlength="80" value="' + esc(d.nome) + '">') + fld('Descrição', '<textarea data-c="descricao" rows="3" maxlength="500">' + esc(d.descricao || '') + '</textarea>') +
       '<div class="tr-two">' + fld('Início', '<input type="datetime-local" data-c="inicio" value="' + esc(d.inicio) + '">') + fld('Máximo de participantes', '<input type="number" min="0" data-c="cap" value="' + (d.cap || '') + '">') + '</div>' +
-      fld('Endereço ou link', '<input type="text" data-c="localTxt" value="' + esc(d.localTxt || '') + '">') +
+      fld('Organizador', '<input type="text" data-c="organizador" maxlength="60" value="' + esc(d.organizador || '') + '">') + (d.oficial ? '' : fld('Endereço ou link', '<input type="text" data-c="localTxt" value="' + esc(d.localTxt || '') + '">')) +
       '<label class="tr-chk"><input type="checkbox" data-c="quick"' + (d.quick ? ' checked' : '') + '><span>Avanço rápido (só o vencedor)</span></label><label class="tr-chk"><input type="checkbox" data-c="hideSeeds"' + (d.hideSeeds ? ' checked' : '') + '><span>Ocultar seeds</span></label>' +
       '<p class="tr-foot2"><button class="btn btn-red btn-sm" data-tr="saveconf">Salvar mudanças</button>' + (T.status !== 'setup' ? ' <button class="btn btn-ghost btn-sm" data-tr="reset">Reiniciar chave</button>' : '') + ' <button class="btn btn-ghost btn-sm tr-danger" data-tr="del">Excluir torneio</button></p></div>';
   }
@@ -401,7 +412,7 @@
     if (a === 'open') { state.view = 'manage'; state.id = id; state.tab = 'chave'; render(); return; }
     if (a === 'step') { state.step = +b.dataset.n; render(); return; }
     if (a === 'prev') { state.step--; render(); return; }
-    if (a === 'next') { if (state.step === 1 && !state.draft.nome.trim()) { render(); msg('Dê um nome ao torneio.', true); return; } state.step++; render(); return; }
+    if (a === 'next') { if (state.step === 1) { var e1 = step1Error(state.draft); if (e1) { msg(e1, true); return; } } state.step++; render(); return; }
     if (a === 'create') { var er = createFromDraft(); if (er) { msg(er, true); return; } render(); return; }
     if (a === 'tab') { state.tab = b.dataset.t; render(); return; }
     if (a === 'start') { mutate(function (T) { var r = startT(T); if (!r) state.tab = 'chave'; return r; }); return; }
@@ -427,7 +438,7 @@
       if (!loc.trim()) { msg('Informe onde foi o campeonato (loja ou local).', true); return; }
       var J = window.JoanoDecks, hp = (J && J.hashEmail && em.trim()) ? J.hashEmail(em.trim()) : Promise.resolve('');
       hp.then(function (h) {
-        var pend = { torneio: T2.nome, local: loc.trim().slice(0, 80), data: String(T2.inicio || '').slice(0, 10) || new Date().toISOString().slice(0, 10), vencedor: win.nome, foto: T2.campFoto || '', emailHash: h || '' };
+        var pend = { torneio: T2.nome, local: loc.trim().slice(0, 80), organizador: T2.organizador || '', oficial: !!T2.oficial, data: String(T2.inicio || '').slice(0, 10) || new Date().toISOString().slice(0, 10), vencedor: win.nome, foto: T2.campFoto || '', emailHash: h || '' };
         try { sessionStorage.setItem('joano-campeao-pend', JSON.stringify(pend)); } catch (x) {}
         mutate(function (T) { T.campLocal = loc.trim(); logAdd(T, 'Registro do deck do campeão iniciado (' + win.nome + ').'); });
         location.hash = 'registrar';

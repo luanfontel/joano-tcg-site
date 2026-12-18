@@ -3002,3 +3002,9 @@ body.dk-torneio-mode .page-hero,body.dk-torneio-mode .dk-start,body.dk-torneio-m
 .dk-cta3{display:block;background:none;border:0;padding:0;margin:0}
 .dk-cta3 .dk-cta2-btns{display:flex;gap:1.2rem;flex-wrap:wrap}
 @media(max-width:700px){.dk-hero-btns{width:100%;flex-direction:column}.dk-hero-btns .btn{width:100%;justify-content:center;text-align:center}}
+
+/* Decks: sem filtro de estratégia, espaçamento mais compacto */
+.dk-start{padding-top:.4rem!important;padding-bottom:.2rem!important}
+#dk-list-view .g-tools{padding-top:.2rem!important;padding-bottom:.4rem!important}
+#dk-list-view>.section{padding-top:.4rem!important}
+.dk-bar{justify-content:flex-start!important}

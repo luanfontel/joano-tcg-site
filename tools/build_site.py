@@ -1061,7 +1061,6 @@ decks = f'''
     <div class="dk-check" id="dk-check" aria-live="polite" hidden></div>
   </div>
   <div class="dk-user-line" id="dk-user-line"></div>
-  <div class="dk-tabs" id="dk-tabs" role="group" aria-label="Estratégia"></div>
 </section>
 <div id="dk-list-view">
 <section class="section g-tools">
@@ -1072,7 +1071,6 @@ decks = f'''
       <option value="recent">Mais recentes</option>
       <option value="uses">Mais usados</option>
     </select>
-    <select id="dk-f-est" aria-label="Estratégia"><option value="">Estratégia: todas</option></select>
     <select id="dk-f-fmt" aria-label="Formato de jogo"><option value="">Formato: todos</option><option value="20">Simplificado (20 cartas)</option><option value="50">Longa (50 cartas)</option></select>
   </div>
   <p class="meta" id="dk-count"></p>

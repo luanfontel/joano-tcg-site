@@ -281,7 +281,7 @@
     var c = d.campeao; if (!c) return '';
     return '<section class="dkd-box dkd-champ-box"><h3 class="dkd-lab">🏆 ' + (d.id === latestChamp ? 'Último campeão' : 'Campeão') + '</h3><div class="dkd-champ-in">' +
       (c.foto ? '<img src="' + esc(c.foto) + '" alt="Foto de ' + esc(c.vencedor || 'campeão') + '" width="96" height="96">' : '<i class="dkd-champ-ph">🏆</i>') +
-      '<div><p class="dkd-champ-t"><b>' + esc(c.vencedor || d.autor.nome) + '</b> venceu <b>' + esc(c.torneio) + '</b></p><p class="dkd-champ-s">📍 ' + esc(c.local) + (c.data ? ' · ' + fmtDate(c.data + 'T12:00:00') : '') + '</p><p class="dkd-champ-s" id="dkd-champ-mine" hidden>✔ Este título está creditado à sua conta.</p></div></div></section>';
+      '<div><p class="dkd-champ-t"><b>' + esc(c.vencedor || d.autor.nome) + '</b> venceu <b>' + esc(c.torneio) + '</b></p><p class="dkd-champ-s">📍 ' + esc(c.local) + (c.data ? ' · ' + fmtDate(c.data + 'T12:00:00') : '') + '</p>' + (c.organizador ? '<p class="dkd-champ-s">👤 Organizador: ' + esc(c.organizador) + (c.oficial ? ' · torneio oficial' : '') + '</p>' : '') + '<p class="dkd-champ-s" id="dkd-champ-mine" hidden>✔ Este título está creditado à sua conta.</p></div></div></section>';
   }
   function markChampMine(d) {
     var c = d.campeao, u = user(); if (!c || !c.emailHash || !u || !u.email || !Store.hashEmail) return;
