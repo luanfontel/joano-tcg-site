@@ -2764,3 +2764,7 @@ body.dk-detail-mode #dk-detail-view{padding-top:.4rem!important}
 section.page-hero.dk-hero2 h1{font-size:1.5rem!important;line-height:1.1}
 section.page-hero.dk-hero2{padding-top:14px!important;padding-bottom:0!important;min-height:0!important}
 section.page-hero.dk-hero2 .tagline.big{font-size:.9rem!important;margin:2px 0 0}
+/* Decks: título alinhado à esquerda com o bloco abaixo */
+section.page-hero.dk-hero2{max-width:none!important;margin:0!important;padding-left:clamp(1.2rem,6vw,5rem)!important;padding-right:clamp(1.2rem,6vw,5rem)!important}
+section.page-hero.dk-hero2>*:not(.ink){max-width:var(--max);margin-left:auto;margin-right:auto}
+section.page-hero.dk-hero2 .tagline.big{max-width:var(--max)}
