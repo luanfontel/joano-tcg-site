@@ -1709,6 +1709,30 @@ lojas_html = f'''
 loja = loja.replace('@@LOJAS_PARCEIRAS@@', lojas_html)
 st_html = ''.join(f'<li class="store sl" data-i="{i}" tabindex="0" role="button" aria-label="Ver {html.escape(n)} no mapa"><img class="gc-logo" src="assets/lojas/{h}.webp" alt="" width="34" height="34" loading="lazy"><b>{n}</b><span class="sl-go" aria-hidden="true">⌖</span></li>' for i, (n, h, a, d) in enumerate(STORES))
 ev_html = tn_home
+
+def _maps(h): return f'https://www.google.com/maps/dir/?api=1&destination={COORDS[h][0]},{COORDS[h][1]}'
+store_articles = ''.join(f'<article class="store-art"><h3>{n}</h3><address>{a}</address><p>{d}</p><p><a href="https://www.instagram.com/{h}/" target="_blank" rel="noopener">@{h} no Instagram</a> · <a href="{_maps(h)}" target="_blank" rel="noopener">Como chegar</a></p></article>' for n, h, a, d in STORES)
+EVENTS_ISO = {'corujao.geek': ('2026-12-19T22:00:00-03:00', '2026-12-20T06:00:00-03:00'), 'hitlegendsbelem': ('2026-12-21', None)}
+_today = time.strftime('%Y-%m-%d')
+event_ld = []
+for _d, _l, _t, _i, _h in EVENTS:
+    if _h in EVENTS_ISO and EVENTS_ISO[_h][0][:10] >= _today:
+        _st, _en = EVENTS_ISO[_h]
+        _ev = {'@context': 'https://schema.org', '@type': 'Event', 'name': _l, 'startDate': _st, 'description': _i,
+               'eventAttendanceMode': 'https://schema.org/OfflineEventAttendanceMode', 'eventStatus': 'https://schema.org/EventScheduled',
+               'location': {'@type': 'Place', 'name': _l, 'address': {'@type': 'PostalAddress', 'addressLocality': 'Belém', 'addressRegion': 'PA', 'addressCountry': 'BR'}},
+               'organizer': {'@type': 'Organization', 'name': 'Joano TCG', 'url': BASE}}
+        if _en: _ev['endDate'] = _en
+        event_ld.append(_ev)
+agenda_items = ''.join(f'<li class="tn"><div class="tn-body"><div class="label-bar">{l}</div><p class="tn-date">{d} · {t}</p><p>{i}</p><div class="tn-actions">{ig(h)}</div></div></li>' for d, l, t, i, h in EVENTS)
+agenda = f'''
+<h1 class="sr-only">Agenda de campeonatos de Joano TCG</h1>
+<section class="section tourneys" aria-label="Agenda de campeonatos">
+  {sec_head('Agenda de campeonatos', 'Joano TCG em Belém')}
+  <ul class="tn-grid">{agenda_items}</ul>
+  <p class="meta"><a href="onde-jogar.html">Veja as lojas e o mapa</a> para chegar aos eventos.</p>
+</section>
+'''
 onde = f'''
 <h1 class="sr-only">Onde jogar Joano TCG em Belém — lojas e campeonatos</h1>
 <section class="section onde-mapa" aria-label="Mapa das lojas de Joano em Belém">
@@ -1740,6 +1764,11 @@ onde = f'''
     M.forEach(function(m,i){{ m.on('click',function(){{ sel(i,false); }}); }}); sel(0,false); map.on('focus',function(){{map.scrollWheelZoom.enable()}}); }} if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go(); }})();
   </script>
 
+</section>
+<section class="section" id="detalhes-lojas">
+  {sec_head('Detalhes das lojas', 'Endereços e como chegar')}
+  <div class="store-arts">{store_articles}</div>
+  <p class="meta"><a href="agenda.html">Ver a agenda completa de campeonatos</a></p>
 </section>
 <section class="section">
   {sec_head('Compre online', 'Loja parceira')}
@@ -2051,6 +2080,7 @@ pages = {
     'expansao.html': ('Joano Especial de Natal — Expansão e todas as cartas do Joano TCG', expansao, 'Veja as 7 cartas novas do Joano Especial de Natal e o catálogo completo das versões 1.0 a 1.3 do Joano TCG, com atributos, habilidades e raridades.'),
     'loja.html': ('Comprar Joano TCG — Boosters, Pack Box e Joano Party', loja, loja_desc),
     'onde-jogar.html': ('Onde jogar Joano TCG em Belém — Lojas e campeonatos', onde, 'Mapa e endereços das lojas de Belém (PA) com Joano TCG, agenda de campeonatos, Corujão Geek e torneios semanais.'),
+    'agenda.html': ('Agenda de campeonatos de Joano TCG em Belém', agenda, 'Próximos campeonatos de Joano TCG em Belém (PA): Corujão Geek, desafio final no Hit Legends e torneios semanais nas lojas parceiras.'),
     'galeria.html': ('Galeria de cartas', galeria, 'Todas as cartas de Joano TCG, por expansão.'),
     'como-jogar.html': ('Como jogar Joano TCG — Regras, dado e primeiro deck de 20 cartas', comojogar, 'Aprenda as regras do Joano TCG em 5 passos: dado de atributo, compra de cartas, armas e efeitos e duelo. Monte seu primeiro deck passo a passo.'),
     'contador.html': ('Contador de pontos e dado de atributos para Joano TCG', contador, 'Marque pontos de dois jogadores, role o dado de atributos e acompanhe o registro de rolagens da partida de Joano TCG.'),
@@ -2103,6 +2133,7 @@ BREADCRUMB_NAMES = {
     'representante.html': 'Seja um representante',
 }
 JSONLD = {'index.html': [org_jsonld]}
+if event_ld: JSONLD['agenda.html'] = event_ld
 for bf, bname in BREADCRUMB_NAMES.items():
     JSONLD[bf] = [{
         '@context': 'https://schema.org',
@@ -2331,7 +2362,7 @@ TODAY = time.strftime('%Y-%m-%d')
 SITEMAP_PRIO = {
     'index.html': '1.0',
     'loja.html': '0.9', 'expansao.html': '0.9', 'como-jogar.html': '0.9', 'onde-jogar.html': '0.9',
-    'decks.html': '0.7', 'contador.html': '0.7', 'representante.html': '0.7',
+    'agenda.html': '0.7', 'decks.html': '0.7', 'contador.html': '0.7', 'representante.html': '0.7',
     'privacidade.html': '0.3', 'termos.html': '0.3', 'sobre.html': '0.6',
 }
 EXP_PAGE_FILES = set(EXP_SLUGS.values())

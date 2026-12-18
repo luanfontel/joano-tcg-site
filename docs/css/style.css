@@ -2689,3 +2689,10 @@ body.dk-detail-mode #dk-detail-view{padding-top:.4rem!important}
 .dk-deck-form select.input,.dk-builder-tools select.input,.dk-auth-form select.input{background:var(--ink);color:#fff;border:1.5px solid var(--line);border-radius:12px;padding:.6rem .75rem;min-width:0;font:500 1rem var(--body)}
 .dk-deck-form select.input option,.dk-builder-tools select.input option{background:#121422;color:#fff}
 .dk-deck-form .field>label,.dk-deck-form .field>.label{color:#fff}
+
+/* Detalhes das lojas (SEO estático) */
+.store-arts{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.store-art{border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:16px;background:rgba(255,255,255,.03)}
+.store-art h3{margin:0 0 6px;font-size:1.05rem}
+.store-art address{font-style:normal;opacity:.8;margin-bottom:8px}
+.store-art p{margin:0 0 8px}
