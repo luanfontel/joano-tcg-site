@@ -3035,3 +3035,18 @@ body.cp-criar-mode .cp-hero{display:none}
 .tr-note{color:#aab;font-size:.9rem;margin:.2rem 0}.tr-sent{font-weight:700;color:#e8b04a}
 .dkd-champ-ban b{color:#ff9aa3}
 @media(max-width:760px){.cp-two{grid-template-columns:1fr}.tr-ban{grid-template-columns:1fr}.cp-bars li{grid-template-columns:28px minmax(0,1fr) 70px 40px}}
+
+/* Deck campeão (opção A): faixa dourada + banidas */
+.dkd-champ-strip{border:2px solid #f0b24a;border-radius:16px;background:linear-gradient(135deg,rgba(240,178,74,.16),rgba(0,0,0,.25));padding:1rem 1.1rem;margin:0 0 1rem}
+.dkd-champ-strip .dkd-champ-in{flex-wrap:wrap}.dkd-champ-txt{flex:1;min-width:210px}
+.dkd-champ-tag{display:inline-block;font:700 .72rem var(--body);letter-spacing:.06em;text-transform:uppercase;border:1.5px solid #f0b24a;color:#f0b24a;border-radius:99px;padding:.15rem .65rem;margin-bottom:.35rem}
+.dkd-champ-strip .dkd-champ-t{font-size:1.2rem}
+.dkd-champ-go{white-space:nowrap}
+.dkd-ban{border-color:#d63d4a!important}
+.dkd-ban-l{list-style:none;margin:.6rem 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem}
+.dkd-ban-l li{position:relative;text-align:center;font-size:.78rem}
+.dkd-ban-l img{width:100%;height:auto;border-radius:8px;border:2px solid #d63d4a;filter:grayscale(.7) brightness(.8)}
+.dkd-ban-l li:after{content:'✕';position:absolute;top:2px;right:6px;color:#ff6b78;font-weight:900;font-size:1.25rem;text-shadow:0 0 4px #000}
+.dkd-ban-l span{display:block;margin-top:.25rem;color:#ff9aa3}
+.dkd-ban-d{display:none}
+@media(min-width:901px){.dkd-ban-m{display:none}.dkd-ban-d{display:block}}

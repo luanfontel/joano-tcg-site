@@ -279,9 +279,19 @@
   }
   function champBoxHtml(d) {
     var c = d.campeao; if (!c) return '';
-    return '<section class="dkd-box dkd-champ-box"><h3 class="dkd-lab">🏆 ' + (d.id === latestChamp ? 'Último campeão' : 'Campeão') + '</h3><div class="dkd-champ-in">' +
+    return '<section class="dkd-champ-strip"><div class="dkd-champ-in">' +
       (c.foto ? '<img src="' + esc(c.foto) + '" alt="Foto de ' + esc(c.vencedor || 'campeão') + '" width="96" height="96">' : '<i class="dkd-champ-ph">🏆</i>') +
-      '<div><p class="dkd-champ-t"><b>' + esc(c.vencedor || d.autor.nome) + '</b> venceu <b>' + esc(c.torneio) + '</b></p><p class="dkd-champ-s">📍 ' + esc(c.local) + (c.data ? ' · ' + fmtDate(c.data + 'T12:00:00') : '') + '</p>' + (c.organizador ? '<p class="dkd-champ-s">👤 Organizador: ' + esc(c.organizador) + (c.oficial ? ' · torneio oficial' : '') + '</p>' : '') + ((c.banidas && c.banidas.length) ? '<p class="dkd-champ-s dkd-champ-ban">🚫 Cartas banidas neste torneio: <b>' + c.banidas.map(esc).join('</b>, <b>') + '</b></p>' : '') + '<p class="dkd-champ-s" id="dkd-champ-mine" hidden>✔ Este título está creditado à sua conta.</p></div></div></section>';
+      '<div class="dkd-champ-txt"><span class="dkd-champ-tag">🏆 ' + (d.id === latestChamp ? 'Último campeão' : 'Campeão') + (c.oficial ? ' · torneio oficial' : '') + '</span>' +
+      '<p class="dkd-champ-t"><b>' + esc(c.vencedor || d.autor.nome) + '</b> venceu <b>' + esc(c.torneio) + '</b></p>' +
+      '<p class="dkd-champ-s">📍 ' + esc(c.local) + (c.data ? ' · ' + fmtDate(c.data + 'T12:00:00') : '') + (c.organizador ? ' · 👤 Organizador: ' + esc(c.organizador) : '') + '</p>' +
+      '<p class="dkd-champ-s" id="dkd-champ-mine" hidden>✔ Este título está creditado à sua conta.</p></div>' +
+      '<a class="btn btn-ghost btn-sm dkd-champ-go" href="competitivo.html">Ver torneio →</a></div></section>';
+  }
+  function banBoxHtml(d, cls) {
+    var c = d.campeao; if (!c || !c.banidas || !c.banidas.length) return '';
+    var by = {}; (window.CARDS || []).forEach(function (x) { if (x.nome && !by[x.nome]) by[x.nome] = x; });
+    return '<section class="dkd-box dkd-ban ' + cls + '"><h3 class="dkd-lab">🚫 Cartas banidas neste torneio</h3><p class="dkd-side-note">Não podiam ser usadas por ninguém neste torneio.</p><ul class="dkd-ban-l">' +
+      c.banidas.map(function (n) { var k = by[n]; return '<li>' + (k ? '<img src="assets/cards/' + esc(k.arquivo) + '-256.webp" alt="" loading="lazy" width="80" height="128">' : '') + '<span>' + esc(n) + '</span></li>'; }).join('') + '</ul></section>';
   }
   function markChampMine(d) {
     var c = d.campeao, u = user(); if (!c || !c.emailHash || !u || !u.email || !Store.hashEmail) return;
@@ -351,6 +361,7 @@
 
     return '<div class="dkd-wrap">' +
       '<div class="dkd-top">' + '<nav class="dkd-crumb" aria-label="Você está em"><a href="decks.html" data-dk-back>Decks</a><i>›</i><span>' + esc(d.nome) + '</span></nav>' + '<button type="button" class="dkd-reg" data-dk-reg>+ Registrar meu deck</button></div>' +
+      champBoxHtml(d) +
       '<header class="dkd-hero">' +
         (function () { var bg = deckBannerBg(d); var POS = { arena: 63, pixel: 30, cemiterio: 58, muro: 42, caverna: 45, castelo: 36, caravana: 70 }; return bg ? '<img class="dkd-cover dkd-cover-bg" style="object-position:50% ' + POS[bg] + '%" src="assets/bg/' + bg + '.jpg" alt="" decoding="async">' : '<img class="dkd-cover" src="assets/cards/' + esc(d.capa) + '.jpg" alt="" loading="lazy">'; })() +
         '<div class="dkd-hero-in"><div class="dkd-hero-l">' +
@@ -361,9 +372,9 @@
           heroStarsHtml(d) +
         '</div>' + deckBubblesHtml(d) + '</div>' +
       '</header>' +
-      '<section class="dkd-box dkd-cbox" id="dkd-cbox" hidden></section>' + champBoxHtml(d) +
+      '<section class="dkd-box dkd-cbox" id="dkd-cbox" hidden></section>' +
       '<div class="dkd-actions"><a class="btn btn-ghost btn-sm" href="decks.html" data-dk-back>← Todos os decks</a><button type="button" class="btn btn-ghost btn-sm" id="dkd-copy">Copiar lista</button><span class="meta" id="dkd-msg" role="status"></span></div>' +
-      '<div class="dkd-cols"><main class="dkd-main">' + deckConexoesHtml(d) +
+      banBoxHtml(d, 'dkd-ban-m') + '<div class="dkd-cols"><main class="dkd-main">' + deckConexoesHtml(d) +
         '<section class="dkd-box dkd-strat-m"><h3 class="dkd-lab">Estratégia do autor</h3><p>' + esc(d.estrategia) + '</p>' + (d.resultados ? '<p class="dkd-results"><b>Resultados recentes:</b> ' + esc(d.resultados) + '</p>' : '') + '</section>' +
         '<section class="dkd-box dkd-rate" id="dkd-rate-block"><h3 class="dkd-lab">Avaliações da comunidade</h3>' +
           '<div class="dkd-rate-grid"><div class="dkd-avg"><div class="dkd-avg-num">' + (d.notaMedia != null ? fmtNota(d.notaMedia) : '—') + '</div><div>' + mediaTxt + '</div></div>' +
@@ -372,6 +383,7 @@
         '</section>' +
         '<section class="dkd-box"><h3 class="dkd-lab">Lista de cartas <small>(' + d.totalCartas + ' cartas)</small></h3>' + cardsHtml + '</section>' +
       '</main><aside class="dkd-side">' +
+        banBoxHtml(d, 'dkd-ban-d') +
         '<section class="dkd-box dkd-strat-d"><h3 class="dkd-lab">Estratégia do autor</h3><p>' + esc(d.estrategia) + '</p>' + (d.resultados ? '<p class="dkd-results"><b>Resultados recentes:</b> ' + esc(d.resultados) + '</p>' : '') + '</section>' +
         '<section class="dkd-box"><h3 class="dkd-lab">Como funciona</h3><p class="dkd-side-note">1 avaliação por usuário logado por deck. Você pode alterar a sua nota depois. O autor não pode avaliar o próprio deck.</p></section>' +
       '</aside></div></div>';

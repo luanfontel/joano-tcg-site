@@ -505,7 +505,7 @@ def critical_css(fname, body_text=''):
         import re as _re
         _js = open(S + '/js/torneio.js').read()
         tokens.update(_re.findall(r"tr-[a-z0-9-]+", _js))
-        tokens.update('dk-hero-row dk-hero-btns dk-cta3 dk-champ-banner dk-champ dk-champ-b dkd-champ-box dkd-champ-in dkd-champ-ph dkd-champ-t dkd-champ-s tr-champ dk-tor-btn dk-torneio-mode win bye skip first done cur on andamento finalizado setup bad'.split())
+        tokens.update('dkd-champ-strip dkd-champ-txt dkd-champ-tag dkd-champ-go dkd-ban dkd-ban-l dkd-ban-m dkd-ban-d dk-hero-row dk-hero-btns dk-cta3 dk-champ-banner dk-champ dk-champ-b dkd-champ-box dkd-champ-in dkd-champ-ph dkd-champ-t dkd-champ-s tr-champ dk-tor-btn dk-torneio-mode win bye skip first done cur on andamento finalizado setup bad'.split())
     sel = _select_css_blocks(_css_blocks(), tokens)
     return _minify_css(sel)
 
