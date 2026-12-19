@@ -100,10 +100,12 @@ window.avatarJogador = function (nome) { var f = window.fotoJogador(nome); retur
 window.bansHtml = function (names, faceOf) {
   var by = {}; (window.CARDS || []).forEach(function (x) { if (x.nome && !by[x.nome]) by[x.nome] = x; });
   function e(t) { return String(t).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  var ALIAS = {'Torre de Alfitar': 'Torre de Ophitar'};
   return '<ul class="bn-l" aria-label="Cartas banidas">' + (names || []).map(function (n) {
+    n = ALIAS[n] || n;
     var k = by[n], f = k && faceOf ? faceOf(k.arquivo) : [50, 20];
     return '<li class="bn" title="' + e(n) + ' (banida)"><span class="bn-c">' +
-      (k ? '<i class="bn-f" style="--fx:' + f[0] + ';--fy:' + f[1] + '"><img src="assets/cards/' + e(k.arquivo) + '-256.webp" alt="' + e(n) + '" loading="lazy" width="256" height="456"></i>' : '<i class="bn-f bn-ph">' + e(String(n).charAt(0)) + '</i>') +
+      (k ? '<i class="bn-f' + (/^arena-/.test(k.arquivo) ? ' bn-arena' : '') + '" style="--fx:' + f[0] + ';--fy:' + f[1] + '"><img src="assets/cards/' + e(k.arquivo) + (/^arena-/.test(k.arquivo) ? '.jpg' : '-256.webp') + '" alt="' + e(n) + '" loading="lazy" width="256" height="456"></i>' : '<i class="bn-f bn-ph">' + e(String(n).charAt(0)) + '</i>') +
       '<em class="bn-x" aria-label="banida">✕</em></span><small>' + e(n) + '</small></li>';
   }).join('') + '</ul>';
 };

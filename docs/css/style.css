@@ -3135,3 +3135,5 @@ body.cp-criar-mode .cp-hero{display:none}
 
 .foot-rev{display:inline-block;margin-top:.6rem;padding:.45rem 1.1rem;border-radius:999px;background:var(--red);color:#fff;font-weight:700;letter-spacing:.04em}
 .foot-rev:hover{background:var(--red-d)}
+
+.bn-f.bn-arena img{width:100%!important;height:100%!important;object-fit:cover;object-position:50% 50%;transform:none!important}
