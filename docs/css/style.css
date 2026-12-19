@@ -3162,3 +3162,10 @@ body.cp-criar-mode .cp-hero{display:none}
 .livros-sub{margin:1.6rem 0 0;font-size:1.4rem}
 .livros-grid .livro>img{aspect-ratio:4/3}
 @media(max-width:900px){.livro-hero{grid-template-columns:1fr;padding:1rem}.livros-grid{grid-template-columns:repeat(2,1fr)}}
+/* Banidas no mesmo padrão das cartas do deck: aro branco, cor normal, nome abaixo; só o ✕ vermelho indica o banimento */
+.bn{color:#fff}
+.bn-c{border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.45)}
+.bn-f img{filter:none}
+.bn-f.bn-arena img{filter:none!important}
+.bn-ph{color:#fff}
+.bn-x{width:22px;height:22px;font-size:.75rem;line-height:18px;right:-4px;bottom:-2px}
