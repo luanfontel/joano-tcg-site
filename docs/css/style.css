@@ -3254,3 +3254,38 @@ a.cp-pin{text-decoration:none;transition:transform .15s,box-shadow .15s}a.cp-pin
   .cp-t.cp-win .cp-banbox{flex:1 1 100%}
 }
 @media(max-width:1279px){.cp-banbox{position:relative!important;top:auto!important;right:auto!important;margin-top:1.4rem}}
+
+/* ===== Banner do campeão no desktop: prancheta 2000×541 escalada (mesma proporção do desenho aprovado) ===== */
+.cp-abw{position:relative;width:100%}
+@media(min-width:901px){
+  .cp-abw .cp-t.cp-win{position:absolute!important;left:0;top:0;display:block!important;width:2000px;height:541px;margin:0!important;padding:0!important;border-radius:34px;transform-origin:0 0;border-width:4px;
+    box-shadow:inset 0 0 0 7px #1b0a10,inset 0 0 0 10px #b98c3a!important;overflow:visible}
+  .cp-abw .cp-win>.cp-dm.fr{width:22px;height:22px}
+  .cp-abw .cp-win>.cp-dm.fr.n{left:calc(50% - 11px);top:-14px}.cp-abw .cp-win>.cp-dm.fr.s{left:calc(50% - 11px);bottom:-14px}.cp-abw .cp-win>.cp-dm.fr.w{top:calc(50% - 11px);left:-14px}.cp-abw .cp-win>.cp-dm.fr.e{top:calc(50% - 11px);right:-14px}
+  .cp-abw .cp-champ{position:absolute;left:62px;top:56px;width:350px;text-align:center}
+  .cp-abw .cp-ring{width:326px;height:326px;padding:38px}
+  .cp-abw .cp-ring .cp-dm{width:30px;height:30px}.cp-abw .cp-ring .n{left:calc(50% - 15px);top:-20px}.cp-abw .cp-ring .s{left:calc(50% - 15px);bottom:-20px}.cp-abw .cp-ring .w{top:calc(50% - 15px);left:-20px}.cp-abw .cp-ring .e{top:calc(50% - 15px);right:-20px}
+  .cp-abw .cp-cl{margin:20px 0 0;font-size:29px}.cp-abw .cp-champ b{font-size:34px;margin-top:6px}
+  .cp-abw .cp-tmain{position:absolute;left:436px;top:0;width:1540px;height:100%;padding:0}
+  .cp-abw .cp-th{position:absolute;left:0;top:56px;gap:0 36px;flex-wrap:nowrap}
+  .cp-abw .cp-tn{font-size:56px;line-height:1.1;white-space:nowrap}
+  .cp-abw .cp-org{font-size:21px;padding:6px 26px 6px 6px;gap:12px}.cp-abw .cp-org img{width:38px;height:38px}
+  .cp-abw .cp-meta{position:absolute;left:0;top:152px;margin:0;gap:0 32px;max-width:none!important;flex-wrap:nowrap;font-size:27px}
+  .cp-abw .cp-pin{width:60px;height:60px;font-size:30px;border-width:3px}
+  .cp-abw .cp-igl{gap:12px;font-size:27px}.cp-abw .cp-igl svg{width:36px;height:36px}
+  .cp-abw .cp-mi{font-size:27px;gap:12px}.cp-abw .cp-dt{font-size:27px}
+  .cp-abw .cp-lab{position:absolute;left:0;top:236px;margin:0;font-size:22px;letter-spacing:.2em;white-space:nowrap}
+  .cp-abw .cp-us{position:absolute;left:0;top:272px;margin:0;padding:0;gap:0;flex-wrap:nowrap!important;overflow:visible!important;width:1540px}
+  .cp-abw .cp-us li{width:112.7px;font-size:15px;line-height:1.35;flex:0 0 auto}
+  .cp-abw .cp-uc{width:86px;height:86px;border-width:3px;margin:0 auto 14px}
+  .cp-abw .cp-qt{left:60px;top:58px;min-width:42px;height:32px;font-size:21px;line-height:26px;border-width:3px;padding:0 6px}
+  .cp-abw .cp-deckbtn{position:absolute;left:0;top:418px;margin:0!important}
+  .cp-abw .cp-deckbtn .btn{display:inline-block;height:62px;line-height:62px;padding:0 52px;font-size:25px;letter-spacing:.12em}
+  .cp-abw .cp-banbox{position:absolute!important;left:1211px;top:78px;right:auto!important;width:709px;height:149px;max-width:none!important;margin:0!important;padding:0;border-width:3px;border-radius:24px}
+  .cp-abw .cp-banlab{top:-18px;left:24px;font-size:20px;padding:5px 22px;border-radius:10px}
+  .cp-abw .cp-banbox .bn-l{margin:0;padding:18px 0 0;gap:0;justify-content:space-around;flex-wrap:nowrap}
+  .cp-abw .cp-banbox .bn{width:111px;font-size:14px}.cp-abw .cp-banbox .bn-c{width:80px;height:80px;border-width:3px}
+  .cp-abw .cp-banbox .bn-x{width:28px;height:28px;font-size:14px;line-height:22px;right:-6px;bottom:-4px;border-width:2px}
+  .cp-abw .cp-banbox .bn small{font-size:15px;margin-top:8px}
+}
+@media(min-width:901px){.cp-abw .cp-tn{font-size:51px!important}.cp-abw .cp-th{gap:0 30px!important}}

@@ -100,7 +100,19 @@
     else if (S.tab === 'cartas') h += pCards(st, 15);
     else if (S.tab === 'aprov' && adm) h += box('Aprovações pendentes', 'Só administradores veem esta aba. Confira e aprove para entrar no ranking.', S.others.length ? S.others.map(function (t) { return tItem(t, true); }).join('') : '<p class="cp-empty">Nada pendente.</p>');
     root.innerHTML = h;
+    fit();
   }
+  /* Banner do campeão desenhado numa prancheta fixa de 2000×541 e escalado para a largura da tela (desktop) */
+  function fit() {
+    var on = window.innerWidth > 900;
+    Array.prototype.forEach.call(document.querySelectorAll('.cp-win'), function (a) {
+      var w = a.parentNode;
+      if (!w.classList.contains('cp-abw')) { w = document.createElement('div'); w.className = 'cp-abw'; a.parentNode.insertBefore(w, a); w.appendChild(a); }
+      if (on) { var k = w.clientWidth / 2000; a.style.transform = 'scale(' + k + ')'; w.style.height = Math.round(541 * k) + 'px'; }
+      else { a.style.transform = ''; w.style.height = ''; }
+    });
+  }
+  window.addEventListener('resize', fit);
   function load() {
     var C = window.JoanoComp; if (!C || !C.enabled()) { S.err = 'Rankings indisponíveis neste ambiente.'; view(); return; }
     C.listApproved().then(function (l) { S.ok = l || []; S.err = ''; }).catch(function (e) { S.err = e.message || String(e); })
