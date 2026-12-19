@@ -3065,3 +3065,73 @@ body.cp-criar-mode .cp-hero{display:none}
 .bn-ph{display:grid!important;place-items:center;font:800 1.5rem var(--body);color:#ff9aa3}
 .bn-x{position:absolute;right:-6px;bottom:-4px;width:24px;height:24px;border-radius:50%;background:#d93a4a;color:#fff;font:800 .8rem/20px var(--body);text-align:center;font-style:normal;border:2px solid #07070b}
 .bn small{display:block;margin-top:.3rem;line-height:1.15}
+
+/* Banner do campeão (slide da home) */
+.hs-win{display:grid!important;grid-template-columns:1fr auto;align-items:center;gap:1.2rem;padding:1.4rem clamp(1.2rem,3.5vw,3.4rem)!important;overflow:hidden}
+.hs-wbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;filter:brightness(.42) saturate(.85);z-index:0}
+.hs-win:before{content:'';position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,#07070bcc,#07070b55 70%,#07070b88)}
+.hs-wtxt,.hs-wph{position:relative;z-index:2}
+.hs-whead{display:flex;align-items:center;gap:1rem}
+.hs-whead img{width:clamp(110px,11vw,200px);height:auto}
+.hs-whead span{font:700 clamp(.8rem,1.5vw,1.6rem)/1.15 var(--body);letter-spacing:.24em;color:#f5c542;border-left:3px solid var(--red);padding-left:1rem}
+.hs-wname{font:400 clamp(3rem,7.4vw,9rem)/.95 var(--display);margin:.5rem 0 0;text-shadow:0 5px 24px #000;letter-spacing:.02em}
+.hs-wsub{font:700 clamp(1.1rem,2.1vw,2.4rem)/1.2 var(--body);color:#f5c542;margin:.3rem 0 1rem}
+.hs-wcta{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.hs-wfaces{list-style:none;display:flex;gap:.6rem;margin:0;padding:0}
+.hs-wfaces li{width:clamp(44px,4.6vw,70px);aspect-ratio:1;border-radius:50%;overflow:hidden;border:3px solid #fff;background:#111;box-shadow:0 5px 16px #000}
+.hs-wfaces img{width:100%;height:100%;object-fit:cover;object-position:50% 0;transform:scale(2.2);transform-origin:50% 14%}
+.hs-wph{position:relative;padding-bottom:3rem}
+.hs-wfoto{width:clamp(200px,24vw,400px);aspect-ratio:1;border-radius:50%;object-fit:cover;border:7px solid #f5c542;box-shadow:0 0 0 10px #f5c54233,0 18px 50px #000}
+.hs-wbubs{position:absolute;left:50%;bottom:0;transform:translateX(-50%);display:flex;gap:.6rem;margin-top:0}
+.hs-wbubs i{width:clamp(56px,6vw,100px);aspect-ratio:1;border-radius:50%;border:4px solid #fff;display:grid;place-items:center;overflow:hidden;background:#000;box-shadow:0 6px 20px #000;font-style:normal}
+.hs-wbubs i img{width:100%;height:100%;object-fit:cover}
+.hs-wtr{background:linear-gradient(135deg,#f5c542,#c78a14)!important;font-size:clamp(1.8rem,3.4vw,3.4rem)}
+@media (max-width:900px){
+  .hs-win{grid-template-columns:1fr!important;grid-template-rows:auto auto;justify-items:center;text-align:center;padding:1.2rem 1rem 2.6rem!important;align-content:start;gap:.4rem}
+  .hs-wtxt{display:contents}
+  .hs-whead{order:1;justify-content:center}.hs-wph{order:2;padding-bottom:3.4rem}
+  .hs-wname{order:3;font-size:clamp(3rem,15vw,5rem)}.hs-wsub{order:4;margin:.2rem 0 .8rem}.hs-wcta{order:5;justify-content:center}
+  .hs-wfaces{display:none}.hs-wfoto{width:min(62vw,300px)}
+  .hs-win:before{background:linear-gradient(180deg,#07070bb0,#07070b66)}
+}
+.hs-wfoto{height:auto!important}.hs-wbubs i img{height:100%}
+.hs-wname{font-size:clamp(2.6rem,5vw,6.4rem)}
+@media (max-width:900px){.hs-wname{font-size:clamp(3rem,15vw,5rem)}}
+@media (min-width:901px){.hs-wfoto{width:clamp(170px,17vw,330px)}.hs-wfaces li{width:clamp(36px,3.4vw,60px)}.hs-wbubs i{width:clamp(48px,4.6vw,84px)}}
+/* Banner do campeão: celular/tablet (slider fixo de 340px) — foto à esquerda, texto à direita */
+@media (max-width:900px){
+  .main-slider .hs-slide.hs-win.on{display:grid!important;grid-template-columns:auto 1fr;align-items:center;justify-items:start;text-align:left;gap:.8rem;padding:.8rem .9rem!important;align-content:center}
+  .main-slider .hs-win .hs-wtxt{display:block;order:2}
+  .main-slider .hs-win .hs-wph{order:1;padding-bottom:1.6rem}
+  .hs-win .hs-wfoto{width:min(36vw,170px)!important;border-width:4px}
+  .hs-win .hs-wbubs{gap:.3rem}.hs-win .hs-wbubs i{width:40px!important;border-width:3px}.hs-wtr{font-size:1.3rem!important}
+  .hs-win .hs-whead{justify-content:flex-start;gap:.6rem}.hs-win .hs-whead img{width:74px}
+  .hs-win .hs-whead span{font-size:.62rem;padding-left:.5rem;letter-spacing:.14em}
+  .hs-win .hs-wname{order:0;font-size:clamp(2rem,10vw,3.2rem)!important;margin:.3rem 0 0;line-height:.9}
+  .hs-win .hs-wsub{font-size:.95rem;margin:.3rem 0 .6rem}
+  .hs-win .hs-wcta{justify-content:flex-start}.hs-win .hs-wcta .btn{padding:.5rem .8rem;font-size:.9rem;white-space:nowrap}
+  .main-slider .hs-win .hs-wfaces{display:none}
+  .hs-dots{right:50%;transform:translateX(50%)}
+}
+@media (max-width:900px){
+  .main-slider .hs-slide.hs-win.on{grid-template-columns:auto 1fr!important;padding:.8rem .9rem 2.2rem!important}
+  .main-slider .hs-win .hs-wph{order:1!important}.main-slider .hs-win .hs-wtxt{order:2!important}
+  .hs-win .hs-wname{order:0!important}
+}
+/* Banner do campeão: desktop compacto (cabe na altura do slider) */
+@media (min-width:901px){
+  .main-slider .hs-slide.hs-win{padding:.9rem 1.6rem!important;gap:1rem}
+  .hs-win .hs-whead img{width:clamp(84px,7.5vw,130px)}
+  .hs-win .hs-whead span{font-size:clamp(.62rem,.95vw,1rem);letter-spacing:.2em}
+  .hs-win .hs-wname{font-size:clamp(2.2rem,3.9vw,4.6rem);margin:.35rem 0 0;line-height:.9}
+  .hs-win .hs-wsub{font-size:clamp(.95rem,1.45vw,1.6rem);margin:.25rem 0 .6rem}
+  .hs-win .hs-wcta{flex-wrap:nowrap}.hs-win .hs-wcta .btn{padding:.55rem 1rem;font-size:clamp(.85rem,1.05vw,1.15rem);white-space:nowrap}
+  .hs-win .hs-wfaces li{width:clamp(34px,3vw,48px);border-width:2px}
+  .hs-win .hs-wph{padding-bottom:0}
+  .hs-win .hs-wfoto{width:clamp(150px,14vw,250px);border-width:5px}
+  .hs-win .hs-wbubs{bottom:-14px}.hs-win .hs-wbubs i{width:clamp(38px,3.6vw,58px)!important;border-width:3px}
+  .hs-wtr{font-size:clamp(1.3rem,2vw,2.2rem)!important}
+}
+
+.foot-rev{display:inline-block;margin-top:.6rem;padding:.45rem 1.1rem;border-radius:999px;background:var(--red);color:#fff;font-weight:700;letter-spacing:.04em}
+.foot-rev:hover{background:var(--red-d)}

@@ -327,9 +327,8 @@ NAV = [('expansao.html', 'Expansões', None),
        ('decks.html', 'Decks', None),
        ('competitivo.html', 'Competitivo', None),
        ('como-jogar.html', 'Como jogar', None),
-       ('loja.html', 'Loja', None),
        ('onde-jogar.html', 'Onde jogar', None),
-       ('representante.html', 'Revenda na sua loja', None)]
+       ('loja.html', 'Compre Joano', None)]
 
 # Botão externo "JOGAR ONLINE" (mesmo ícone de dado da tabbar, em SVG inline)
 PLAY_URL = 'https://joanotcg.tech'
@@ -518,14 +517,14 @@ def page(fname, title, body, desc, extra_head='', jsonld=None):
     for f, label, sub in NAV:
         cur = ' aria-current="page"' if f == fname else ''
         extra = f'<small>{sub}</small>' if sub else ''
-        cls = ' class="nav-special"' if sub else (' class="nav-cta"' if 'representante' in f else '')
+        cls = ' class="nav-special"' if sub else (' class="nav-cta"' if f == 'loja.html' else '')
         nav += f'<li{cls}><a href="{f}"{cur}><span>{label}</span>{extra}</a></li>'
-        if f == 'representante.html':
+        if f == 'loja.html':
             nav += f'<li class="nav-play"><a href="{PLAY_URL}" target="_blank" rel="noopener">{PLAY_INNER}</a></li>'
     foot_nav = ''
     for ff, ll, ss in [('index.html', 'Início', None)] + NAV + [('contador.html', 'Contador de pontos', None)]:
         foot_nav += f'<li><a href="{ff}">{ll}</a></li>'
-        if ff == 'representante.html':
+        if ff == 'loja.html':
             foot_nav += f'<li class="nav-play"><a href="{PLAY_URL}" target="_blank" rel="noopener">{PLAY_INNER}</a></li>'
     is_commerce = fname in ('loja.html', 'carrinho.html', 'checkout.html', 'entrar.html', 'conta.html', 'pedido.html')
     frete_script = f'<script src="js/frete.js?v={VER}" defer></script>\n' if fname in ('carrinho.html', 'checkout.html') else ''
@@ -675,6 +674,7 @@ def page(fname, title, body, desc, extra_head='', jsonld=None):
     <div>
       <a class="brand" href="index.html">{logo_tag}</a>
       <p class="serif">Um card game de duelos, valores e atributos.</p>
+      <a class="foot-rev" href="representante.html">Revenda na sua loja</a>
     </div>
     <ul>
       {foot_nav}
@@ -815,15 +815,15 @@ home = f'''
 <section class="home-top" aria-label="Destaques">
   <h1 class="sr-only">Joano TCG — card game brasileiro de duelos entre guerreiros</h1>
   <div class="hslider main-slider" data-interval="6000" aria-roledescription="carrossel">
-    <div class="hs-slide on">
-      <img class="hs-art" src="assets/arte/viola.webp" alt="" aria-hidden="true" width="532" height="632" fetchpriority="high" decoding="async"><div class="hs-shade"></div>
-      <div class="hs-copy">
-        <p class="badge static">🏆 Campeão · torneio oficial</p>
-        <h2 class="hs-title">JOÃO GABRIEL<br><em>VENCEU</em> NA HIT LEGENDS</h2>
-        <p class="serif">Torneio oficial · 18/12/2026</p>
-        <div class="cta-row"><a class="btn btn-red" href="decks.html">Ver o deck campeão</a><a class="btn btn-ghost" href="competitivo.html">Ranking</a></div>
+    <div class="hs-slide on hs-win">
+      <img class="hs-wbg" src="assets/arte/campeao-fundo.jpg" alt="" aria-hidden="true" width="800" height="1135" fetchpriority="high" decoding="async">
+      <div class="hs-wtxt">
+        <div class="hs-whead"><img src="assets/logo-joano-240.webp" alt="Joano" width="150" height="52"><span>CAMPEÃO<br>TORNEIO OFICIAL</span></div>
+        <h2 class="hs-wname">JOÃO GABRIEL</h2>
+        <p class="hs-wsub">Torneio Hit Legends · 18/12/2026</p>
+        <div class="hs-wcta"><a class="btn btn-red" href="decks.html#deck=2c38f148-4174-40fc-b20c-8424d5828491">Ver o deck campeão</a><ul class="hs-wfaces" aria-label="Cartas do deck campeão"><li><img src="assets/cards/carta-faella-v2-256.webp" alt="Faella" width="86" height="153" loading="lazy"></li><li><img src="assets/cards/carta-varez-v2-256.webp" alt="Varez" width="86" height="153" loading="lazy"></li><li><img src="assets/cards/mirian-carta-v2-256.webp" alt="Mirian" width="86" height="153" loading="lazy"></li><li><img src="assets/cards/carta-emma-v2-256.webp" alt="Emma" width="86" height="153" loading="lazy"></li><li><img src="assets/cards/carta-cici-v2-256.webp" alt="Cici" width="86" height="153" loading="lazy"></li></ul></div>
       </div>
-      <div class="hs-champ"><img src="assets/jogadores/joao-gabriel.jpg" alt="João Gabriel, campeão do Torneio Hit Legends" width="192" height="192"></div>
+      <div class="hs-wph"><img class="hs-wfoto" src="assets/jogadores/joao-gabriel.jpg" alt="João Gabriel, campeão do Torneio Hit Legends" width="420" height="420"><div class="hs-wbubs"><i><img src="assets/lojas/hitlegendsbelem.webp" alt="Hit Legends TCG" width="150" height="150"></i><i class="hs-wtr" aria-label="Troféu">🏆</i></div></div>
     </div>
     <div class="hs-slide">
       <img class="hs-art" src="assets/arte/grande-cristal.webp" alt="" aria-hidden="true" width="532" height="632" fetchpriority="high" decoding="async"><div class="hs-shade"></div>
