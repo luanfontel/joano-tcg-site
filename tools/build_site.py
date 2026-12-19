@@ -1888,7 +1888,7 @@ rep = f'''
   {sec_head('Joano em números', 'Um jogo que cresce com a comunidade')}
   <ul class="num-grid">
     <li class="num"><b>12+</b><span>idade indicativa</span></li>
-    <li class="num"><b>115</b><span>cartas ilustradas</span></li>
+    <li class="num"><b>121</b><span>cartas ilustradas</span></li>
     <li class="num"><b>5</b><span>expansões lançadas</span></li>
     <li class="num"><b>6</b><span>lojas em Belém que acreditam no Joano</span></li>
     <li class="num hot"><b>Toda semana</b><span>uma comunidade jogando, com campeonatos nas lojas</span></li>
@@ -2268,7 +2268,7 @@ for _fn in sorted(os.listdir(S + '/js')):
         _hver.update(_read_bytes(S + '/js/' + _fn))
 VER = _hver.hexdigest()[:8]
 
-# ---------- T12: 115 páginas estáticas de cartas
+# ---------- T12: 121 páginas estáticas de cartas
 def card_desc(c):
     txt = ' '.join(x for x in [str(c.get('habilidade') or '').strip(), str(c.get('efeito') or '').strip()] if x)
     txt = re.sub(r'\s+', ' ', txt).strip()
