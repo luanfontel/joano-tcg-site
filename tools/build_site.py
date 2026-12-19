@@ -1854,7 +1854,6 @@ onde = f'''
   <p class="meta map-note onde-mapa-nota">Clique numa loja da lista abaixo para vê-la no mapa. A posição da Supra Cards (Marambaia) é aproximada.</p>
 </section>
 <section class="section" id="lojas-onde">
-  {sec_head('Lojas com Joano', 'Onde jogar em Belém')}
   <div class="store-side map-store-side"><ul class="store-list">{st_html}</ul><div class="store-detail" id="sl-detail" aria-live="polite"></div></div>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
