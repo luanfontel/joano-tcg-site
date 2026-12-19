@@ -290,8 +290,7 @@
   function banBoxHtml(d, cls) {
     var c = d.campeao; if (!c || !c.banidas || !c.banidas.length) return '';
     var by = {}; (window.CARDS || []).forEach(function (x) { if (x.nome && !by[x.nome]) by[x.nome] = x; });
-    return '<section class="dkd-box dkd-ban ' + cls + '"><h3 class="dkd-lab">🚫 Cartas banidas neste torneio</h3><p class="dkd-side-note">Não podiam ser usadas por ninguém neste torneio.</p><ul class="dkd-ban-l">' +
-      c.banidas.map(function (n) { var k = by[n]; return '<li>' + (k ? '<img src="assets/cards/' + esc(k.arquivo) + '-256.webp" alt="" loading="lazy" width="80" height="128">' : '') + '<span>' + esc(n) + '</span></li>'; }).join('') + '</ul></section>';
+    return '<section class="dkd-box dkd-ban ' + cls + '"><h3 class="dkd-lab">🚫 Cartas banidas neste torneio</h3><p class="dkd-side-note">Não podiam ser usadas por ninguém neste torneio.</p>' + bansHtml(c.banidas, function (f) { return FACE[f] || [50, 20]; }) + '</section>';
   }
   function markChampMine(d) {
     var c = d.campeao, u = user(); if (!c || !c.emailHash || !u || !u.email || !Store.hashEmail) return;

@@ -95,3 +95,15 @@ window.TURNSTILE_SITEKEY = '0x4AAAAAAG2iNmDXNsoMWqRh';
 window.JOGADOR_FOTOS = { 'joão gabriel': 'assets/jogadores/joao-gabriel.jpg', 'joao gabriel': 'assets/jogadores/joao-gabriel.jpg' };
 window.fotoJogador = function (nome) { return window.JOGADOR_FOTOS[String(nome || '').trim().toLowerCase()] || ''; };
 window.avatarJogador = function (nome) { var f = window.fotoJogador(nome); return f ? '<img class="cp-av" src="' + f + '" alt="" width="24" height="24" loading="lazy"> ' : ''; };
+
+/* Cartas banidas: bolinhas redondas com o rosto da carta e um ✕ vermelho (igual às bolinhas dos decks). */
+window.bansHtml = function (names, faceOf) {
+  var by = {}; (window.CARDS || []).forEach(function (x) { if (x.nome && !by[x.nome]) by[x.nome] = x; });
+  function e(t) { return String(t).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  return '<ul class="bn-l" aria-label="Cartas banidas">' + (names || []).map(function (n) {
+    var k = by[n], f = k && faceOf ? faceOf(k.arquivo) : [50, 20];
+    return '<li class="bn" title="' + e(n) + ' (banida)"><span class="bn-c">' +
+      (k ? '<i class="bn-f" style="--fx:' + f[0] + ';--fy:' + f[1] + '"><img src="assets/cards/' + e(k.arquivo) + '-256.webp" alt="' + e(n) + '" loading="lazy" width="256" height="456"></i>' : '<i class="bn-f bn-ph">' + e(String(n).charAt(0)) + '</i>') +
+      '<em class="bn-x" aria-label="banida">✕</em></span><small>' + e(n) + '</small></li>';
+  }).join('') + '</ul>';
+};

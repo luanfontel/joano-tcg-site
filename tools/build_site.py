@@ -505,7 +505,7 @@ def critical_css(fname, body_text=''):
         import re as _re
         _js = open(S + '/js/torneio.js').read()
         tokens.update(_re.findall(r"tr-[a-z0-9-]+", _js))
-        tokens.update('dkd-champ-strip dkd-champ-txt dkd-champ-tag dkd-champ-go dkd-ban dkd-ban-l dkd-ban-m dkd-ban-d dk-hero-row dk-hero-btns dk-cta3 dk-champ-banner dk-champ dk-champ-b dkd-champ-box dkd-champ-in dkd-champ-ph dkd-champ-t dkd-champ-s tr-champ dk-tor-btn dk-torneio-mode win bye skip first done cur on andamento finalizado setup bad'.split())
+        tokens.update('dkd-champ-strip dkd-champ-txt dkd-champ-tag dkd-champ-go dkd-ban dkd-ban-l dkd-ban-m dkd-ban-d bn bn-l bn-c bn-f bn-x bn-ph dk-hero-row dk-hero-btns dk-cta3 dk-champ-banner dk-champ dk-champ-b dkd-champ-box dkd-champ-in dkd-champ-ph dkd-champ-t dkd-champ-s tr-champ dk-tor-btn dk-torneio-mode win bye skip first done cur on andamento finalizado setup bad'.split())
     sel = _select_css_blocks(_css_blocks(), tokens)
     return _minify_css(sel)
 
@@ -816,6 +816,16 @@ home = f'''
   <h1 class="sr-only">Joano TCG — card game brasileiro de duelos entre guerreiros</h1>
   <div class="hslider main-slider" data-interval="6000" aria-roledescription="carrossel">
     <div class="hs-slide on">
+      <img class="hs-art" src="assets/arte/viola.webp" alt="" aria-hidden="true" width="532" height="632" fetchpriority="high" decoding="async"><div class="hs-shade"></div>
+      <div class="hs-copy">
+        <p class="badge static">🏆 Campeão · torneio oficial</p>
+        <h2 class="hs-title">JOÃO GABRIEL<br><em>VENCEU</em> NA HIT LEGENDS</h2>
+        <p class="serif">Torneio oficial · 18/12/2026</p>
+        <div class="cta-row"><a class="btn btn-red" href="decks.html">Ver o deck campeão</a><a class="btn btn-ghost" href="competitivo.html">Ranking</a></div>
+      </div>
+      <div class="hs-champ"><img src="assets/jogadores/joao-gabriel.jpg" alt="João Gabriel, campeão do Torneio Hit Legends" width="192" height="192"></div>
+    </div>
+    <div class="hs-slide">
       <img class="hs-art" src="assets/arte/grande-cristal.webp" alt="" aria-hidden="true" width="532" height="632" fetchpriority="high" decoding="async"><div class="hs-shade"></div>
       <div class="hs-copy">
         <p class="badge static">Expansão atual</p>
@@ -845,7 +855,7 @@ home = f'''
       </div>
       <div class="hs-prods">{card_picture('toon-ryzu-copia', '', lazy=True, sizes='(max-width: 900px) 38vw, 240px')}{card_picture('toon-joano-teste-copia', '', lazy=True, sizes='(max-width: 900px) 38vw, 240px')}</div>
     </div>
-    <div class="hs-dots" role="tablist" aria-label="Escolher slide"><button role="tab" class="on" aria-label="Slide 1"></button><button role="tab" aria-label="Slide 2"></button><button role="tab" aria-label="Slide 3"></button></div>
+    <div class="hs-dots" role="tablist" aria-label="Escolher slide"><button role="tab" class="on" aria-label="Slide 1"></button><button role="tab" aria-label="Slide 5"></button><button role="tab" aria-label="Slide 2"></button><button role="tab" aria-label="Slide 3"></button></div>
   </div>
   {side_html}
 </section>
