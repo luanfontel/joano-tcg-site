@@ -3050,3 +3050,6 @@ body.cp-criar-mode .cp-hero{display:none}
 .dkd-ban-l span{display:block;margin-top:.25rem;color:#ff9aa3}
 .dkd-ban-d{display:none}
 @media(min-width:901px){.dkd-ban-m{display:none}.dkd-ban-d{display:block}}
+
+.cp-av{width:24px;height:24px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:4px;border:1px solid rgba(255,255,255,.3)}
+.cp-ts .cp-av,.cp-t td .cp-av,.cp-rk .cp-av,td .cp-av{display:inline-block!important;max-width:24px}

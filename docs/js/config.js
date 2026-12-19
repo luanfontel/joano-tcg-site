@@ -90,3 +90,8 @@ window.JOANO_CONFIG = {
 };
 
 window.TURNSTILE_SITEKEY = '0x4AAAAAAG2iNmDXNsoMWqRh';
+
+/* Fotos de jogadores (campeões/organizadores) por nome, em minúsculas. */
+window.JOGADOR_FOTOS = { 'joão gabriel': 'assets/jogadores/joao-gabriel.jpg', 'joao gabriel': 'assets/jogadores/joao-gabriel.jpg' };
+window.fotoJogador = function (nome) { return window.JOGADOR_FOTOS[String(nome || '').trim().toLowerCase()] || ''; };
+window.avatarJogador = function (nome) { var f = window.fotoJogador(nome); return f ? '<img class="cp-av" src="' + f + '" alt="" width="24" height="24" loading="lazy"> ' : ''; };

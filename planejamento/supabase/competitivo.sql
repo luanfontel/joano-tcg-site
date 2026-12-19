@@ -12,7 +12,7 @@ create table if not exists public.torneios (
   jogadores int check (jogadores is null or jogadores between 2 and 1024),
   campeao_nome text not null check (char_length(campeao_nome) between 1 and 60),
   deck_id uuid references public.decks(id) on delete set null,
-  banidas text[] not null default '{}' check (cardinality(banidas) <= 5),
+  banidas text[] not null default '{}' check (cardinality(banidas) <= 10),
   status text not null default 'pendente' check (status in ('pendente','aprovado','recusado')),
   motivo text check (motivo is null or char_length(motivo) <= 300),
   criado_em timestamptz not null default now(),
@@ -40,3 +40,6 @@ grant update (status, motivo, aprovado_em) on table public.torneios to authentic
 
 -- Administrador que aprova torneios (mesmo e-mail de ADMIN_EMAILS em docs/js/config.js).
 insert into public.admins (email) values ('luancostademiranda@gmail.com') on conflict (email) do nothing;
+
+-- Visitantes (anon) precisam executar is_admin() para a policy de leitura funcionar; para eles ela retorna false.
+grant execute on function public.is_admin() to anon;

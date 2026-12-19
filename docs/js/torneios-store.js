@@ -39,7 +39,7 @@
           nome: clean(p.nome, 80), local_tipo: p.localTipo === 'evento' ? 'evento' : 'loja', local_nome: clean(p.localNome, 80),
           organizador: clean(p.organizador, 60), inicio: /^\d{4}-\d{2}-\d{2}/.test(p.inicio || '') ? String(p.inicio).slice(0, 10) : null,
           formato: clean(p.formato, 30) || null, jogadores: Math.max(2, Math.min(1024, +p.jogadores || 2)), campeao_nome: clean(p.campeao, 60),
-          deck_id: p.deckId || null, banidas: (p.banidas || []).map(function (b) { return clean(b, 60); }).filter(Boolean).slice(0, 5)
+          deck_id: p.deckId || null, banidas: (p.banidas || []).map(function (b) { return clean(b, 60); }).filter(Boolean).slice(0, 10)
         };
         return req('/torneios', { method: 'POST', body: body, headers: { Prefer: 'return=representation' } }, t).then(function (r) { return r && r[0]; });
       });

@@ -38,7 +38,7 @@
   }
   function box(t, sub, body) { return '<section class="cp-box"><h3>' + t + '</h3>' + (sub ? '<p class="cp-sub">' + sub + '</p>' : '') + body + '</section>'; }
 
-  function pPlayers(st, n) { return box('🏆 Ranking de jogadores', 'Quem mais venceu torneios oficiais', table(st.players.slice(0, n).map(function (p) { return [esc(p.nome), p.n]; }), 'Jogador')); }
+  function pPlayers(st, n) { return box('🏆 Ranking de jogadores', 'Quem mais venceu torneios oficiais', table(st.players.slice(0, n).map(function (p) { return [avatarJogador(p.nome) + esc(p.nome), p.n]; }), 'Jogador')); }
   function pDecks(st, n) { return box('🃏 Ranking de decks', 'Decks que mais venceram', table(st.decks.slice(0, n).map(function (d) { return ['<a href="decks.html#deck=' + esc(d.id) + '">' + esc(d.nome) + '</a>', d.n]; }), 'Deck')); }
   function pCards(st, n) {
     var tot = st.withDeck || 1;
@@ -47,8 +47,8 @@
   function tItem(t, admin) {
     var loc = (t.local_tipo === 'evento' ? '🎪 Evento: ' : '📍 ') + esc(t.local_nome);
     var st = t.status === 'aprovado' ? '<span class="cp-tag ok">Aprovado</span>' : t.status === 'recusado' ? '<span class="cp-tag bad">Recusado</span>' : '<span class="cp-tag wait">⏳ Aguardando aprovação</span>';
-    return '<article class="cp-t"><div class="cp-th"><b>' + esc(t.nome) + '</b>' + st + '</div><p class="cp-ts">' + loc + ' · 👤 ' + esc(t.organizador) + (t.inicio ? ' · ' + fmt(t.inicio) : '') + (t.jogadores ? ' · ' + t.jogadores + ' jogadores' : '') + '</p>' +
-      '<p class="cp-ts">🏆 Campeão: <b>' + esc(t.campeao_nome) + '</b>' + (t.deck ? ' · deck <a href="decks.html#deck=' + esc(t.deck.id) + '">' + esc(t.deck.nome) + '</a>' : '') + '</p>' +
+    return '<article class="cp-t"><div class="cp-th"><b>' + esc(t.nome) + '</b>' + st + '</div><p class="cp-ts">' + loc + ' · 👤 ' + avatarJogador(t.organizador) + esc(t.organizador) + (t.inicio ? ' · ' + fmt(t.inicio) : '') + (t.jogadores ? ' · ' + t.jogadores + ' jogadores' : '') + '</p>' +
+      '<p class="cp-ts">🏆 Campeão: ' + avatarJogador(t.campeao_nome) + '<b>' + esc(t.campeao_nome) + '</b>' + (t.deck ? ' · deck <a href="decks.html#deck=' + esc(t.deck.id) + '">' + esc(t.deck.nome) + '</a>' : '') + '</p>' +
       ((t.banidas || []).length ? '<p class="cp-ts cp-bans">🚫 Banidas: ' + t.banidas.map(function (b) { return '<span>' + esc(b) + '</span>'; }).join('') + '</p>' : '') +
       (t.status === 'recusado' && t.motivo ? '<p class="cp-ts">Motivo: ' + esc(t.motivo) + '</p>' : '') +
       (admin && t.status === 'pendente' ? '<p class="cp-act"><button class="btn btn-red btn-sm" data-cp="ap" data-id="' + esc(t.id) + '">Aprovar</button> <button class="btn btn-ghost btn-sm" data-cp="rec" data-id="' + esc(t.id) + '">Recusar</button></p>' : '') + '</article>';

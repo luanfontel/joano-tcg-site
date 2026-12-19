@@ -280,7 +280,7 @@
   function champBoxHtml(d) {
     var c = d.campeao; if (!c) return '';
     return '<section class="dkd-champ-strip"><div class="dkd-champ-in">' +
-      (c.foto ? '<img src="' + esc(c.foto) + '" alt="Foto de ' + esc(c.vencedor || 'campeão') + '" width="96" height="96">' : '<i class="dkd-champ-ph">🏆</i>') +
+      ((c.foto || fotoJogador(c.vencedor)) ? '<img src="' + esc(c.foto || fotoJogador(c.vencedor)) + '" alt="Foto de ' + esc(c.vencedor || 'campeão') + '" width="96" height="96">' : '<i class="dkd-champ-ph">🏆</i>') +
       '<div class="dkd-champ-txt"><span class="dkd-champ-tag">🏆 ' + (d.id === latestChamp ? 'Último campeão' : 'Campeão') + (c.oficial ? ' · torneio oficial' : '') + '</span>' +
       '<p class="dkd-champ-t"><b>' + esc(c.vencedor || d.autor.nome) + '</b> venceu <b>' + esc(c.torneio) + '</b></p>' +
       '<p class="dkd-champ-s">📍 ' + esc(c.local) + (c.data ? ' · ' + fmtDate(c.data + 'T12:00:00') : '') + (c.organizador ? ' · 👤 Organizador: ' + esc(c.organizador) : '') + '</p>' +
