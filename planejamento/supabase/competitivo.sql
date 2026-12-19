@@ -37,3 +37,6 @@ grant insert (nome, local_tipo, local_nome, organizador, inicio, formato, jogado
   on table public.torneios to authenticated;
 grant update (status, motivo, aprovado_em) on table public.torneios to authenticated;
 -- Só admins (tabela public.admins) conseguem aprovar ou recusar: a policy de update exige is_admin().
+
+-- Administrador que aprova torneios (mesmo e-mail de ADMIN_EMAILS em docs/js/config.js).
+insert into public.admins (email) values ('luancostademiranda@gmail.com') on conflict (email) do nothing;

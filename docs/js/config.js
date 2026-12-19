@@ -5,7 +5,7 @@ window.ORIGEM_CEP = '66085-005';
 
 /* ===== Decks da Comunidade ===== */
 /* Painel do Meta (decks-meta.html): somente estes e-mails (comparação em minúsculas). */
-window.ADMIN_EMAILS = ['admin@joano.com.br'];
+window.ADMIN_EMAILS = ['luancostademiranda@gmail.com'];
 /* Supabase (opcional): preencha os dois valores para ativar o adaptador REST de decks-store.js.
    Use SOMENTE a chave pública "anon" — nunca coloque service_role no frontend.
    Passo a passo em planejamento/supabase/README.md e schema em planejamento/supabase/schema.sql. */
