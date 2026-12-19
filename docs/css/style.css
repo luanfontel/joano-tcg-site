@@ -3169,3 +3169,74 @@ body.cp-criar-mode .cp-hero{display:none}
 .bn-f.bn-arena img{filter:none!important}
 .bn-ph{color:#fff}
 .bn-x{width:22px;height:22px;font-size:.75rem;line-height:18px;right:-4px;bottom:-2px}
+
+/* Torneio aprovado: banner do campeão (borda neon vermelha, banidas em caixa tracejada) */
+.cp-t.cp-win{position:relative;display:grid;grid-template-columns:170px 1fr;gap:1.4rem;align-items:start;padding:1.2rem 1.3rem;border:2px solid #ff3b4e;background:radial-gradient(circle at 15% 30%,rgba(196,50,61,.28),#10101a 55%);box-shadow:0 0 20px rgba(255,59,78,.45)}
+.cp-champ{text-align:center}.cp-big{width:140px;height:140px;border-radius:50%;object-fit:cover;border:4px solid #f2c14e;display:block;margin:0 auto}
+.cp-big.ph{display:grid;place-items:center;background:#1a1a26;font-size:3rem}
+.cp-cl{margin:.5rem 0 0;color:#f2c14e;font-weight:800;letter-spacing:.06em;font-size:.9rem}.cp-champ b{display:block}
+.cp-tn{font-size:1.7rem}.cp-win .cp-tmain{padding-right:0}
+.cp-lab{margin:.9rem 0 .4rem;color:#e8505b;font:700 .75rem var(--body);letter-spacing:.16em;text-transform:uppercase}
+.cp-us{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.7rem .8rem}
+.cp-us li{position:relative;width:70px;text-align:center;font-size:.68rem;line-height:1.15}
+.cp-uc{display:block;width:62px;height:62px;margin:0 auto .25rem;border:2px solid #fff;border-radius:50%;overflow:hidden;background:#111}
+.cp-uf{display:block;width:100%;height:100%;overflow:hidden;border-radius:50%}
+.cp-uf img{width:100%;height:100%;object-fit:cover;object-position:50% 24%;transform:scale(2.1);transform-origin:calc(var(--fx,50)*1%) calc(var(--fy,20)*1% + 7%)}
+.cp-uf.ef img{object-position:50% 45%;transform:scale(1.5);transform-origin:50% 40%}
+.cp-qt{position:absolute;left:40px;top:38px;min-width:30px;height:23px;padding:0 5px;border-radius:99px;background:#fff;color:#c4323d;border:2px solid #c4323d;font:900 .8rem/19px var(--body);text-align:center}
+.cp-deckbtn{margin:.9rem 0 0}
+.cp-banbox{position:absolute;right:1.2rem;top:1rem;max-width:42%;border:2px dashed #ff5b6a;border-radius:12px;padding:1rem .8rem .3rem;background:rgba(217,58,74,.14)}
+.cp-banlab{position:absolute;top:-10px;left:12px;background:#d93a4a;color:#fff;font:700 .62rem var(--body);letter-spacing:.16em;padding:2px 9px;border-radius:6px}
+.cp-banbox .bn-l{margin:0;gap:6px 6px;justify-content:flex-end}.cp-banbox .bn{width:54px;font-size:.58rem}.cp-banbox .bn-c{width:42px;height:42px}.cp-banbox .bn-x{width:16px;height:16px;font-size:.55rem;line-height:12px;right:-3px;bottom:-2px}
+@media(max-width:900px){.cp-t.cp-win{grid-template-columns:1fr}.cp-banbox{position:static;max-width:none;margin-top:1rem}.cp-champ{display:flex;align-items:center;gap:.8rem;text-align:left}.cp-big{margin:0;width:90px;height:90px}}
+
+/* Banner do campeão: lista de cartas em uma linha, botão do Instagram */
+.cp-us{flex-wrap:nowrap;gap:.2rem .3rem;overflow-x:auto;scrollbar-width:thin;padding-bottom:.3rem}
+.cp-us li{flex:0 0 auto;width:56px;font-size:.6rem}
+.cp-uc{width:46px;height:46px;border-width:2px}
+.cp-qt{left:28px;top:28px;min-width:24px;height:19px;font:900 .68rem/15px var(--body);padding:0 4px}
+.cp-loc{color:inherit;text-decoration:underline;text-decoration-color:#ff5b6a;text-underline-offset:3px}
+.cp-igrow{margin:.5rem 0 0}.cp-igrow:empty{display:none}
+.cp-ig{display:inline-flex;align-items:center;gap:.4rem;padding:.35rem .8rem;border-radius:99px;color:#fff;font:700 .82rem var(--body);background:linear-gradient(45deg,#f09433,#dc2743 55%,#bc1888)}
+.cp-ig:hover{filter:brightness(1.12)}
+
+/* Moldura vermelha lapidada com filetes e losangos dourados (referência do usuário) */
+.cp-ring{position:relative;display:block;width:166px;height:166px;margin:0 auto;padding:15px;border-radius:50%;box-sizing:border-box;
+  background:radial-gradient(circle at 32% 24%,#ff6070 0,#d1202f 30%,#8f0f1b 62%,#4d0710 100%);
+  box-shadow:0 0 0 2px #c9a24a,0 0 0 4px #4d0710,0 0 0 5px #b98c3a,0 8px 18px #000b,inset 0 0 0 3px #7a0d18,inset 0 0 0 4px #d9b45a,inset 0 8px 14px rgba(255,255,255,.28),inset 0 -8px 14px rgba(0,0,0,.45)}
+.cp-ring .cp-big{width:100%;height:100%;border:3px solid #e0bd63;box-shadow:0 0 0 2px #5a0a12,inset 0 0 12px #000a;background:#0b0b12}
+.cp-dm{position:absolute;width:13px;height:13px;background:linear-gradient(135deg,#fff0b0,#d8aa45 55%,#8a6414);transform:rotate(45deg);box-shadow:0 1px 3px #000c;border:1px solid #6d4e0e;z-index:2}
+.cp-ring .n{left:calc(50% - 6.5px);top:-9px}.cp-ring .s{left:calc(50% - 6.5px);bottom:-9px}.cp-ring .w{top:calc(50% - 6.5px);left:-9px}.cp-ring .e{top:calc(50% - 6.5px);right:-9px}
+.cp-t.cp-win{border:2px solid #c9a24a;border-radius:18px;padding:1.5rem 1.6rem;
+  background:radial-gradient(circle at 15% 30%,rgba(196,50,61,.30),#10101a 58%);
+  box-shadow:inset 0 0 0 4px #4d0710,inset 0 0 0 6px #b98c3a,inset 0 0 0 9px rgba(180,20,35,.55),0 0 22px rgba(220,40,55,.4)}
+.cp-t.cp-win>.cp-dm.fr.n{left:calc(50% - 6.5px);top:-8px}.cp-t.cp-win>.cp-dm.fr.s{left:calc(50% - 6.5px);bottom:-8px}.cp-t.cp-win>.cp-dm.fr.w{top:calc(50% - 6.5px);left:-8px}.cp-t.cp-win>.cp-dm.fr.e{top:calc(50% - 6.5px);right:-8px}
+.cp-banbox{border:2px dashed #ff5b6a}
+@media(max-width:900px){.cp-ring{width:110px;height:110px;padding:10px;margin:0}.cp-ring .cp-big{width:100%!important;height:100%!important;border-width:2px}.cp-dm{width:10px;height:10px}}
+
+/* Linha de dados do torneio: bolinha do local + @instagram, organizador com foto, data */
+.cp-meta{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem .8rem;margin:.55rem 0 0;text-transform:uppercase;font:700 .86rem var(--body);letter-spacing:.06em;color:#e4e5f0}
+.cp-pin{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#1b1b2a;border:2px solid #c9a24a;font-size:1rem;flex:0 0 auto}
+.cp-igl{display:inline-flex;align-items:center;gap:.35rem;color:#fff;text-decoration:none;padding-right:.5rem;border-right:1px solid #ffffff33;margin-right:.1rem}
+.cp-igl:hover{color:#ff9aa3}.cp-igl svg{color:#ff5b8a}
+.cp-mi{display:inline-flex;align-items:center;gap:.45rem}
+.cp-oa{width:32px;height:32px;border-radius:50%;object-fit:cover;border:2px solid #f2c14e}
+.cp-dt{color:#f2c14e}
+@media(min-width:901px){.cp-win .cp-meta{max-width:calc(100% - 410px)}}
+.cp-igl{border-right:0!important;padding-right:0!important}
+
+.cp-win .cp-th{justify-content:flex-start;align-items:center;gap:.4rem .9rem}
+.cp-org{display:inline-flex;align-items:center;gap:.35rem;font:700 .66rem var(--body);letter-spacing:.1em;color:#cfd0dc;text-transform:uppercase;background:#ffffff12;border-radius:99px;padding:.12rem .55rem .12rem .15rem}
+.cp-org img{width:20px;height:20px;border-radius:50%;object-fit:cover;border:1.5px solid #f2c14e}
+.cp-t.cp-win{padding-bottom:2.4rem}
+.cp-deckbtn{margin:1.1rem 0 .5rem}
+/* Margem interna padrão (igual nos 4 lados) no banner do campeão */
+.cp-t.cp-win{padding:1.9rem!important}
+.cp-win .cp-tmain>*:last-child{margin-bottom:0!important}
+.cp-deckbtn{margin:1rem 0 0!important}
+.cp-banbox{top:1.9rem!important;right:1.9rem!important}
+.cp-win .cp-tn{line-height:1.1}
+
+.cp-meta .cp-deckbtn{margin:0 0 0 .3rem!important;text-transform:uppercase}
+
+a.cp-pin{text-decoration:none;transition:transform .15s,box-shadow .15s}a.cp-pin:hover{transform:scale(1.1);box-shadow:0 0 10px rgba(242,193,78,.6)}

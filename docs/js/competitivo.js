@@ -44,14 +44,45 @@
     var tot = st.withDeck || 1;
     return box('📊 Uso de cartas', 'Baseado em torneios aprovados', '<div class="cp-two"><div><h4>Mais usadas nos decks campeões</h4>' + bars(st.used, n, false, function (x) { return Math.round(x.n / tot * 100) + '%'; }) + '</div><div><h4>Mais banidas</h4>' + bars(st.ban, n, true, function (x) { return x.n + 'x'; }) + '</div></div>');
   }
+  var IG = [['hit legends', 'hitlegendsbelem'], ['hey! hero', 'heyheropokestore'], ['hey hero', 'heyheropokestore'], ['supra', 'supracards_'], ['imperium', 'imperiumcard.games'], ['ver-o-brick', 'verobrick'], ['corujão', 'corujao.geek'], ['corujao', 'corujao.geek']];
+  var COORD = { 'hitlegendsbelem': [-1.4549349, -48.4873763], 'heyheropokestore': [-1.4291032, -48.4707157], 'verobrick': [-1.4475285, -48.4662336], 'supracards_': [-1.4022386, -48.4493434], 'imperiumcard.games': [-1.4461525, -48.4870308], 'corujao.geek': [-1.4581865, -48.489231] };
+  function igOf(nome) { var n = norm(nome); for (var i = 0; i < IG.length; i++) if (n.indexOf(IG[i][0]) >= 0) return IG[i][1]; return ''; }
+  var IGSVG = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>';
+  function igBtn(nome) { var h = igOf(nome); return h ? '<a class="cp-ig" href="https://www.instagram.com/' + h + '/" target="_blank" rel="noopener">' + IGSVG + '<span>@' + h + '</span></a>' : ''; }
+  var FACE2 = { 'esquilograma-carta-v2': [45, 30], 'carta-emma-v2': [45, 19] };
+  function usedBubbles(t) {
+    var rows = (t.deck && t.deck.deck_cards || []).map(function (x) { return { c: byArq[x.arquivo], a: x.arquivo, q: +x.qtd || 1 }; }).filter(function (x) { return x.c; });
+    rows.sort(function (a, b) { return (a.c.tipo === 'Efeito') - (b.c.tipo === 'Efeito') || b.q - a.q; });
+    var total = rows.reduce(function (n, x) { return n + x.q; }, 0);
+    if (!rows.length) return '';
+    return '<p class="cp-lab">🃏 Cartas usadas · ' + total + ' cartas no deck</p><ul class="cp-us">' + rows.map(function (x) {
+      var f = FACE2[x.a] || [50, 20], ef = x.c.tipo === 'Efeito';
+      return '<li title="' + esc(x.c.nome) + ' ×' + x.q + '"><span class="cp-uc"><i class="cp-uf' + (ef ? ' ef' : '') + '" style="--fx:' + f[0] + ';--fy:' + f[1] + '"><img src="assets/cards/' + esc(x.a) + '-256.webp" alt="' + esc(x.c.nome) + '" loading="lazy" width="256" height="456"></i></span><b class="cp-qt">×' + x.q + '</b><small>' + esc(x.c.nome) + '</small></li>';
+    }).join('') + '</ul>';
+  }
+  function orgSmall(t) {
+    var f = window.fotoJogador ? fotoJogador(t.organizador) : '';
+    return '<span class="cp-org">' + (f ? '<img src="' + f + '" alt="" width="20" height="20" loading="lazy">' : '') + 'ORGANIZADOR ' + esc(t.organizador) + '</span>';
+  }
+  function metaOk(t, ig) {
+    var pe = t.local_tipo === 'evento' ? '🎪' : '📍', co = COORD[ig];
+    var pin = co ? '<a class="cp-pin" href="https://www.google.com/maps/dir/?api=1&destination=' + co[0] + ',' + co[1] + '" target="_blank" rel="noopener" aria-label="Como chegar em ' + esc(t.local_nome) + '" title="Como chegar">' + pe + '</a>' : '<span class="cp-pin" aria-hidden="true">' + pe + '</span>';
+    var local = ig ? '<a class="cp-igl" href="https://www.instagram.com/' + ig + '/" target="_blank" rel="noopener">' + IGSVG + '@' + esc(ig) + '</a>' : '<span class="cp-igl plain">' + esc(t.local_nome) + '</span>';
+    return '<div class="cp-meta">' + pin + local + (t.inicio ? '<span class="cp-mi cp-dt">📅 ' + fmt(t.inicio) + '</span>' : '') + (t.jogadores ? '<span class="cp-mi">' + t.jogadores + ' JOGADORES</span>' : '') + '</div>';
+  }
   function tItem(t, admin) {
-    var loc = (t.local_tipo === 'evento' ? '🎪 Evento: ' : '📍 ') + esc(t.local_nome);
-    var st = t.status === 'aprovado' ? '<span class="cp-tag ok">Aprovado</span>' : t.status === 'recusado' ? '<span class="cp-tag bad">Recusado</span>' : '<span class="cp-tag wait">⏳ Aguardando aprovação</span>';
-    return '<article class="cp-t"><div class="cp-th"><b>' + esc(t.nome) + '</b>' + st + '</div><p class="cp-ts">' + loc + ' · 👤 ' + avatarJogador(t.organizador) + esc(t.organizador) + (t.inicio ? ' · ' + fmt(t.inicio) : '') + (t.jogadores ? ' · ' + t.jogadores + ' jogadores' : '') + '</p>' +
-      '<p class="cp-ts">🏆 Campeão: ' + avatarJogador(t.campeao_nome) + '<b>' + esc(t.campeao_nome) + '</b>' + (t.deck ? ' · deck <a href="decks.html#deck=' + esc(t.deck.id) + '">' + esc(t.deck.nome) + '</a>' : '') + '</p>' +
-      ((t.banidas || []).length ? '<div class="cp-bans"><p class="cp-ts">🚫 Banidas neste torneio</p>' + bansHtml(t.banidas) + '</div>' : '') +
+    var ig = igOf(t.local_nome);
+    var loc = (t.local_tipo === 'evento' ? '🎪 Evento: ' : '📍 ') + (ig ? '<a class="cp-loc" href="https://www.instagram.com/' + ig + '/" target="_blank" rel="noopener">' + esc(t.local_nome) + '</a>' : esc(t.local_nome));
+    var ok = t.status === 'aprovado';
+    var st = ok ? '' : t.status === 'recusado' ? '<span class="cp-tag bad">Recusado</span>' : '<span class="cp-tag wait">⏳ Aguardando aprovação</span>';
+    var foto = window.fotoJogador ? fotoJogador(t.campeao_nome) : '';
+    var champ = '<div class="cp-champ">' + '<span class="cp-ring">' + (foto ? '<img class="cp-big" src="' + foto + '" alt="' + esc(t.campeao_nome) + '" width="150" height="150" loading="lazy">' : '<span class="cp-big ph">🏆</span>') + '<i class="cp-dm n"></i><i class="cp-dm e"></i><i class="cp-dm s"></i><i class="cp-dm w"></i></span>' + '<p class="cp-cl">🏆 CAMPEÃO</p><b>' + esc(t.campeao_nome) + '</b></div>';
+    var bans = (t.banidas || []).length ? '<div class="cp-banbox"><span class="cp-banlab">🚫 BANIDAS</span>' + bansHtml(t.banidas) + '</div>' : '';
+    return '<article class="cp-t' + (ok ? ' cp-win' : '') + '">' + (ok ? '<i class="cp-dm fr n"></i><i class="cp-dm fr e"></i><i class="cp-dm fr s"></i><i class="cp-dm fr w"></i>' + champ : '') + '<div class="cp-tmain"><div class="cp-th"><b class="cp-tn">' + esc(t.nome) + '</b>' + (ok ? orgSmall(t) : '') + st + '</div>' + (ok ? metaOk(t, ig) : '<p class="cp-ts">' + loc + ' · 👤 ' + avatarJogador(t.organizador) + esc(t.organizador) + (t.inicio ? ' · ' + fmt(t.inicio) : '') + (t.jogadores ? ' · ' + t.jogadores + ' jogadores' : '') + '</p>') +
+      (ok ? '' : '<p class="cp-ts">🏆 Campeão: ' + avatarJogador(t.campeao_nome) + '<b>' + esc(t.campeao_nome) + '</b>' + (t.deck ? ' · deck <a href="decks.html#deck=' + esc(t.deck.id) + '">' + esc(t.deck.nome) + '</a>' : '') + '</p>') +
+      (ok ? usedBubbles(t) + (t.deck ? '<p class="cp-deckbtn"><a class="btn btn-red btn-sm" href="decks.html#deck=' + esc(t.deck.id) + '">Ver deck campeão</a></p>' : '') + '' : '') +
       (t.status === 'recusado' && t.motivo ? '<p class="cp-ts">Motivo: ' + esc(t.motivo) + '</p>' : '') +
-      (admin && t.status === 'pendente' ? '<p class="cp-act"><button class="btn btn-red btn-sm" data-cp="ap" data-id="' + esc(t.id) + '">Aprovar</button> <button class="btn btn-ghost btn-sm" data-cp="rec" data-id="' + esc(t.id) + '">Recusar</button></p>' : '') + '</article>';
+      (admin && t.status === 'pendente' ? '<p class="cp-act"><button class="btn btn-red btn-sm" data-cp="ap" data-id="' + esc(t.id) + '">Aprovar</button> <button class="btn btn-ghost btn-sm" data-cp="rec" data-id="' + esc(t.id) + '">Recusar</button></p>' : '') + '</div>' + (ok ? bans : '') + '</article>';
   }
   function view() {
     var st = stats(), adm = isAdmin(), pend = S.others.filter(function (t) { return t.status === 'pendente'; });
