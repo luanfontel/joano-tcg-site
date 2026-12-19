@@ -1,6 +1,6 @@
 /* Cartas 3D: frente/verso, inclinação com flutuação e visualizador ampliado */
 (function () {
-  var BACK = 'assets/verso.jpg';
+  var BACK = 'assets/verso-joano.jpg';
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var hover = window.matchMedia && matchMedia('(hover:hover)').matches;
   var byFile = {}; (window.CARDS || []).forEach(function (c) { byFile[c.arquivo] = c; });
@@ -14,11 +14,15 @@
     var b = new Image(); b.alt = ''; b.className = 'back'; b.loading = 'lazy'; b.decoding = 'async'; b.setAttribute('aria-hidden', 'true');
     if (window.HTMLImageElement && 'srcset' in b) {
       var cw = Math.max(40, Math.round((t.getBoundingClientRect && t.getBoundingClientRect().width) || 180));
-      b.srcset = 'assets/verso-256.webp 256w, assets/verso-320.webp 320w, assets/verso-480.webp 480w, assets/verso-638.webp 638w';
+      b.srcset = 'assets/verso-joano-256.jpg 256w, assets/verso-joano-320.jpg 320w, assets/verso-joano-480.jpg 480w, assets/verso-joano-638.jpg 638w';
       b.sizes = cw + 'px';
-      b.src = 'assets/verso-480.webp';
+      b.src = 'assets/verso-joano-480.jpg';
     } else { b.src = BACK; }
     w.appendChild(b);
+    if (t.closest && t.closest('.side-slider')) {
+      var tw = Math.max(60, t.getBoundingClientRect().width || 160), th = tw * 2.5 / 300; w.classList.add('thick'); w.style.setProperty('--t', th + 'px');
+      for (var k = 0; k < 9; k++) { var e = document.createElement('i'); e.className = 'ed'; e.style.transform = 'translateZ(' + (((k - 4) / 10) * th) + 'px)'; w.insertBefore(e, w.firstChild); }
+    }
   }
   /* Só monta frente+verso 3D quando a carta se aproxima da viewport (menos DOM e menos imagens no carregamento) */
   var io = ('IntersectionObserver' in window) ? new IntersectionObserver(function (es) {
@@ -57,6 +61,7 @@
       '<div class="v3d-stage"><div class="v3d-pos"><div class="v3d-card"><img class="front" alt=""><img class="back" src="' + BACK + '" alt="Verso da carta"><i class="glare"></i></div></div></div>' +
       '<p class="v3d-hint">Toque duas vezes ou role para ampliar · arraste para girar ou mover</p>';
     document.body.appendChild(V);
+    card = V.querySelector('.v3d-card'); for (var ei = 0; ei < 9; ei++) { var ed = document.createElement('i'); ed.className = 'ed'; ed.dataset.k = (ei - 4) / 10; card.insertBefore(ed, card.firstChild); }
     card = V.querySelector('.v3d-card'); pos = V.querySelector('.v3d-pos'); nameEl = {};
     var stage = V.querySelector('.v3d-stage'), lx, ly, moved;
     stage.addEventListener('pointerdown', function (e) { dragging = true; moved = 0; lx = e.clientX; ly = e.clientY; vx = vy = 0; stage.setPointerCapture(e.pointerId); stopAnim(); loop(); });
@@ -122,6 +127,7 @@
   function size() {
     var h = Math.min(innerHeight * (innerWidth < 700 ? .74 : .86), innerWidth * .9 * 1134 / 638, 940), w = h * 638 / 1134;
     pos.style.width = w + 'px'; pos.style.height = h + 'px';
+    var t = w * 2.5 / 300; card.style.setProperty('--t', t + 'px'); card.querySelectorAll('.ed').forEach(function (e) { e.style.transform = 'translateZ(' + (parseFloat(e.dataset.k) * t) + 'px)'; });
   }
   function openViewer(f, from) {
     if (!V) build();

@@ -3306,3 +3306,28 @@ a.cp-pin{text-decoration:none;transition:transform .15s,box-shadow .15s}a.cp-pin
   body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 }
 @media(max-width:900px){.cp-t.cp-win .cp-champ{width:100%;justify-content:center}.cp-t.cp-win .cp-ring{margin:0 auto}.cp-t.cp-win .cp-champ>*{margin-left:auto;margin-right:auto}.cp-t.cp-win .cp-tn{margin-top:.4rem}}
+
+/* ===== Carta 3D padrão Joano: canto 10%/5.63% (≈30px em 300px), espessura 2,5px (por 300px), verso corrigido ===== */
+.card-thumb img,.c3d img,.c3d .back,.c3d::after{border-radius:10% / 5.63%!important}
+.v3d-card{--t:2.5px}
+.v3d-card img,.v3d-card .glare{border-radius:10% / 5.63%}
+.v3d-card .front{transform:translateZ(calc(var(--t) / 2))}
+.v3d-card .back{transform:rotateY(180deg) translateZ(calc(var(--t) / 2))}
+.v3d-card .glare{transform:translateZ(calc(var(--t) / 2 + .2px))}
+.v3d-card .ed{position:absolute;inset:0;background:#14172a;border-radius:10% / 5.63%;pointer-events:none}
+.v3d-card .glare{mix-blend-mode:color-dodge;opacity:calc(var(--gl,1) * .55);background:linear-gradient(115deg,#0000 30%,#ffffff8c calc(var(--gx,50%) - 8%),#ffa0ff59 var(--gx,50%),#78ffff59 calc(var(--gx,50%) + 8%),#0000 70%)}
+.v3d-card .ed{background:#05060b!important}
+.v3d-card .glare{mix-blend-mode:soft-light!important;opacity:calc(var(--gl,1) * .6)!important}
+
+/* Home: cartas de Natal no modelo 3D padrao (espessura real + balanco continuo) */
+@property --sw{syntax:"<angle>";inherits:true;initial-value:0deg}
+@keyframes cardSway{0%,100%{--sw:-16deg}50%{--sw:16deg}}
+.side-slider .card-thumb{perspective:900px}
+.c3d.thick{--t:2.5px;animation:cardSway 7s ease-in-out infinite;transform:rotateX(var(--rx,0deg)) rotateY(calc(var(--ry,0deg) + var(--sw)))}
+.c3d.thick img.front{transform:translateZ(calc(var(--t) / 2))}
+.c3d.thick .back{transform:rotateY(180deg) translateZ(calc(var(--t) / 2))}
+.c3d.thick .ed{position:absolute;inset:0;background:#05060b;border-radius:10% / 5.63%;pointer-events:none}
+.side-slider .hs-slide:nth-child(2) .c3d.thick{animation-delay:-2.3s}.side-slider .hs-slide:nth-child(3) .c3d.thick{animation-delay:-4.6s}
+@media (prefers-reduced-motion:reduce){.c3d.thick{animation:none}}
+.c3d.thick img.front{transform:none}
+.c3d.thick picture{transform-style:preserve-3d;transform:translateZ(calc(var(--t) / 2 + .3px));backface-visibility:hidden}
