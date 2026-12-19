@@ -49,3 +49,14 @@ create policy "decks_update_staff" on public.decks
 create policy "decks_delete_staff" on public.decks
   for delete using (public.is_admin());
 grant update (nome, estrategia, resultados, campeao) on table public.decks to authenticated;
+
+-- 5) Etiqueta STAFF publica: devolve so os ids das contas Staff (nunca e-mails)
+create or replace function public.staff_ids()
+returns setof uuid
+language sql stable security definer set search_path = public
+as $$
+  select u.id from auth.users u
+  join public.admins a on a.email = lower(btrim(u.email));
+$$;
+revoke all on function public.staff_ids() from public;
+grant execute on function public.staff_ids() to anon, authenticated;

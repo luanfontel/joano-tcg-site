@@ -1003,6 +1003,26 @@
         });
     }).catch(function () { staffChecked = ''; });
   }
+  /* Etiqueta STAFF: marca qualquer elemento [data-staff-uid] cujo id seja de uma conta Staff */
+  var staffSet = null, staffLoading = false;
+  function paintStaff() {
+    if (!staffSet) return;
+    var els = document.querySelectorAll('[data-staff-uid]:not([data-staff-done])');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i]; el.setAttribute('data-staff-done', '1');
+      if (staffSet.indexOf(el.getAttribute('data-staff-uid')) >= 0) { var b = document.createElement('span'); b.className = 'staff-tag'; b.title = 'Equipe Joano TCG'; b.textContent = 'STAFF'; el.appendChild(b); }
+    }
+  }
+  function loadStaffIds() {
+    if (!SB_ENABLED || staffLoading || staffSet) return; staffLoading = true;
+    fetch(SUPABASE_URL + '/rest/v1/rpc/staff_ids', { method: 'POST', headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY, 'Content-Type': 'application/json' }, body: '{}' })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (ids) {
+        staffSet = (ids || []).map(String); paintStaff();
+        var t = null; new MutationObserver(function () { clearTimeout(t); t = setTimeout(paintStaff, 60); }).observe(document.body, { childList: true, subtree: true });
+      }).catch(function () { staffLoading = false; });
+  }
+  if (SB_ENABLED) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', loadStaffIds); else loadStaffIds(); }
   if (SB_ENABLED) { setTimeout(checkStaff, 400); window.addEventListener('joano-auth-change', function () { setTimeout(checkStaff, 0); }); }
 
   window.JoanoAuth = {

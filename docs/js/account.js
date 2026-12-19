@@ -142,7 +142,7 @@
     var first = $('#ca-first-name'); if (first) first.textContent = map['ca-first-name'];
     var av = $('#ca-avatar'); if (av) av.innerHTML = avatarInner(u);
     var nameEl = $('#ca-sum-name');
-    if (nameEl) nameEl.innerHTML = '<span>' + esc(u.nome || '') + '</span>' + (u.google ? googleSelo() : (u.visitante ? '<span class="ca-selo-visitante">Visitante</span>' : ''));
+    if (nameEl) nameEl.innerHTML = '<span data-staff-uid="' + esc(u.id || '') + '">' + esc(u.nome || '') + '</span>' + (u.google ? googleSelo() : (u.visitante ? '<span class="ca-selo-visitante">Visitante</span>' : ''));
     var mailEl = $('#ca-sum-email'); if (mailEl) mailEl.textContent = u.email || '';
     var originEl = $('#ca-sum-origin'); if (originEl) originEl.textContent = u.google ? 'Conta Google conectada' : (u.visitante ? 'Cadastro manual salvo neste navegador' : 'Conta local');
 
@@ -190,7 +190,7 @@
     }
     var upl = '<div class="ca-foto-cta"><label class="btn btn-ghost btn-sm ca-foto-btn">' + ((u.foto || u.avatar_url) ? 'Trocar foto de perfil' : 'Adicionar foto de perfil') + '<input type="file" id="ca-foto-input" accept="image/jpeg,image/png,image/webp" hidden></label><span class="fine" id="ca-foto-msg" role="status">JPEG, PNG ou WebP, até 2 MB.</span></div>';
     pwExtra += upl;
-    card.innerHTML = avatarHtml(u, 'xl') + '<div class="ca-google-info"><div class="ca-google-name">' + esc(u.nome || '') + '</div><div class="ca-google-mail">' + esc(u.email || '') + '</div><div class="ca-google-origin">' + origin + '</div>' + pwExtra + '</div>';
+    card.innerHTML = avatarHtml(u, 'xl') + '<div class="ca-google-info"><div class="ca-google-name" data-staff-uid="' + esc(u.id || '') + '">' + esc(u.nome || '') + '</div><div class="ca-google-mail">' + esc(u.email || '') + '</div><div class="ca-google-origin">' + origin + '</div>' + pwExtra + '</div>';
   }
   function fillPerfilForm(u) {
     var form = $('#ca-perfil-form'); if (!form) return;

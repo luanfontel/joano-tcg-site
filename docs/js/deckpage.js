@@ -328,7 +328,7 @@
     if (!list.length) { el.innerHTML = '<p class="dkd-note">Ainda não há comentários. Seja o primeiro a avaliar este deck.</p>'; return; }
     el.innerHTML = list.map(function (c) {
       var av = c.avatar ? '<img src="' + esc(c.avatar) + '" alt="" width="36" height="36" loading="lazy">' : '<i class="dkd-cav"></i>';
-      return '<article class="dkd-comment">' + av + '<div><div class="dkd-chead"><b>' + esc(c.nome || 'Jogador') + '</b> ' + starsHtml(c.nota) + '<small>' + fmtDate(c.quando) + '</small></div><p>' + esc(c.comentario) + '</p></div></article>';
+      return '<article class="dkd-comment">' + av + '<div><div class="dkd-chead"><b data-staff-uid="' + esc(c.userId || '') + '">' + esc(c.nome || 'Jogador') + '</b> ' + starsHtml(c.nota) + '<small>' + fmtDate(c.quando) + '</small></div><p>' + esc(c.comentario) + '</p></div></article>';
     }).join('');
   }
   function loadComments(id) {
@@ -444,7 +444,7 @@
         '<div class="dkd-hero-in"><div class="dkd-hero-l">' +
           (d.exemplo ? '<p class="dkd-demo">DECK DE EXEMPLO · demonstração da comunidade</p>' : '') +
           '<h2 class="dkd-title">' + esc(d.nome) + '</h2>' +
-          '<p class="dkd-by">por <b>' + esc(d.autor.nome) + '</b> · ' + esc(d.formatoLabel) + '</p>' +
+          '<p class="dkd-by">por <b data-staff-uid="' + esc(d.autor.id || '') + '">' + esc(d.autor.nome) + '</b> · ' + esc(d.formatoLabel) + '</p>' +
           '<ul class="dkd-tags"><li>' + d.formatoLabel + '</li>' + (d.estrategia ? '<li>' + esc(d.estrategia) + '</li>' : '') + '<li>Publicado em ' + fmtDate(d.criadoEm) + '</li></ul>' +
           heroStarsHtml(d) +
         '</div>' + deckBubblesHtml(d) + '</div>' +
