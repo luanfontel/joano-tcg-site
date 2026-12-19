@@ -3137,3 +3137,28 @@ body.cp-criar-mode .cp-hero{display:none}
 .foot-rev:hover{background:var(--red-d)}
 
 .bn-f.bn-arena img{width:100%!important;height:100%!important;object-fit:cover;object-position:50% 50%;transform:none!important}
+
+/* Livros */
+.livros-grid{list-style:none;margin:1.4rem 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
+.livro{background:#0e0e18;border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.livro>img{width:100%;height:auto;aspect-ratio:1;object-fit:cover}
+.livro-btns{display:flex;flex-direction:column;gap:.45rem;margin-top:.7rem}
+.livro-btns .btn{width:100%;text-align:center}
+.livros-combo{display:grid;grid-template-columns:minmax(0,1fr) 1.2fr;gap:1.4rem;align-items:center;border:1px solid var(--line);border-radius:20px;padding:1rem;margin:1.4rem 0;background:#0e0e18}
+.livros-combo img{width:100%;height:auto;border-radius:14px;aspect-ratio:1;object-fit:cover}
+.livros-sinopse{display:grid;grid-template-columns:1.2fr 1fr;gap:1.6rem;align-items:center;margin-top:1.4rem}
+.livros-sinopse img{width:100%;height:auto;border-radius:16px}
+.livros-sinopse p{line-height:1.55;margin:.5rem 0}
+@media(max-width:900px){.livros-grid{grid-template-columns:repeat(2,1fr)}.livros-combo,.livros-sinopse{grid-template-columns:1fr}}
+.livros-combo img{aspect-ratio:auto!important;height:auto!important}
+.bn-f.bn-arena img{object-position:calc(var(--fx)*1%) calc(var(--fy)*1%)!important;transform:scale(1.7)!important;transform-origin:calc(var(--fx)*1%) calc(var(--fy)*1%)!important;filter:grayscale(.3) brightness(.9)}
+
+.livro-hero{display:grid;grid-template-columns:minmax(0,420px) 1fr;gap:2rem;align-items:center;border:1px solid var(--line);border-radius:22px;padding:1.4rem;background:#0e0e18;margin:1.4rem 0}
+.livro-hero>img{width:100%;height:auto;border-radius:16px;aspect-ratio:1;object-fit:cover}
+.lh-copy h3{font-size:clamp(1.8rem,3vw,2.8rem);margin:.5rem 0}
+.lh-price{font-size:1.1rem}.lh-price b{font-size:1.6rem}
+.lh-btns{flex-direction:row;flex-wrap:wrap}.lh-btns .btn{width:auto}
+.lh-sinopse{margin-top:1rem}.lh-sinopse summary{cursor:pointer;font-weight:700;color:#e8505b}
+.livros-sub{margin:1.6rem 0 0;font-size:1.4rem}
+.livros-grid .livro>img{aspect-ratio:4/3}
+@media(max-width:900px){.livro-hero{grid-template-columns:1fr;padding:1rem}.livros-grid{grid-template-columns:repeat(2,1fr)}}

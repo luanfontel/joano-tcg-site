@@ -487,7 +487,7 @@ def critical_css(fname, body_text=''):
         'contador.html': 'ct ct-p ct-top ct-bot ct-mid ct-n ct-pl ct-m ct-pb ct-ab ct-wm ct-fx sm em ct-dbtn ct-sheet ct-bg ct-panel ct-goals ct-die ct-face ct-res ct-attrs ct-fly ct-cube cf ct-r ct-fres ct-loglist ct-mini',
         'onde-jogar.html': 'store-map map-split map-col store-list store-detail sd-tag sd-head sd-act sl-go gc gc-logo onde-mapa onde-mapa-nota map-store-side onde-eventos',
         'representante.html': 'photo-slider ps-track ps-slide ps-bg ps-img ps-nav prev next ps-count num-grid num hot feat-grid feat rep-cta form',
-        'loja.html': 'pill-tab on toast tx-body tx-cat tx-foot tx-bag product tx ls-box ls-copy ls-img loja-tabs loja-start parceiras-grid parceira-card parceira-head parceira-logo parceira-actions',
+        'loja.html': 'livros livros-grid livro livro-btns livro-hero lh-copy lh-price lh-btns lh-sinopse livros-sub pill-tab on toast tx-body tx-cat tx-foot tx-bag product tx ls-box ls-copy ls-img loja-tabs loja-start parceiras-grid parceira-card parceira-head parceira-logo parceira-actions',
         'expansao.html': 'exp-cover exp-art exp-shade exp-copy exp-strip cards-grid g-tools g-bar g-jump g-exp g-grid g-card g-all chip on exp-prev exp-prev-row exp-prev-card soon exp-page-grid',
     }.get(fname, '')
     if fname.startswith('expansao-') or fname == 'promocionais.html':
@@ -1386,6 +1386,8 @@ PRODUCTS = [
     dict(id='super-pack', nome='Super Pack', cat='Booster', desc='Pacote com 10 cards sortidos.', preco=11.90, peso=75, img='assets/produtos/super-pack.webp?v=2'),
     dict(id='pack-box', nome='Pack Box', cat='Caixa', desc='A caixa completa de Joano TCG para quem quer colecionar e jogar.', preco=199.90, peso=900, img='assets/produtos/pack-box.webp?v=2'),
     dict(id='joano-party', nome='Joano Party by Edme Neto', cat='Jogo', desc='Jogo completo e bem caótico para 2 a 8 jogadores. Jogue com amigos e família.', preco=84.90, peso=450, img='assets/produtos/joano-party.webp?v=2'),
+    dict(id='livro-emblema', nome='Livro Joano — O Emblema do Rei Solitário', cat='Livros', desc='Livro físico infanto-juvenil de fantasia: a primeira aventura de Joano.', preco=65.00, peso=400, img='assets/livros/emblema-fisico.jpg'),
+    dict(id='livro-caixa-desejos', nome='Livro Caixa dos Desejos Preguiçosos', cat='Livros', desc='Livro físico ilustrado: a segunda aventura do universo de Joano.', preco=39.00, peso=300, img='assets/livros/caixa-fisico.jpg'),
 ]
 open(S + '/js/products.js', 'w').write('window.PRODUCTS = ' + json.dumps(PRODUCTS, ensure_ascii=False) + ';\n')
 
@@ -1403,7 +1405,7 @@ def ecom_hero(t, tag=None):
     return f'<section class="page-hero compact"><div class="ink ink-b"></div><h1>{t}</h1>{tg}</section>'
 
 loja = ecom_hero('LOJA JOANO TCG', 'Boosters, Pack Box e Joano Party. Pedido confirmado pelo WhatsApp.') + f'''
-<nav class="loja-tabs" aria-label="Seções da loja"><a href="#loja-start" class="on">Comprar online</a><a href="#lojas-parceiras">Lojas parceiras</a></nav>
+<nav class="loja-tabs" aria-label="Seções da loja"><a href="#loja-start" class="on">Comprar online</a><a href="#lojas-parceiras">Lojas parceiras</a><a href="#livros">Livros</a></nav>
 <section class="section loja-start" id="loja-start">
   <h2 class="sr-only">Produtos em destaque</h2>
   <div class="ls-box" id="mais-vendido">
@@ -1764,7 +1766,42 @@ lojas_html = f'''
   <p class="parceiras-all"><a class="btn btn-ghost btn-sm" href="onde-jogar.html">Ver todas no mapa →</a></p>
 </section>
 '''
-loja = loja.replace('@@LOJAS_PARCEIRAS@@', lojas_html)
+AMZ1 = 'https://www.amazon.com.br/Joano-Emblema-do-Rei-Solit%C3%A1rio/dp/6501378435'
+AMZ2 = 'https://www.amazon.com.br/Livro-Caixa-Desejos-Pregui%C3%A7osos-Ilustrado/dp/6501786460'
+def _livro(img, tit, tag, preco, botoes, extra=''):
+    return (f'<li class="livro"><img src="assets/livros/{img}.jpg" alt="{html.escape(tit, quote=True)}" width="1000" height="1000" loading="lazy" decoding="async">'
+            f'<div class="tx-body"><span class="badge static tx-cat">{tag}</span><h3>{html.escape(tit)}</h3>'
+            f'<div class="tx-foot"><b>{preco}</b></div><div class="livro-btns">{botoes}</div>{extra}</div></li>')
+_amz = lambda u: f'<a class="btn btn-ghost btn-sm" href="{u}" target="_blank" rel="noopener">Comprar na Amazon</a>'
+livros_html = f'''
+<section class="section livros" id="livros">
+  {sec_head('Livros', 'Leia as aventuras de Joano, por Edme Neto')}
+  <div class="livro-hero">
+    <img src="assets/livros/emblema-fisico.jpg" alt="Livro Joano — O Emblema do Rei Solitário" width="1000" height="1000" loading="lazy" decoding="async">
+    <div class="lh-copy"><span class="badge static tx-cat">1º livro da série</span>
+      <h3>Joano — O Emblema do Rei Solitário</h3>
+      <p>Um bebê com um emblema real, uma guerra recomeçada e um garoto criado entre os étheris. Uma aventura fantástica infanto-juvenil cheia de perigos, mistérios e uma quantidade considerável de decisões estúpidas.</p>
+      <p class="lh-price"><b>R$ 65,00</b> físico · <b>R$ 15,00</b> e-book</p>
+      <div class="livro-btns lh-btns"><button class="btn btn-red" type="button" data-add="livro-emblema">Adicionar ao pedido</button>
+        <a class="btn btn-ghost" href="{AMZ1}" target="_blank" rel="noopener">Comprar na Amazon</a>
+        <a class="btn btn-ghost" href="https://leia-mais.com/livro/joano-o-emblema-do-rei-solitario/" target="_blank" rel="noopener">Espaço Leia Mais</a>
+        <a class="btn btn-ghost" href="https://www.amazon.com.br/dp/B0F4HY42DH" target="_blank" rel="noopener">E-book na Amazon</a></div>
+      <details class="lh-sinopse"><summary>Ler a sinopse completa</summary>
+        <p>Um pequeno grupo de étheris, em meio a uma das inúmeras guerras contra os humanos, sequestrou um bebê que portava um emblema da família real. Ao barganhar com o rei, o emblema foi exposto e destruído pelos étheris, partindo-se em quatro partes. Porém, o rei percebeu que aquele não era seu filho, e a guerra recomeçou.</p>
+        <p>Ryzu, uma das sequestradoras, sentiu piedade pelo bebê indefeso entre os cascos e flechas. Resgatou-o e fugiu com ele para o subterrâneo, onde os étheris vivem. O caos se instalou na vila: havia um humano entre eles. Sem opções melhores, decidiram que ele seria criado por Ryzu. Ao examinar o bebê, ela encontrou um dos fragmentos do emblema quebrado, que tinha escrito “Jo” e “Ano”.</p>
+        <p>O plano era enviar o garoto aos 14 anos para sua jornada solitária, que abriria a porta da grande mina e iniciaria um ataque étheri ao castelo humano. Mas um acidente o obrigou a se aventurar aos 11 anos, sem treinamento ou conhecimento sobre a superfície. Pelo menos, não estava sozinho.</p></details>
+    </div>
+  </div>
+  <h3 class="livros-sub">Outros livros</h3>
+  <ul class="livros-grid">
+    {_livro('caixa-fisico', 'Caixa dos Desejos Preguiçosos', 'Livro físico', 'R$ 39,00', '<button class="btn btn-red btn-sm" type="button" data-add="livro-caixa-desejos">Adicionar ao pedido</button>' + _amz(AMZ2))}
+    {_livro('caixa-ebook', 'Caixa dos Desejos Preguiçosos', 'E-book', 'R$ 5,99', _amz('https://www.amazon.com.br/dp/B0G3HH5STG'))}
+    <li class="livro"><img src="assets/livros/combo.jpg" alt="Combo dos livros de Joano" width="1000" height="750" loading="lazy" decoding="async"><div class="tx-body"><span class="badge static tx-cat">Combo</span><h3>Lotes e combos</h3><div class="tx-foot"><b>Sob consulta</b></div><div class="livro-btns"><a class="btn btn-ghost btn-sm" href="https://www.edmeneto.com.br/contato" target="_blank" rel="noopener">Falar com o autor</a></div></div></li>
+    <li class="livro"><img src="assets/livros/sinopse.jpg" alt="Livro Joano em shadowbox" width="1280" height="735" loading="lazy" decoding="async"><div class="tx-body"><span class="badge static tx-cat">Arte</span><h3>Joano em shadowbox</h3></div></li>
+  </ul>
+</section>
+'''
+loja = loja.replace('@@LOJAS_PARCEIRAS@@', lojas_html + livros_html)
 st_html = ''.join(f'<li class="store sl" data-i="{i}" tabindex="0" role="button" aria-label="Ver {html.escape(n)} no mapa"><img class="gc-logo" src="assets/lojas/{h}.webp" alt="" width="34" height="34" loading="lazy"><b>{n}</b><span class="sl-go" aria-hidden="true">⌖</span></li>' for i, (n, h, a, d) in enumerate(STORES))
 ev_html = tn_home
 

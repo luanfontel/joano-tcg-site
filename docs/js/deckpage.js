@@ -155,7 +155,6 @@
       '<span class="dk-info"><b class="dk-name">' + esc(d.nome) + '</b>' +
       '<span class="dk-sub">' + esc(d.estrategia) + '</span>' + champLine(d) +
       '<span class="dk-rating">' + nota + '</span>' +
-      '<span class="dk-author-rating">Nota do autor: ' + starsHtml(d.notaAutor) + ' <b>' + fmtNota(d.notaAutor) + '</b></span>' +
       '<span class="dk-row"><span>' + d.formatoLabel + '</span><span>' + d.usos + ' usos</span><span>' + fmtDate(d.criadoEm) + '</span></span>' +
       '<span class="dk-row dk-pilot"><span>por</span><b>' + esc(d.autor.nome) + '</b></span></span></a></li>';
   }
@@ -310,7 +309,7 @@
     var box = $('#dkd-cbox'), d = detail.data; if (!box || !d) return;
     var u = user(), st = Auth.accountStatus ? Auth.accountStatus(u || null) : { logado: !!u };
     box.hidden = false;
-    if (d.proprio) { box.innerHTML = '<p class="dkd-cmsg">Você não pode avaliar o seu próprio deck. A sua nota de autor aparece separada da média da comunidade.</p>'; return; }
+    if (d.proprio) { box.innerHTML = '<p class="dkd-cmsg">Você não pode avaliar o seu próprio deck.</p>'; return; }
     if (!u || !st.completo) {
       var rows = reqItems(st);
       box.innerHTML = '<h3 class="dkd-lab">Para avaliar e comentar você precisa cumprir os requisitos da conta</h3><ul class="dkd-reqs">' +
@@ -377,7 +376,7 @@
         '<section class="dkd-box dkd-strat-m"><h3 class="dkd-lab">Estratégia do autor</h3><p>' + esc(d.estrategia) + '</p>' + (d.resultados ? '<p class="dkd-results"><b>Resultados recentes:</b> ' + esc(d.resultados) + '</p>' : '') + '</section>' +
         '<section class="dkd-box dkd-rate" id="dkd-rate-block"><h3 class="dkd-lab">Avaliações da comunidade</h3>' +
           '<div class="dkd-rate-grid"><div class="dkd-avg"><div class="dkd-avg-num">' + (d.notaMedia != null ? fmtNota(d.notaMedia) : '—') + '</div><div>' + mediaTxt + '</div></div>' +
-          '<p class="dkd-author-note">Nota do autor (separada da média da comunidade): ' + starsHtml(d.notaAutor) + ' <b>' + fmtNota(d.notaAutor) + '</b></p></div>' +
+          '</div>' +
           '<div id="dkd-comments" class="dkd-comments"><p class="dkd-note">Carregando comentários…</p></div>' +
         '</section>' +
         '<section class="dkd-box"><h3 class="dkd-lab">Lista de cartas <small>(' + d.totalCartas + ' cartas)</small></h3>' + cardsHtml + '</section>' +
