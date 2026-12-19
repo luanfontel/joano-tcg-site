@@ -3289,3 +3289,20 @@ a.cp-pin{text-decoration:none;transition:transform .15s,box-shadow .15s}a.cp-pin
   .cp-abw .cp-banbox .bn small{font-size:15px;margin-top:8px}
 }
 @media(min-width:901px){.cp-abw .cp-tn{font-size:51px!important}.cp-abw .cp-th{gap:0 30px!important}}
+/* ===== Mobile (≤900px): banner do campeão centralizado + alvos de toque ≥44px ===== */
+@media(max-width:900px){
+  .cp-t.cp-win{padding:1.4rem 1rem!important}
+  .cp-t.cp-win .cp-champ{display:flex!important;flex-direction:column;align-items:center;text-align:center;gap:.2rem;margin-bottom:.6rem}
+  .cp-t.cp-win .cp-ring{width:132px!important;height:132px!important}
+  .cp-t.cp-win .cp-tmain{text-align:center}
+  .cp-t.cp-win .cp-th{justify-content:center;flex-direction:column;align-items:center;gap:.4rem}
+  .cp-t.cp-win .cp-meta{justify-content:center;max-width:none!important}
+  .cp-t.cp-win .cp-us{justify-content:center}
+  .cp-t.cp-win .cp-deckbtn{text-align:center}
+  .cp-t.cp-win .cp-deckbtn .btn{display:block;width:100%;min-height:48px;line-height:48px;padding:0}
+  .cp-banbox{margin-top:1.2rem}
+  .btn-sm,.foot-rev,.site-footer a,footer a{min-height:44px;display:inline-flex;align-items:center}
+  .ig{min-height:44px;display:inline-flex;align-items:center}
+  body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+}
+@media(max-width:900px){.cp-t.cp-win .cp-champ{width:100%;justify-content:center}.cp-t.cp-win .cp-ring{margin:0 auto}.cp-t.cp-win .cp-champ>*{margin-left:auto;margin-right:auto}.cp-t.cp-win .cp-tn{margin-top:.4rem}}
