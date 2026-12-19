@@ -3,7 +3,7 @@
   'use strict';
   var root = document.getElementById('cp-root'), tview = document.getElementById('cp-torneio-view');
   if (!root) return;
-  var S = { tab: 'geral', ok: [], others: [], err: '' };
+  var S = { tab: 'geral', ok: [], others: [], sched: [], err: '' };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]; }); }
   function norm(e) { return String(e || '').trim().toLowerCase(); }
   function user() { try { return window.JoanoAuth && JoanoAuth.currentUser ? JoanoAuth.currentUser() : null; } catch (e) { return null; } }
@@ -91,6 +91,7 @@
     if (S.err) h += '<p class="cp-empty">' + esc(S.err) + '</p>';
     if (S.tab === 'geral') {
       var last = S.ok[0];
+      if (S.sched.length) h += box('Próximos torneios', 'Agendados pela equipe Joano', S.sched.map(function (t) { return '<article class="cp-t"><div class="cp-tin"><h4>' + esc(t.nome) + '</h4><p class="cp-ts">📍 ' + esc(t.local_nome) + (t.inicio ? ' · 📅 ' + fmt(t.inicio) : '') + ' · 👤 ' + esc(t.organizador) + (t.formato ? ' · ' + esc(t.formato) : '') + '</p>' + (t.descricao ? '<p class="cp-ts">' + esc(t.descricao) + '</p>' : '') + '</div></article>'; }).join(''));
       h += box('Último torneio oficial', '', last ? tItem(last, false) : '<p class="cp-empty">Nenhum torneio oficial aprovado ainda. Seja o primeiro: crie um torneio e envie o resultado para aprovação.</p>') + '<div class="cp-two">' + pPlayers(st, 5) + pDecks(st, 5) + '</div>' + pCards(st, 5);
     } else if (S.tab === 'torneios') {
       var mine = S.others.filter(function (t) { return !adm; });
@@ -116,6 +117,7 @@
   function load() {
     var C = window.JoanoComp; if (!C || !C.enabled()) { S.err = 'Rankings indisponíveis neste ambiente.'; view(); return; }
     C.listApproved().then(function (l) { S.ok = l || []; S.err = ''; }).catch(function (e) { S.err = e.message || String(e); })
+      .then(function () { return C.listScheduled ? C.listScheduled().then(function (l) { S.sched = l || []; }).catch(function () {}) : null; })
       .then(function () { return C.listOthers().then(function (l) { S.others = l || []; }).catch(function () {}); }).then(view);
   }
   root.addEventListener('click', function (e) {

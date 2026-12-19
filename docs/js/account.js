@@ -102,7 +102,7 @@
   }
   function googleSelo() { return '<span class="ca-selo-google"><span class="ca-gmark" aria-hidden="true">G</span> do Google</span>'; }
   function avatarInner(u) {
-    var img = u && u.google && u.foto ? '<img src="' + esc(u.foto) + '" alt="" referrerpolicy="no-referrer" loading="lazy">' : '';
+    var img = u && u.foto ? '<img src="' + esc(u.foto) + '" alt="" referrerpolicy="no-referrer" loading="lazy">' : '';
     var g = u && u.google ? '<span class="ca-avatar-g" aria-hidden="true">G</span>' : '';
     return '<span class="ca-avatar-ini" aria-hidden="true">' + esc(initials(u && u.nome)) + '</span>' + img + g;
   }
@@ -188,6 +188,8 @@
     } else if (Auth.hasPassword(u)) {
       pwExtra = '<div class="ca-pw-cta"><span class="fine">Senha do e-mail ativa · login por e-mail: ' + esc(u.email || '') + '</span></div>';
     }
+    var upl = '<div class="ca-foto-cta"><label class="btn btn-ghost btn-sm ca-foto-btn">' + ((u.foto || u.avatar_url) ? 'Trocar foto de perfil' : 'Adicionar foto de perfil') + '<input type="file" id="ca-foto-input" accept="image/jpeg,image/png,image/webp" hidden></label><span class="fine" id="ca-foto-msg" role="status">JPEG, PNG ou WebP, até 2 MB.</span></div>';
+    pwExtra += upl;
     card.innerHTML = avatarHtml(u, 'xl') + '<div class="ca-google-info"><div class="ca-google-name">' + esc(u.nome || '') + '</div><div class="ca-google-mail">' + esc(u.email || '') + '</div><div class="ca-google-origin">' + origin + '</div>' + pwExtra + '</div>';
   }
   function fillPerfilForm(u) {
@@ -867,6 +869,17 @@
       });
     }
 
+    document.addEventListener('change', function (e) {
+      var inp = e.target; if (!inp || inp.id !== 'ca-foto-input') return;
+      var f = inp.files && inp.files[0]; if (!f) return;
+      var msg = $('#ca-foto-msg'), er = Auth.validateAvatarFile && Auth.validateAvatarFile(f);
+      if (er) { if (msg) { msg.textContent = er; msg.className = 'fine ca-foto-err'; } inp.value = ''; return; }
+      if (msg) { msg.textContent = 'Enviando…'; msg.className = 'fine'; }
+      Auth.uploadAvatar(f).then(function () {
+        var u = Auth.current(); if (u) { renderSummary(u); renderSideUser(u); renderPerfilCard(u); }
+        var m2 = $('#ca-foto-msg'); if (m2) { m2.textContent = 'Foto atualizada.'; m2.className = 'fine ca-foto-ok'; }
+      }).catch(function (err) { if (msg) { msg.textContent = (err && err.message) || 'Não foi possível enviar a foto.'; msg.className = 'fine ca-foto-err'; } });
+    });
     /* imagem do Google que falhar: cai nas iniciais */
     document.addEventListener('error', function (e) {
       var t = e.target;

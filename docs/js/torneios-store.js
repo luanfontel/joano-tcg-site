@@ -31,7 +31,7 @@
     enabled: enabled,
     listApproved: function () { return req('/torneios?status=eq.aprovado&order=inicio.desc.nullslast,criado_em.desc&limit=300&select=' + SEL); },
     /* Meus envios (e, para admin, todos os pendentes/recusados) */
-    listOthers: function () { return token().then(function (t) { if (!t) return []; return req('/torneios?status=neq.aprovado&order=criado_em.desc&limit=200&select=' + SEL, null, t); }); },
+    listOthers: function () { return token().then(function (t) { if (!t) return []; return req('/torneios?status=in.(pendente,recusado)&order=criado_em.desc&limit=200&select=' + SEL, null, t); }); },
     submit: function (p) {
       return token().then(function (t) {
         if (!t) throw new Error('Entre na sua conta para enviar o torneio para aprovação.');
@@ -42,6 +42,34 @@
           deck_id: p.deckId || null, banidas: (p.banidas || []).map(function (b) { return clean(b, 60); }).filter(Boolean).slice(0, 10)
         };
         return req('/torneios', { method: 'POST', body: body, headers: { Prefer: 'return=representation' } }, t).then(function (r) { return r && r[0]; });
+      });
+    },
+    listScheduled: function () { return req('/torneios?status=eq.agendado&order=inicio.asc.nullslast&limit=50&select=' + SEL + ',descricao'); },
+    /* Staff: todos os torneios (inclui rascunhos) */
+    staffList: function () { return token().then(function (t) { if (!t) return []; return req('/torneios?order=criado_em.desc&limit=300&select=' + SEL + ',descricao,aprovado_em', null, t); }); },
+    staffSave: function (id, p) {
+      return token().then(function (t) {
+        if (!t) throw new Error('Entre como Staff.');
+        var st = ['rascunho', 'agendado', 'aprovado', 'pendente', 'recusado'].indexOf(p.status) >= 0 ? p.status : 'rascunho';
+        var body = {
+          nome: clean(p.nome, 80), local_tipo: p.localTipo === 'evento' ? 'evento' : 'loja', local_nome: clean(p.localNome, 80),
+          organizador: clean(p.organizador, 60), inicio: /^\d{4}-\d{2}-\d{2}/.test(p.inicio || '') ? String(p.inicio).slice(0, 10) : null,
+          formato: clean(p.formato, 30) || null, jogadores: p.jogadores ? Math.max(2, Math.min(1024, +p.jogadores || 2)) : null,
+          campeao_nome: clean(p.campeao, 60) || null, descricao: clean(p.descricao, 500) || null, status: st,
+          banidas: (p.banidas || []).map(function (b) { return clean(b, 60); }).filter(Boolean).slice(0, 10)
+        };
+        if (st === 'aprovado') body.aprovado_em = new Date().toISOString();
+        if (id) return req('/torneios?id=eq.' + encodeURIComponent(id), { method: 'PATCH', body: body, headers: { Prefer: 'return=representation' } }, t)
+          .then(function (r) { if (!r || !r.length) throw new Error('Sem permissão para editar (só Staff).'); return r[0]; });
+        delete body.aprovado_em;
+        return req('/torneios', { method: 'POST', body: body, headers: { Prefer: 'return=representation' } }, t).then(function (r) { return r && r[0]; });
+      });
+    },
+    staffRemove: function (id) {
+      return token().then(function (t) {
+        if (!t) throw new Error('Entre como Staff.');
+        return req('/torneios?id=eq.' + encodeURIComponent(id), { method: 'DELETE', headers: { Prefer: 'return=representation' } }, t)
+          .then(function (r) { if (!r || !r.length) throw new Error('Sem permissão para excluir (só Staff).'); return true; });
       });
     },
     setStatus: function (id, status, motivo) {

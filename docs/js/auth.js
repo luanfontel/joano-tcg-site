@@ -945,6 +945,14 @@
       });
     });
   }
+  /* Troca só a foto de perfil (mantém o nome atual) */
+  function uploadAvatar(file) {
+    var u = currentUser();
+    if (!u) return Promise.reject(new Error('Entre na sua conta.'));
+    var nome = String(u.display_name || u.nome || '').trim();
+    if (nome.length < 2) nome = String(u.email || 'Jogador').split('@')[0];
+    return completeProfile({ display_name: nome, file: file });
+  }
   function saveProfile(patch) {
     patch = patch || {};
     var out = {};
@@ -975,6 +983,27 @@
     consumeSessionFromUrl();
     scheduleRefresh();
   }
+
+  /* Staff: pergunta ao servidor (is_admin) se a conta logada é Staff e libera os botões de admin */
+  var staffChecked = '';
+  function checkStaff() {
+    if (!SB_ENABLED) return;
+    var u = currentUser(); if (!u || !u.email || staffChecked === u.email) return;
+    staffChecked = u.email;
+    getAccessToken().then(function (tok) {
+      if (!tok) { staffChecked = ''; return; }
+      return fetch(SUPABASE_URL + '/rest/v1/rpc/is_admin', { method: 'POST', headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' }, body: '{}' })
+        .then(function (r) { return r.ok ? r.json() : false; })
+        .then(function (ok) {
+          if (ok === true) {
+            var raw = window.ADMIN_EMAILS || []; var arr = Array.isArray(raw) ? raw.slice() : String(raw).split(',');
+            arr.push(u.email); window.ADMIN_EMAILS = arr; window.JOANO_STAFF = true;
+            notifyAuthChange();
+          }
+        });
+    }).catch(function () { staffChecked = ''; });
+  }
+  if (SB_ENABLED) { setTimeout(checkStaff, 400); window.addEventListener('joano-auth-change', function () { setTimeout(checkStaff, 0); }); }
 
   window.JoanoAuth = {
     /* API original */
@@ -1028,6 +1057,7 @@
     requestPasswordReset: requestPasswordReset,
     completeProfile: completeProfile,
     saveProfile: saveProfile,
+    uploadAvatar: uploadAvatar,
     validateAvatarFile: validateAvatarFile,
     resizeAvatarBlob: resizeAvatarBlob,
     accountStatus: accountStatus,

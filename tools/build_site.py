@@ -3,7 +3,7 @@ VER = '00000000'
 W = '/Users/teste/Library/Application Support/Claude/scratch-workspaces/5d3aefd7-258e-4ba9-aa73-b03a18304658/f85b169c-a569-4549-ad4e-c6dc7d4c15df/scratch-2026-12-10-8ba8da'
 S = W + '/docs'
 BASE = 'https://joano.com.br/'
-NOINDEX_PAGES = ('carrinho.html', 'checkout.html', 'entrar.html', 'conta.html', 'pedido.html', 'deck.html', 'galeria.html', 'decks-meta.html')
+NOINDEX_PAGES = ('carrinho.html', 'checkout.html', 'entrar.html', 'conta.html', 'pedido.html', 'deck.html', 'galeria.html', 'decks-meta.html', 'staff.html')
 shutil.rmtree(S + '/wireframes', ignore_errors=True)
 open(S + '/CNAME', 'w').write('joano.com.br')
 IMG = '/private/tmp/claude-501/s/229844728276/scratchpad/imgs'
@@ -469,7 +469,7 @@ def critical_css(fname, body_text=''):
     for m in re.finditer(r'id="([^"]*)"', body_text or ''):
         tokens.add(m.group(1))
     base = ('site-header brand menu nav-special nav-cta nav-play hdr-tools tool t-label cart-count menu-btn '
-            'tabbar tab-dice more-sheet more-bg more-panel more-grip more-play site-footer foot-grid skip modal '
+            'tabbar tab-dice more-sheet more-bg more-panel more-grip more-play site-footer foot-grid foot-a foot-col foot-brand foot-bar skip modal '
             'modal-box modal-x bg-art sr-only page-hero section ink reveal in on open loaded active is-active toast')
     tokens.update(base.split())
     if 'card-thumb' in tokens or fname in ('index.html', 'loja.html', 'expansao.html', 'decks.html', 'deck.html', 'como-jogar.html') or fname.startswith('expansao-') or fname == 'promocionais.html' or fname.startswith('carta-'):
@@ -496,6 +496,10 @@ def critical_css(fname, body_text=''):
         extra += ' carta-page carta-voltar carta-layout carta-figura carta-info carta-tabela carta-bloco carta-dur carta-mais carta-mais-grid carta-mini'
     if extra:
         tokens.update(extra.split())
+    if fname == 'staff.html':
+        import re as _re
+        tokens.update(_re.findall(r'(?:st|cp|dkd)-[a-z0-9-]+', open(S + '/js/staff.js').read()))
+        tokens.update('btn btn-red btn-ghost btn-sm form input on bad ok'.split())
     if fname == 'competitivo.html':
         import re as _re
         tokens.update(_re.findall(r'(?:cp|tr)-[a-z0-9-]+', open(S + '/js/competitivo.js').read() + open(S + '/js/torneio.js').read()))
@@ -553,6 +557,9 @@ def page(fname, title, body, desc, extra_head='', jsonld=None):
     elif fname == 'competitivo.html':
         extra_scripts = (f'<script src="js/decks-store.js?v={VER}" defer></script>\n<script src="js/torneio.js?v={VER}" defer></script>\n'
                          f'<script src="js/torneios-store.js?v={VER}" defer></script>\n<script src="js/competitivo.js?v={VER}" defer></script>\n')
+    elif fname == 'staff.html':
+        extra_scripts = (f'<script src="js/decks-store.js?v={VER}" defer></script>\n<script src="js/torneios-store.js?v={VER}" defer></script>\n'
+                         f'<script src="js/staff.js?v={VER}" defer></script>\n')
     elif fname == 'conexoes.html':
         extra_scripts = f'<script src="js/conexoes.js?v={VER}" defer></script>\n'
     elif fname == 'deck.html':
@@ -563,7 +570,7 @@ def page(fname, title, body, desc, extra_head='', jsonld=None):
     crit_css = critical_css(fname, body + nav + foot_nav)
     # Páginas estáticas (e as 5 URLs do teste) usam só o CSS crítico filtrado (sem CSS externo bloqueando/baixando à toa).
     # Páginas com componentes dinâmicos pesados (conta, carrinho, decks, contador, mapa) mantêm o CSS completo assíncrono.
-    self_css = fname not in ('carrinho.html', 'checkout.html', 'entrar.html', 'conta.html', 'pedido.html', 'decks.html', 'competitivo.html', 'decks-meta.html', 'deck.html', 'onde-jogar.html', 'contador.html', 'conexoes.html')
+    self_css = fname not in ('carrinho.html', 'checkout.html', 'entrar.html', 'conta.html', 'pedido.html', 'decks.html', 'competitivo.html', 'decks-meta.html', 'staff.html', 'deck.html', 'onde-jogar.html', 'contador.html', 'conexoes.html')
     if self_css:
         css_tags = f'<style>{crit_css}</style>\n'
     else:
@@ -576,7 +583,7 @@ def page(fname, title, body, desc, extra_head='', jsonld=None):
                        f'<script src="js/products.js?v={VER}" defer></script>\n'
                        f'<script src="js/auth.js?v={VER}" defer></script>\n')
         shop_script = f'<script src="js/shop.js?v={VER}" defer></script>\n'
-    elif fname in ('decks.html', 'decks-meta.html', 'competitivo.html'):
+    elif fname in ('decks.html', 'decks-meta.html', 'competitivo.html', 'staff.html'):
         pre_scripts = (f'<script src="js/config.js?v={VER}" defer></script>\n'
                        f'<script src="js/auth.js?v={VER}" defer></script>\n'
                        + (f'<script src="js/google-config.js?v={VER}" defer></script>\n' if fname in ('decks.html', 'competitivo.html') else ''))
@@ -670,17 +677,17 @@ def page(fname, title, body, desc, extra_head='', jsonld=None):
   </div>
 </div>
 <footer class="site-footer">
-  <div class="foot-grid">
-    <div>
+  <div class="foot-grid foot-a">
+    <div class="foot-brand">
       <a class="brand" href="index.html">{logo_tag}</a>
       <p class="serif">Um card game de duelos, valores e atributos.</p>
       <a class="foot-rev" href="representante.html">Revenda na sua loja</a>
     </div>
-    <ul>
-      {foot_nav}
-    </ul>
-    <p class="fine">Personagens e artes © Joano / Edme Neto.<br>Siga no Instagram: <a href="https://www.instagram.com/joanotcg/" target="_blank" rel="noopener">@joanotcg</a><br><a href="sobre.html">Sobre o Joano TCG</a> · <a href="privacidade.html">Privacidade</a> · <a href="termos.html">Termos</a></p>
+    <div class="foot-col"><b>Jogo</b><ul><li><a href="como-jogar.html">Como jogar</a></li><li><a href="expansao.html">Expansões</a></li><li><a href="decks.html">Decks</a></li><li><a href="competitivo.html">Competitivo</a></li></ul></div>
+    <div class="foot-col"><b>Comprar e jogar</b><ul><li><a href="loja.html">Compre Joano</a></li><li><a href="onde-jogar.html">Onde jogar</a></li><li class="nav-play"><a href="{PLAY_URL}" target="_blank" rel="noopener">{PLAY_INNER}</a></li><li><a href="contador.html">Contador de pontos</a></li></ul></div>
+    <div class="foot-col"><b>Comunidade</b><ul><li><a href="https://www.instagram.com/joanotcg/" target="_blank" rel="noopener">@joanotcg no Instagram</a></li><li><a href="sobre.html">Sobre o Joano TCG</a></li><li><a href="privacidade.html">Privacidade</a></li><li><a href="termos.html">Termos</a></li></ul></div>
   </div>
+  <div class="foot-bar"><span>Personagens e artes © Joano / Edme Neto.</span><span>Feito em Belém</span></div>
 </footer>
 <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-label="Detalhes da carta">
   <div class="modal-box"><button class="modal-x" aria-label="Fechar">×</button><div id="modal-body"></div></div>
@@ -1305,6 +1312,17 @@ decks_meta = '''
 </section>
 <section class="section dkmeta">
   <div id="dkmeta-root"><p class="lead">Carregando painel do meta…</p></div>
+</section>
+'''
+
+staff_page = '''
+<section class="page-hero compact">
+  <div class="ink ink-a"></div>
+  <h1>PAINEL STAFF</h1>
+  <p class="tagline big">Torneios, campeões e decks da comunidade · só para a equipe Joano.</p>
+</section>
+<section class="section st-sec">
+  <div id="st-root"><p class="lead">Carregando painel…</p></div>
 </section>
 '''
 
@@ -2197,6 +2215,7 @@ pages = {
     'decks.html': ('Decks de Joano TCG — Listas e estratégias da comunidade', decks, 'Descubra decks de 20 cartas de Joano TCG compartilhados pela comunidade, com estratégia, formato e lista completa de cartas.'),
     'competitivo.html': ('Competitivo — Torneios oficiais, ranking e cartas banidas | Joano TCG', competitivo, 'Ranking de jogadores e decks campeões, cartas mais usadas e mais banidas nos torneios oficiais de Joano TCG.'),
     'conexoes.html': ('Conexões entre cartas — quem ajuda quem | Joano TCG', conexoes, 'Descubra quais cartas de efeito ajudam ou prejudicam cada tipo de personagem em Joano TCG.'),
+    'staff.html': ('Painel Staff | Joano TCG', staff_page, 'Painel interno da equipe Joano TCG.'),
     'decks-meta.html': ('Painel do Meta — Decks da Comunidade | Joano TCG', decks_meta, 'Painel interno de estatísticas dos decks da comunidade Joano TCG.'),
     'deck.html': ('Deck', deck_page, 'Página de um deck da comunidade de Joano TCG.'),
     'carrinho.html': ('Meu pedido', carrinho, 'Seu pedido Joano TCG.'),

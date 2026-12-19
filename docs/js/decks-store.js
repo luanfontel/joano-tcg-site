@@ -587,6 +587,22 @@
   }
   var supabaseAdapter = {
     name: 'supabase',
+    /* Admin: remove só o deck (cartas do deck e avaliações saem junto por cascade; o catálogo de cartas não é tocado) */
+    updateDeck: function (id, d) {
+      return requireBackendToken().then(function (tok) {
+        var body = { nome: sanitizeText(d.nome || '', 60), estrategia: sanitizeText(d.estrategia || '', 180), resultados: sanitizeText(d.resultados || '', 120) };
+        if (body.nome.length < 3) throw new Error('Nome do deck: mínimo 3 caracteres.');
+        return sbRequest('/decks?id=eq.' + encodeURIComponent(id), { method: 'PATCH', body: body, headers: { Prefer: 'return=representation' } }, tok);
+      }).then(function (r) { if (!r || !r.length) throw new Error('Sem permissão para editar (só Staff ou o autor).'); return r[0]; });
+    },
+    deleteDeck: function (id) {
+      return requireBackendToken().then(function (tok) {
+        return sbRequest('/decks?id=eq.' + encodeURIComponent(id), { method: 'DELETE', headers: { Prefer: 'return=representation' } }, tok);
+      }).then(function (r) {
+        if (!r || !r.length) throw new Error('Sem permissão para excluir este deck (só administradores ou o autor).');
+        return true;
+      });
+    },
     listDecks: sbListEnriched,
     getDeck: function (id, opts) {
       return sbFetchDeckRow(id).then(function (row) {
@@ -697,6 +713,8 @@
     isSupabase: SB_ENABLED,
     listDecks: function (opts) { return adapter.listDecks(opts); },
     getDeck: function (id, opts) { return adapter.getDeck(id, opts); },
+    updateDeck: function (id, d) { return adapter.updateDeck ? adapter.updateDeck(id, d) : Promise.reject(new Error('Edição disponível só com o servidor conectado.')); },
+    deleteDeck: function (id) { return adapter.deleteDeck ? adapter.deleteDeck(id) : Promise.reject(new Error('Exclusão disponível só com o servidor conectado.')); },
     createDeck: function (data) { return adapter.createDeck(data); },
     hashEmail: hashEmail,
     rateDeck: function (id, nota, comentario) { return adapter.rateDeck(id, nota, comentario); },
