@@ -18,7 +18,7 @@
     var pl = {}, dk = {}, used = {}, ban = {}, withDeck = 0;
     S.ok.forEach(function (t) {
       var k = norm(t.campeao_nome); if (k) { pl[k] = pl[k] || { nome: t.campeao_nome, n: 0 }; pl[k].n++; }
-      if (t.deck_id && t.deck) { dk[t.deck_id] = dk[t.deck_id] || { nome: t.deck.nome, id: t.deck_id, n: 0 }; dk[t.deck_id].n++; }
+      if (t.deck_id && t.deck) { dk[t.deck_id] = dk[t.deck_id] || { nome: t.deck.nome, id: t.deck_id, n: 0 }; dk[t.deck_id].n++; if (!dk[t.deck_id].t || String(t.inicio || '') > String(dk[t.deck_id].t.inicio || '')) dk[t.deck_id].t = t; }
       if (t.deck && t.deck.deck_cards && t.deck.deck_cards.length) { withDeck++; t.deck.deck_cards.forEach(function (x) { used[x.arquivo] = (used[x.arquivo] || 0) + 1; }); }
       (t.banidas || []).forEach(function (b) { ban[b] = (ban[b] || 0) + 1; });
     });
@@ -39,7 +39,9 @@
   function box(t, sub, body) { return '<section class="cp-box"><h3>' + t + '</h3>' + (sub ? '<p class="cp-sub">' + sub + '</p>' : '') + body + '</section>'; }
 
   function pPlayers(st, n) { return box('🏆 Ranking de jogadores', 'Quem mais venceu torneios oficiais', table(st.players.slice(0, n).map(function (p) { return [avatarJogador(p.nome) + esc(p.nome), p.n]; }), 'Jogador')); }
-  function pDecks(st, n) { return box('🃏 Ranking de decks', 'Decks que mais venceram', table(st.decks.slice(0, n).map(function (d) { return ['<a href="decks.html#deck=' + esc(d.id) + '">' + esc(d.nome) + '</a>', d.n]; }), 'Deck')); }
+  function pDecks(st, n) { return box('🃏 Ranking de decks', 'Decks que mais venceram', table(st.decks.slice(0, n).map(function (d) { var t = d.t || {}, m = /^(\d{4})-(\d{2})-(\d{2})/.exec(t.inicio || ''), dt = m ? m[3] + '.' + m[2] + '.' + m[1].slice(2) : '';
+      var info = [t.campeao_nome, dt, t.local_nome].filter(Boolean).map(esc).join(' - ');
+      return ['<a href="decks.html#deck=' + esc(d.id) + '">' + esc(d.nome) + '</a>' + (info ? '<small class="cp-dinfo">' + info + '</small>' : ''), d.n]; }), 'Deck')); }
   function pCards(st, n) {
     var tot = st.withDeck || 1;
     return box('📊 Uso de cartas', 'Baseado em torneios aprovados', '<div class="cp-two"><div><h4>Mais usadas nos decks campeões</h4>' + bars(st.used, n, false, function (x) { return Math.round(x.n / tot * 100) + '%'; }) + '</div><div><h4>Mais banidas</h4>' + bars(st.ban, n, true, function (x) { return x.n + 'x'; }) + '</div></div>');
