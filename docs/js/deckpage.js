@@ -203,6 +203,8 @@
   var detail = { id: null, data: null, selection: 0 };
   function selectorOptions(groups) { return groups; }
   /* Conexões do deck (versão D): resumo + cobertura + alertas + cartão por efeito */
+  function isArena(a) { return /^arena-/.test(a); }
+  function cardSrc(a) { return 'assets/cards/' + esc(a) + (isArena(a) ? '.jpg' : '-256.webp'); }
   function deckConexoesHtml(d) {
     var CX = window.JoanoConexoes; if (!CX) return '';
     var inDeck = d.cartas.map(function (c) { return { c: c, info: byFile[c.arquivo] }; }).filter(function (x) { return x.info; });
@@ -211,7 +213,7 @@
     var effs = CX.effects.filter(function (e) { var k = String(e.c.nome).replace(/\s*\(.*$/, ''); if (seenEff[k] || !inDeck.some(function (x) { return x.info === e.c; })) return false; seenEff[k] = 1; return true; });
     if (!effs.length) return '<section class="dkd-box dkc"><h3 class="dkd-lab">Conexões do deck</h3><p class="dkd-side-note">Este deck não tem cartas de efeito que mudam status, então não há conexões para mostrar.</p></section>';
     var helped = {}, hurt = {}, nConex = 0;
-    function face(x) { return '<img src="assets/cards/' + esc(x.info.arquivo) + '-256.webp" alt="" loading="lazy" width="40" height="71">'; }
+    function face(x) { return '<img src="' + cardSrc(x.info.arquivo) + '" alt="" loading="lazy" width="40" height="71">'; }
     function chip(x, cls) { return '<span class="dkc-ch ' + cls + '"><i class="dkc-f">' + face(x) + '</i><b>' + esc(String(x.info.nome).replace(/\s*\(.*$/, '')) + '</b>' + (x.c.qtd > 1 ? ' <small>×' + x.c.qtd + '</small>' : '') + '</span>'; }
     var cards = effs.map(function (e) {
       var segs = e.segs.map(function (s) {
@@ -224,7 +226,7 @@
           : '<p class="dkc-note">Nenhum personagem do seu deck é alvo desta parte.</p>';
         return '<div class="dkc-seg ' + (good ? 'good' : 'bad') + '"><div class="dkc-h"><span class="dkc-tag">' + (good ? '▲ AJUDA' : '▼ PREJUDICA') + '</span> <b>' + esc(s.label) + '</b> <span class="dkc-mods">' + esc(CX.modTxt(s.mods)) + '</span></div>' + body + '</div>';
       }).join('');
-      return '<div class="dkc-eff"><div class="dkc-eh"><img src="assets/cards/' + esc(e.c.arquivo) + '-256.webp" alt="" loading="lazy" width="36" height="64"><b>' + esc(String(e.c.nome).replace(/\s*\(.*$/, '')) + '</b></div>' + segs + '</div>';
+      return '<div class="dkc-eff"><div class="dkc-eh"><img src="' + cardSrc(e.c.arquivo) + '" alt="" loading="lazy" width="36" height="64"><b>' + esc(String(e.c.nome).replace(/\s*\(.*$/, '')) + '</b></div>' + segs + '</div>';
     }).join('');
     var nChars = chars.length, nHelped = chars.filter(function (x) { return helped[x.info.arquivo]; }).length;
     var pct = nChars ? Math.round(100 * nHelped / nChars) : 0;
@@ -273,7 +275,7 @@
     if (!items.length) return '';
     return '<ul class="dkb-wrap" aria-label="Cartas do deck">' + items.map(function (c) {
       var i = byFile[c.arquivo];
-      return '<li class="dkb" style="' + (i.tipo === 'Efeito' ? '--fx:50;--fy:40' : faceStyle(c.arquivo)) + '" title="' + esc(i.nome) + (c.qtd > 1 ? ' ×' + c.qtd : '') + '"><span class="dkb-c"><i class="dkb-f"><img src="assets/cards/' + esc(c.arquivo) + '-256.webp" alt="' + esc(i.nome) + '" loading="lazy" width="256" height="456"></i>' +
+      return '<li class="dkb" style="' + (i.tipo === 'Efeito' ? '--fx:50;--fy:40' : faceStyle(c.arquivo)) + '" title="' + esc(i.nome) + (c.qtd > 1 ? ' ×' + c.qtd : '') + '"><span class="dkb-c"><i class="dkb-f"><img src="' + cardSrc(c.arquivo) + '" alt="' + esc(i.nome) + '" loading="lazy" width="256" height="456"></i>' +
         (c.qtd > 1 ? '<em class="dkb-n" aria-label="' + c.qtd + ' unidades">' + c.qtd + '</em>' : '') + '</span><small>' + esc(String(i.nome).replace(/\s*\(.*$/, '')) + '</small></li>';
     }).join('') + '</ul>';
   }
@@ -390,7 +392,7 @@
 
     /* cartas que se conectam: habilidade / efeito + alvos no deck */
     function short(t) { t = String(t || '').replace(/\s+/g, ' ').trim(); return t.length > 150 ? t.slice(0, 147) + '…' : t; }
-    function thumb(x, n) { return '<figure><img src="assets/cards/' + esc(x.i.arquivo) + '-256.webp" alt="' + esc(x.i.nome) + '" loading="lazy" width="40" height="71"><b>' + (n || x.c.qtd) + '×</b></figure>'; }
+    function thumb(x, n) { return '<figure><img src="' + cardSrc(x.i.arquivo) + '" alt="' + esc(x.i.nome) + '" loading="lazy" width="40" height="71"><b>' + (n || x.c.qtd) + '×</b></figure>'; }
     function targets(txt) {
       var t = String(txt || '').toLowerCase();
       if (!/resgat|recupere|recuper|busque/.test(t)) return null;
@@ -406,7 +408,7 @@
     var motors = chars.filter(function (x) { return x.i.habilidade; }).concat(effs.filter(function (x) { return x.i.efeito; }));
     var seen = {}, conn = motors.filter(function (x) { var k = String(x.i.nome); if (seen[k]) return false; seen[k] = 1; return true; }).slice(0, 14).map(function (x) {
       var txt = x.i.habilidade || x.i.efeito, tg = targets(txt);
-      return '<div class="dka-row"><div class="dka-mot"><img class="dka-th" src="assets/cards/' + esc(x.i.arquivo) + '-256.webp" alt="" loading="lazy" width="54" height="96"><div><b>' + esc(String(x.i.nome).replace(/\s*\(.*$/, '')) + (x.c.qtd > 1 ? ' <span class="dka-qt">×' + x.c.qtd + '</span>' : '') + '</b><small>' + esc(x.i.categoria || x.i.tipo || '') + (x.i.valor != null && x.i.tipo === 'Personagem' ? ' · valor ' + esc(x.i.valor) : '') + (x.i.duracao ? ' · ' + esc(x.i.duracao) : '') + '</small></div></div>' +
+      return '<div class="dka-row"><div class="dka-mot"><img class="dka-th" src="' + cardSrc(x.i.arquivo) + '" alt="" loading="lazy" width="54" height="96"><div><b>' + esc(String(x.i.nome).replace(/\s*\(.*$/, '')) + (x.c.qtd > 1 ? ' <span class="dka-qt">×' + x.c.qtd + '</span>' : '') + '</b><small>' + esc(x.i.categoria || x.i.tipo || '') + (x.i.valor != null && x.i.tipo === 'Personagem' ? ' · valor ' + esc(x.i.valor) : '') + (x.i.duracao ? ' · ' + esc(x.i.duracao) : '') + '</small></div></div>' +
         '<div class="dka-arr"><i>→</i></div><div class="dka-dst"><p>' + esc(short(txt)) + '</p>' + (tg ? '<h4>' + tg.label + ' <small>(' + qsum(tg.list) + ')</small></h4><div class="dka-th-row">' + tg.list.slice(0, 9).map(function (y) { return thumb(y); }).join('') + '</div>' : '') + '</div></div>';
     }).join('');
     var connBox = conn ? '<section class="dkd-box dka-box"><h3 class="dkd-lab">Quem ativa quem</h3>' + conn + '</section>' : '';
@@ -429,8 +431,8 @@
     var cardsHtml = ['Personagens', 'Efeitos', 'Outras'].filter(function (k) { return grupos[k].length; }).map(function (k) {
       var n = grupos[k].reduce(function (a, x) { return a + x.qtd; }, 0);
       return '<h3 class="dkd-h">' + k + ' <small>(' + n + ')</small></h3><ul class="dkd-cards">' + grupos[k].map(function (x) {
-        return '<li class="dkd-c"><button type="button" class="card-thumb" data-card="' + esc(x.arquivo) + '" aria-label="Ver ' + esc(x.info.nome) + '">' +
-          '<img src="assets/cards/' + esc(x.arquivo) + '-256.webp" alt="Carta ' + esc(x.info.nome) + '" loading="lazy" width="638" height="1134"></button>' +
+        return '<li class="dkd-c' + (isArena(x.arquivo) ? ' dkd-arena' : '') + '"><button type="button" class="card-thumb" data-card="' + esc(x.arquivo) + '" aria-label="Ver ' + esc(x.info.nome) + '">' +
+          '<img src="' + cardSrc(x.arquivo) + '" alt="Carta ' + esc(x.info.nome) + '" loading="lazy" width="' + (isArena(x.arquivo) ? '600' : '638') + '" height="' + (isArena(x.arquivo) ? '338' : '1134') + '"></button>' +
           '<b class="dkd-cname">' + x.qtd + '× ' + esc(x.info.nome) + '</b><small class="meta">' + esc(x.info.categoria || x.info.tipo || '') + (x.info.valor != null ? ' · valor ' + esc(x.info.valor) : '') + '</small></li>';
       }).join('') + '</ul>';
     }).join('');
@@ -898,7 +900,7 @@
       var lim = maxCopies(c.arquivo);
       var meta = [shortVersao(c.versao), c.tipo, c.categoria, (c.tipo === 'Personagem' && c.valor != null) ? ('valor ' + c.valor) : ''].filter(Boolean).join(' · ');
       return '<li class="dk-card-row" data-arquivo="' + esc(c.arquivo) + '">' +
-        '<img class="dk-card-mini" src="assets/cards/' + esc(c.arquivo) + '-256.webp" alt="" loading="lazy" width="36" height="64">' +
+        '<img class="dk-card-mini" src="' + cardSrc(c.arquivo) + '" alt="" loading="lazy" width="36" height="64">' +
         '<div class="dk-card-line"><b>' + esc(c.nome) + '</b><small>' + esc(meta) + '</small><small>máx. ' + lim + (lim === 1 ? ' cópia' : ' cópias') + '</small></div>' +
         '<div class="dk-card-qty"><button type="button" data-d="-1" aria-label="Tirar uma cópia de ' + esc(c.nome) + '" disabled>−</button><span data-qty>0</span><button type="button" data-d="1" aria-label="Pôr uma cópia de ' + esc(c.nome) + '">+</button></div>' +
         '</li>';
