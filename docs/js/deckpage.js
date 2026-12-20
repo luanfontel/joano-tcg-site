@@ -347,8 +347,9 @@
     var rows = d.cartas.map(function (c) { return { c: c, i: byFile[c.arquivo] }; }).filter(function (x) { return x.i; });
     if (!rows.length) return '';
     var chars = rows.filter(function (x) { return x.i.tipo === 'Personagem'; });
-    var effs = rows.filter(function (x) { return x.i.tipo === 'Efeito'; });
-    var arenas = rows.filter(function (x) { return x.i.tipo !== 'Personagem' && x.i.tipo !== 'Efeito'; });
+    var isAr = function (x) { return isArena(x.c.arquivo) || /^arena$/i.test(String(x.i.categoria || '')); };
+    var effs = rows.filter(function (x) { return x.i.tipo === 'Efeito' && !isAr(x); });
+    var arenas = rows.filter(function (x) { return x.i.tipo !== 'Personagem' && (x.i.tipo !== 'Efeito' || isAr(x)); });
     function qsum(a) { return a.reduce(function (n, x) { return n + x.c.qtd; }, 0); }
     var nCh = qsum(chars), nEf = qsum(effs), nAr = qsum(arenas), total = nCh + nEf + nAr;
     var vs = 0, racas = {}, cats = {};
@@ -405,7 +406,7 @@
       else return null;
       return { label: label, list: list };
     }
-    var motors = chars.filter(function (x) { return x.i.habilidade; }).concat(effs.filter(function (x) { return x.i.efeito; }));
+    var motors = chars.filter(function (x) { return x.i.habilidade; }).concat(effs.concat(arenas).filter(function (x) { return x.i.efeito; }));
     var seen = {}, conn = motors.filter(function (x) { var k = String(x.i.nome); if (seen[k]) return false; seen[k] = 1; return true; }).slice(0, 14).map(function (x) {
       var txt = x.i.habilidade || x.i.efeito, tg = targets(txt);
       return '<div class="dka-row"><div class="dka-mot"><img class="dka-th" src="' + cardSrc(x.i.arquivo) + '" alt="" loading="lazy" width="54" height="96"><div><b>' + esc(String(x.i.nome).replace(/\s*\(.*$/, '')) + (x.c.qtd > 1 ? ' <span class="dka-qt">×' + x.c.qtd + '</span>' : '') + '</b><small>' + esc(x.i.categoria || x.i.tipo || '') + (x.i.valor != null && x.i.tipo === 'Personagem' ? ' · valor ' + esc(x.i.valor) : '') + (x.i.duracao ? ' · ' + esc(x.i.duracao) : '') + '</small></div></div>' +

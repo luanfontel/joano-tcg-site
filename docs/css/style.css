@@ -3384,3 +3384,5 @@ a.cp-pin{text-decoration:none;transition:transform .15s,box-shadow .15s}a.cp-pin
 .dkd-cards .dkd-arena{align-self:start;justify-content:flex-start}.dkd-arena .card-thumb{height:auto}
 .dkd-cards .dkd-arena .card-thumb{aspect-ratio:600/338}
 .dkd-cards .dkd-arena .card-thumb{height:auto!important;min-height:0}
+
+.dka-th[src$='.jpg']{object-fit:cover}
