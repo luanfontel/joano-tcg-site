@@ -3399,3 +3399,9 @@ a.cp-pin{text-decoration:none;transition:transform .15s,box-shadow .15s}a.cp-pin
 .staff-panel .sp-bt button:disabled{opacity:.5}
 .staff-panel .sp-msg{margin:.2rem 0;color:#8fe3a6}.staff-panel .sp-empty{opacity:.75}
 .staff-panel .sp-all{display:block;margin-top:.6rem;color:#e8b04a;min-height:44px;line-height:44px}
+
+/* Home: cartas laterais voltam ao modelo plano com moldura da cor da carta (sem balanço 3D nem canto escuro) */
+.side-slider .c3d.thick{animation:none!important;transform:none!important;--sw:0deg}
+.side-slider .c3d.thick .ed,.side-slider .c3d.thick .back{display:none!important}
+.side-slider .c3d.thick picture{transform:none!important;backface-visibility:visible}
+.side-slider .card-thumb img,.side-slider .c3d img{border-radius:0!important}
