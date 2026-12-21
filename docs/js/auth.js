@@ -999,9 +999,49 @@
             var raw = window.ADMIN_EMAILS || []; var arr = Array.isArray(raw) ? raw.slice() : String(raw).split(',');
             arr.push(u.email); window.ADMIN_EMAILS = arr; window.JOANO_STAFF = true;
             notifyAuthChange();
+            staffBell(tok);
           }
         });
     }).catch(function () { staffChecked = ''; });
+  }
+  /* Sininho da equipe: torneios aguardando aprovação, com aprovar/recusar no próprio painel */
+  function staffBell(tok) {
+    if (document.getElementById('staff-bell')) return;
+    var tools = document.querySelector('.hdr-tools'); if (!tools) return;
+    var H = { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' };
+    function E(x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+    var btn = document.createElement('button'); btn.type = 'button'; btn.id = 'staff-bell'; btn.className = 'tool staff-bell'; btn.setAttribute('aria-label', 'Notificações da equipe'); btn.setAttribute('aria-expanded', 'false');
+    btn.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 17V11a6 6 0 0112 0v6l1.5 2h-15z"/><path d="M10 21a2 2 0 004 0"/></svg><b class="sb-n" hidden>0</b>';
+    tools.insertBefore(btn, tools.firstChild);
+    var panel = document.createElement('div'); panel.className = 'staff-panel'; panel.hidden = true; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Notificações da equipe');
+    document.body.appendChild(panel);
+    var list = [];
+    function fmt(d) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(d || ''); return m ? m[3] + '/' + m[2] + '/' + m[1] : ''; }
+    function render(msg) {
+      var n = btn.querySelector('.sb-n'); n.textContent = list.length; n.hidden = !list.length;
+      panel.innerHTML = '<h3>Torneios para aprovar</h3>' + (msg ? '<p class="sp-msg">' + E(msg) + '</p>' : '') + (list.length ? list.map(function (t) {
+        return '<div class="sp-it" data-id="' + E(t.id) + '"><b>' + E(t.nome) + '</b><small>' + E(t.local_nome) + ' · ' + E(t.organizador) + (t.inicio ? ' · ' + fmt(t.inicio) : '') + '</small>' + (t.campeao_nome ? '<small>🏆 ' + E(t.campeao_nome) + '</small>' : '') +
+          '<div class="sp-bt"><button type="button" data-act="ok">Aprovar</button><button type="button" data-act="no">Recusar</button></div></div>';
+      }).join('') : '<p class="sp-empty">Nenhum torneio aguardando aprovação.</p>') + '<a class="sp-all" href="staff.html">Abrir Painel Staff →</a>';
+    }
+    function load() {
+      return fetch(SUPABASE_URL + '/rest/v1/torneios?select=id,nome,local_nome,organizador,inicio,campeao_nome&status=eq.pendente&order=criado_em.asc', { headers: H })
+        .then(function (r) { return r.ok ? r.json() : []; }).then(function (l) { list = Array.isArray(l) ? l : []; render(); }).catch(function () {});
+    }
+    btn.addEventListener('click', function (e) { e.stopPropagation(); var open = panel.hidden; panel.hidden = !open; btn.setAttribute('aria-expanded', String(open)); if (open) load(); });
+    document.addEventListener('click', function (e) { if (!panel.hidden && !panel.contains(e.target) && !btn.contains(e.target)) { panel.hidden = true; btn.setAttribute('aria-expanded', 'false'); } });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !panel.hidden) { panel.hidden = true; btn.setAttribute('aria-expanded', 'false'); btn.focus(); } });
+    panel.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-act]'); if (!b) return;
+      var id = b.closest('.sp-it').getAttribute('data-id'), ok = b.getAttribute('data-act') === 'ok';
+      var body = ok ? { status: 'aprovado', aprovado_em: new Date().toISOString() } : { status: 'recusado' };
+      b.disabled = true;
+      fetch(SUPABASE_URL + '/rest/v1/torneios?id=eq.' + encodeURIComponent(id), { method: 'PATCH', headers: Object.assign({ Prefer: 'return=representation' }, H), body: JSON.stringify(body) })
+        .then(function (r) { return r.ok ? r.json() : []; })
+        .then(function (r) { if (!r || !r.length) { render('Não foi possível salvar (só Staff).'); return; } list = list.filter(function (t) { return t.id !== id; }); render(ok ? 'Torneio aprovado e publicado no ranking.' : 'Torneio recusado.'); })
+        .catch(function () { render('Erro de rede. Tente de novo.'); });
+    });
+    load(); setInterval(function () { if (panel.hidden) load(); }, 90000);
   }
   /* Etiqueta STAFF: marca qualquer elemento [data-staff-uid] cujo id seja de uma conta Staff */
   var staffSet = null, staffLoading = false;
