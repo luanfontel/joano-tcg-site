@@ -708,17 +708,38 @@
   };
 
   var adapter = SB_ENABLED ? supabaseAdapter : localAdapter;
+  /* Decks de campeão gravados no site (window.TORNEIOS_MULTIDECK em config.js) */
+  function fixedDecks() {
+    var out = [];
+    (window.TORNEIOS_MULTIDECK || []).forEach(function (t) {
+      t.decks.forEach(function (d) {
+        out.push(enrichDeck({
+          id: d.id, nome: d.nome + ' · ' + t.campeao_nome, estrategia: 'Deck campeão do ' + t.nome + '.', formato: 20,
+          autor: { nome: t.campeao_nome }, criador: { nome: t.campeao_nome }, criadoEm: t.inicio + 'T12:00:00Z', atualizadoEm: t.inicio + 'T12:00:00Z',
+          cartas: d.cartas.split(' ').map(function (p) { var x = p.split(':'); return { arquivo: x[0], qtd: +x[1] }; }),
+          campeao: { torneio: t.nome, local: t.local_nome, oficial: true, data: t.inicio, vencedor: t.campeao_nome }
+        }, [], currentAuthUser()));
+      });
+    });
+    return out;
+  }
+  function fixedDeck(id) { return fixedDecks().filter(function (d) { return d.id === String(id); })[0] || null; }
   window.JoanoDecks = {
     adapter: adapter.name,
     isSupabase: SB_ENABLED,
-    listDecks: function (opts) { return adapter.listDecks(opts); },
-    getDeck: function (id, opts) { return adapter.getDeck(id, opts); },
+    listDecks: function (opts) {
+      opts = opts || {};
+      return adapter.listDecks(opts).then(function (l) {
+        return opts.mine ? l : sortDecks((l || []).concat(filterDecks(fixedDecks(), opts)), opts.sort || 'rating');
+      });
+    },
+    getDeck: function (id, opts) { var f = fixedDeck(id); return f ? Promise.resolve(f) : adapter.getDeck(id, opts); },
     updateDeck: function (id, d) { return adapter.updateDeck ? adapter.updateDeck(id, d) : Promise.reject(new Error('Edição disponível só com o servidor conectado.')); },
     deleteDeck: function (id) { return adapter.deleteDeck ? adapter.deleteDeck(id) : Promise.reject(new Error('Exclusão disponível só com o servidor conectado.')); },
     createDeck: function (data) { return adapter.createDeck(data); },
     hashEmail: hashEmail,
-    rateDeck: function (id, nota, comentario) { return adapter.rateDeck(id, nota, comentario); },
-    listComments: function (id) { return adapter.listComments(id); },
+    rateDeck: function (id, nota, comentario) { return fixedDeck(id) ? Promise.reject(new Error('Este deck de campeão ainda não recebe avaliações.')) : adapter.rateDeck(id, nota, comentario); },
+    listComments: function (id) { return fixedDeck(id) ? Promise.resolve([]) : adapter.listComments(id); },
     myDecks: function () { return adapter.myDecks(); },
     metaStats: function () { return adapter.metaStats(); },
     sanitizeText: sanitizeText,

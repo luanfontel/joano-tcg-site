@@ -20,6 +20,7 @@
     S.ok.forEach(function (t) {
       var k = norm(t.campeao_nome); if (k) { pl[k] = pl[k] || { nome: t.campeao_nome, n: 0 }; pl[k].n++; if (t.foto) pl[k].foto = t.foto; }
       if (t.deck_id && t.deck) { dk[t.deck_id] = dk[t.deck_id] || { nome: t.deck.nome, id: t.deck_id, n: 0 }; dk[t.deck_id].n++; if (!dk[t.deck_id].t || String(t.inicio || '') > String(dk[t.deck_id].t.inicio || '')) dk[t.deck_id].t = t; }
+      (t.decks || []).forEach(function (d) { dk[d.id] = dk[d.id] || { nome: d.nome + ' · ' + t.campeao_nome, id: d.id, n: 0, t: t }; dk[d.id].n++; });
       var seen = {};
       (t.decks || (t.deck ? [t.deck] : [])).forEach(function (d) { (d.deck_cards || []).forEach(function (x) { seen[x.arquivo] = 1; }); });
       if (Object.keys(seen).length) { withDeck++; Object.keys(seen).forEach(function (a) { used[a] = (used[a] || 0) + 1; }); }
@@ -74,13 +75,13 @@
     var list = decks.map(function (d) { return bubbles(d.deck_cards); });
     return '<div class="cp-multi"><div class="cp-dtabs" role="tablist" aria-label="Decks do campeão">' + decks.map(function (d, i) {
       return '<button type="button" role="tab" aria-selected="' + (!i) + '" class="' + (i ? '' : 'on') + '" data-cp="deck" data-i="' + i + '">Deck ' + (i + 1) + ' · ' + esc(d.nome) + '</button>';
-    }).join('') + '</div>' + list.map(function (u, i) { return '<div class="cp-dpanel" role="tabpanel"' + (i ? ' hidden' : '') + '>' + (u ? u.html : '') + '</div>'; }).join('') + '</div>';
+    }).join('') + '</div>' + list.map(function (u, i) { return '<div class="cp-dpanel" role="tabpanel"' + (i ? ' hidden' : '') + '>' + (u ? u.html : '') + '<p class="cp-deckbtn"><a class="btn btn-red btn-sm" href="decks.html#deck=' + esc(decks[i].id) + '">Ver deck ' + (i + 1) + '</a></p></div>'; }).join('') + '</div>';
   }
   /* Torneios multideck cadastrados em config.js */
   function multi() {
     return (window.TORNEIOS_MULTIDECK || []).map(function (m) {
       return Object.assign({}, m, { status: 'aprovado', banidas: [], decks: m.decks.map(function (d) {
-        return { nome: d.nome, deck_cards: d.cartas.split(' ').map(function (p) { var x = p.split(':'); return { arquivo: x[0], qtd: +x[1] }; }) };
+        return { id: d.id, nome: d.nome, deck_cards: d.cartas.split(' ').map(function (p) { var x = p.split(':'); return { arquivo: x[0], qtd: +x[1] }; }) };
       }) });
     });
   }
