@@ -110,3 +110,13 @@ window.bansHtml = function (names, faceOf) {
       '<em class="bn-x" aria-label="banida">✕</em></span><small>' + e(n) + '</small></li>';
   }).join('') + '</ul>';
 };
+
+/* Campeões com mais de um deck (multideck). Aparecem no Competitivo junto dos torneios aprovados. */
+window.TORNEIOS_MULTIDECK = [
+  { id: 'multi-hit-2026-12-21', nome: 'Desafio Final de Joano', local_tipo: 'loja', local_nome: 'Hit Legends', inicio: '2026-12-21', campeao_nome: 'Pedro', foto: 'assets/jogadores/pedro.jpg',
+    decks: [
+      { nome: 'Étheris', cartas: 'arena-subterraneo:1 arena-torre-de-ophitar:1 alquimista:3 coletor:3 artesao:3 carta-zele-v2:2 carta-grande-cristal-v2:2 carta-confusomelos-v2:1 escudo-etheri-v2:1 carta-geovo-v2:3' },
+      { nome: 'Bichos', cartas: 'carta-faella-v2:2 mauricio-carta-v2:3 floriano-carta-v2:3 formiga-lume-carta-v2:2 caranga-gigante-carta-v2:1 furao-da-meia-noite:1 carta-preguica-v2:2 esquilograma-full-cassio:3 corre-moleque:1 runa-floresta-negra-v2:1 fofura-extrema-v2:1' },
+      { nome: 'Caravana', cartas: 'arena-caravana-vermelha:2 carta-varez-v2:1 seu-ferreira:2 carta-matilda-v2:2 carta-astolfo-v2:3 carta-cici-v2:3 joseney:3 ultimo-suspiro-do-heroi:2 a-maldita-caixa-v2:2' }
+    ] }
+];

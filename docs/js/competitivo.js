@@ -11,15 +11,18 @@
   function fmt(d) { if (!d) return ''; var x = new Date(String(d).slice(0, 10) + 'T12:00:00'); return isNaN(x) ? '' : x.toLocaleDateString('pt-BR'); }
   var byNome = {}, byArq = {};
   (window.CARDS || []).forEach(function (c) { if (c.nome && !byNome[c.nome]) byNome[c.nome] = c; if (c.arquivo) byArq[c.arquivo] = c; });
-  function thumb(c) { return c ? '<img src="assets/cards/' + esc(c.arquivo) + '-256.webp" alt="" loading="lazy" width="28" height="50">' : '<i></i>'; }
+  function cardImg(a) { return 'assets/cards/' + esc(a) + (/^arena-/.test(a) ? '.jpg' : '-256.webp'); }
+  function thumb(c) { return c ? '<img src="' + cardImg(c.arquivo) + '" alt="" loading="lazy" width="28" height="50">' : '<i></i>'; }
 
   /* ---------- estatísticas (só torneios aprovados) ---------- */
   function stats() {
     var pl = {}, dk = {}, used = {}, ban = {}, withDeck = 0;
     S.ok.forEach(function (t) {
-      var k = norm(t.campeao_nome); if (k) { pl[k] = pl[k] || { nome: t.campeao_nome, n: 0 }; pl[k].n++; }
+      var k = norm(t.campeao_nome); if (k) { pl[k] = pl[k] || { nome: t.campeao_nome, n: 0 }; pl[k].n++; if (t.foto) pl[k].foto = t.foto; }
       if (t.deck_id && t.deck) { dk[t.deck_id] = dk[t.deck_id] || { nome: t.deck.nome, id: t.deck_id, n: 0 }; dk[t.deck_id].n++; if (!dk[t.deck_id].t || String(t.inicio || '') > String(dk[t.deck_id].t.inicio || '')) dk[t.deck_id].t = t; }
-      if (t.deck && t.deck.deck_cards && t.deck.deck_cards.length) { withDeck++; t.deck.deck_cards.forEach(function (x) { used[x.arquivo] = (used[x.arquivo] || 0) + 1; }); }
+      var seen = {};
+      (t.decks || (t.deck ? [t.deck] : [])).forEach(function (d) { (d.deck_cards || []).forEach(function (x) { seen[x.arquivo] = 1; }); });
+      if (Object.keys(seen).length) { withDeck++; Object.keys(seen).forEach(function (a) { used[a] = (used[a] || 0) + 1; }); }
       (t.banidas || []).forEach(function (b) { ban[b] = (ban[b] || 0) + 1; });
     });
     function arr(o) { return Object.keys(o).map(function (k) { return o[k]; }).sort(function (a, b) { return b.n - a.n; }); }
@@ -38,7 +41,7 @@
   }
   function box(t, sub, body) { return '<section class="cp-box"><h3>' + t + '</h3>' + (sub ? '<p class="cp-sub">' + sub + '</p>' : '') + body + '</section>'; }
 
-  function pPlayers(st, n) { return box('🏆 Ranking de jogadores', 'Quem mais venceu torneios oficiais', table(st.players.slice(0, n).map(function (p) { return [avatarJogador(p.nome) + esc(p.nome), p.n]; }), 'Jogador')); }
+  function pPlayers(st, n) { return box('🏆 Ranking de jogadores', 'Quem mais venceu torneios oficiais', table(st.players.slice(0, n).map(function (p) { return [(p.foto ? '<img class="cp-av" src="' + p.foto + '" alt="" width="24" height="24" style="border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:.5rem">' : avatarJogador(p.nome)) + esc(p.nome), p.n]; }), 'Jogador')); }
   function pDecks(st, n) { return box('🃏 Ranking de decks', 'Decks que mais venceram', table(st.decks.slice(0, n).map(function (d) { var t = d.t || {}, m = /^(\d{4})-(\d{2})-(\d{2})/.exec(t.inicio || ''), dt = m ? m[3] + '.' + m[2] + '.' + m[1].slice(2) : '';
       var info = [t.campeao_nome, dt, t.local_nome].filter(Boolean).map(esc).join(' - ');
       return ['<a href="decks.html#deck=' + esc(d.id) + '">' + esc(d.nome) + '</a>' + (info ? '<small class="cp-dinfo">' + info + '</small>' : ''), d.n]; }), 'Deck')); }
@@ -52,15 +55,37 @@
   var IGSVG = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>';
   function igBtn(nome) { var h = igOf(nome); return h ? '<a class="cp-ig" href="https://www.instagram.com/' + h + '/" target="_blank" rel="noopener">' + IGSVG + '<span>@' + h + '</span></a>' : ''; }
   var FACE2 = { 'esquilograma-carta-v2': [45, 30], 'carta-emma-v2': [45, 19] };
-  function usedBubbles(t) {
-    var rows = (t.deck && t.deck.deck_cards || []).map(function (x) { return { c: byArq[x.arquivo], a: x.arquivo, q: +x.qtd || 1 }; }).filter(function (x) { return x.c; });
+  function bubbles(deckCards) {
+    var rows = (deckCards || []).map(function (x) { return { c: byArq[x.arquivo], a: x.arquivo, q: +x.qtd || 1 }; }).filter(function (x) { return x.c; });
     rows.sort(function (a, b) { return (a.c.tipo === 'Efeito') - (b.c.tipo === 'Efeito') || b.q - a.q; });
     var total = rows.reduce(function (n, x) { return n + x.q; }, 0);
-    if (!rows.length) return '';
-    return '<p class="cp-lab">🃏 Cartas usadas · ' + total + ' cartas no deck</p><ul class="cp-us">' + rows.map(function (x) {
+    if (!rows.length) return null;
+    return { total: total, html: '<ul class="cp-us">' + rows.map(function (x) {
       var f = FACE2[x.a] || [50, 20], ef = x.c.tipo === 'Efeito';
-      return '<li title="' + esc(x.c.nome) + ' ×' + x.q + '"><span class="cp-uc"><i class="cp-uf' + (ef ? ' ef' : '') + '" style="--fx:' + f[0] + ';--fy:' + f[1] + '"><img src="assets/cards/' + esc(x.a) + '-256.webp" alt="' + esc(x.c.nome) + '" loading="lazy" width="256" height="456"></i></span><b class="cp-qt">×' + x.q + '</b><small>' + esc(x.c.nome) + '</small></li>';
-    }).join('') + '</ul>';
+      return '<li title="' + esc(x.c.nome) + ' ×' + x.q + '"><span class="cp-uc"><i class="cp-uf' + (ef ? ' ef' : '') + '" style="--fx:' + f[0] + ';--fy:' + f[1] + '"><img src="' + cardImg(x.a) + '" alt="' + esc(x.c.nome) + '" loading="lazy" width="256" height="456"></i></span><b class="cp-qt">×' + x.q + '</b><small>' + esc(x.c.nome) + '</small></li>';
+    }).join('') + '</ul>' };
+  }
+  function usedBubbles(t) {
+    if (t.decks) return multiDecks(t.decks);
+    var u = bubbles(t.deck && t.deck.deck_cards);
+    return u ? '<p class="cp-lab">🃏 Cartas usadas · ' + u.total + ' cartas no deck</p>' + u.html : '';
+  }
+  function multiDecks(decks) {
+    var list = decks.map(function (d) { return bubbles(d.deck_cards); });
+    return '<div class="cp-multi"><div class="cp-dtabs" role="tablist" aria-label="Decks do campeão">' + decks.map(function (d, i) {
+      return '<button type="button" role="tab" aria-selected="' + (!i) + '" class="' + (i ? '' : 'on') + '" data-cp="deck" data-i="' + i + '">Deck ' + (i + 1) + ' · ' + esc(d.nome) + '</button>';
+    }).join('') + '</div>' + list.map(function (u, i) { return '<div class="cp-dpanel" role="tabpanel"' + (i ? ' hidden' : '') + '>' + (u ? u.html : '') + '</div>'; }).join('') + '</div>';
+  }
+  /* Torneios multideck cadastrados em config.js */
+  function multi() {
+    return (window.TORNEIOS_MULTIDECK || []).map(function (m) {
+      return Object.assign({}, m, { status: 'aprovado', banidas: [], decks: m.decks.map(function (d) {
+        return { nome: d.nome, deck_cards: d.cartas.split(' ').map(function (p) { var x = p.split(':'); return { arquivo: x[0], qtd: +x[1] }; }) };
+      }) });
+    });
+  }
+  function withMulti(l) {
+    return l.concat(multi()).sort(function (a, b) { return String(b.inicio || '').localeCompare(String(a.inicio || '')); });
   }
   function orgSmall(t) {
     var f = window.fotoJogador ? fotoJogador(t.organizador) : '';
@@ -77,10 +102,10 @@
     var loc = (t.local_tipo === 'evento' ? '🎪 Evento: ' : '📍 ') + (ig ? '<a class="cp-loc" href="https://www.instagram.com/' + ig + '/" target="_blank" rel="noopener">' + esc(t.local_nome) + '</a>' : esc(t.local_nome));
     var ok = t.status === 'aprovado';
     var st = ok ? '' : t.status === 'recusado' ? '<span class="cp-tag bad">Recusado</span>' : '<span class="cp-tag wait">⏳ Aguardando aprovação</span>';
-    var foto = window.fotoJogador ? fotoJogador(t.campeao_nome) : '';
+    var foto = t.foto || (window.fotoJogador ? fotoJogador(t.campeao_nome) : '');
     var champ = '<div class="cp-champ">' + '<span class="cp-ring">' + (foto ? '<img class="cp-big" src="' + foto + '" alt="' + esc(t.campeao_nome) + '" width="150" height="150" loading="lazy">' : '<span class="cp-big ph">🏆</span>') + '<i class="cp-dm n"></i><i class="cp-dm e"></i><i class="cp-dm s"></i><i class="cp-dm w"></i></span>' + '<p class="cp-cl">🏆 CAMPEÃO</p><b>' + esc(t.campeao_nome) + '</b></div>';
     var bans = (t.banidas || []).length ? '<div class="cp-banbox"><span class="cp-banlab">🚫 BANIDAS</span>' + bansHtml(t.banidas) + '</div>' : '';
-    return '<article class="cp-t' + (ok ? ' cp-win' : '') + '">' + (ok ? '<i class="cp-dm fr n"></i><i class="cp-dm fr e"></i><i class="cp-dm fr s"></i><i class="cp-dm fr w"></i>' + champ : '') + '<div class="cp-tmain"><div class="cp-th"><b class="cp-tn">' + esc(t.nome) + '</b>' + (ok ? orgSmall(t) : '') + st + '</div>' + (ok ? metaOk(t, ig) : '<p class="cp-ts">' + loc + ' · 👤 ' + avatarJogador(t.organizador) + esc(t.organizador) + (t.inicio ? ' · ' + fmt(t.inicio) : '') + (t.jogadores ? ' · ' + t.jogadores + ' jogadores' : '') + '</p>') +
+    return '<article class="cp-t' + (ok ? ' cp-win' : '') + '">' + (ok ? '<i class="cp-dm fr n"></i><i class="cp-dm fr e"></i><i class="cp-dm fr s"></i><i class="cp-dm fr w"></i>' + champ : '') + '<div class="cp-tmain"><div class="cp-th"><b class="cp-tn">' + esc(t.nome) + '</b>' + (ok && t.organizador ? orgSmall(t) : '') + st + '</div>' + (ok ? metaOk(t, ig) : '<p class="cp-ts">' + loc + ' · 👤 ' + avatarJogador(t.organizador) + esc(t.organizador) + (t.inicio ? ' · ' + fmt(t.inicio) : '') + (t.jogadores ? ' · ' + t.jogadores + ' jogadores' : '') + '</p>') +
       (ok ? '' : '<p class="cp-ts">🏆 Campeão: ' + avatarJogador(t.campeao_nome) + '<b>' + esc(t.campeao_nome) + '</b>' + (t.deck ? ' · deck <a href="decks.html#deck=' + esc(t.deck.id) + '">' + esc(t.deck.nome) + '</a>' : '') + '</p>') +
       (ok ? usedBubbles(t) + (t.deck ? '<p class="cp-deckbtn"><a class="btn btn-red btn-sm" href="decks.html#deck=' + esc(t.deck.id) + '">Ver deck campeão</a></p>' : '') + '' : '') +
       (t.status === 'recusado' && t.motivo ? '<p class="cp-ts">Motivo: ' + esc(t.motivo) + '</p>' : '') +
@@ -118,13 +143,19 @@
   window.addEventListener('resize', fit);
   function load() {
     var C = window.JoanoComp; if (!C || !C.enabled()) { S.err = 'Rankings indisponíveis neste ambiente.'; view(); return; }
-    C.listApproved().then(function (l) { S.ok = l || []; S.err = ''; }).catch(function (e) { S.err = e.message || String(e); })
+    C.listApproved().then(function (l) { S.ok = withMulti(l || []); S.err = ''; }).catch(function (e) { S.err = e.message || String(e); })
       .then(function () { return C.listScheduled ? C.listScheduled().then(function (l) { S.sched = l || []; }).catch(function () {}) : null; })
       .then(function () { return C.listOthers().then(function (l) { S.others = l || []; }).catch(function () {}); }).then(view);
   }
   root.addEventListener('click', function (e) {
     var b = e.target.closest('[data-cp]'); if (!b) return; var a = b.dataset.cp;
     if (a === 'tab') { S.tab = b.dataset.t; view(); return; }
+    if (a === 'deck') {
+      var w = b.closest('.cp-multi'), n = +b.dataset.i;
+      Array.prototype.forEach.call(w.querySelectorAll('[data-cp="deck"]'), function (x, i) { x.classList.toggle('on', i === n); x.setAttribute('aria-selected', i === n); });
+      Array.prototype.forEach.call(w.querySelectorAll('.cp-dpanel'), function (x, i) { x.hidden = i !== n; });
+      return;
+    }
     if (a === 'ap' || a === 'rec') {
       var motivo = ''; if (a === 'rec') { motivo = prompt('Motivo da recusa (opcional):') || ''; }
       b.disabled = true;
