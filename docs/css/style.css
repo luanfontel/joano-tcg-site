@@ -3402,6 +3402,7 @@ a.cp-pin{text-decoration:none;transition:transform .15s,box-shadow .15s}a.cp-pin
 
 /* Home: cartas laterais voltam ao modelo plano com moldura da cor da carta (sem balanço 3D nem canto escuro) */
 .side-slider .c3d.thick{animation:none!important;transform:none!important;--sw:0deg}
-.side-slider .c3d.thick .ed,.side-slider .c3d.thick .back{display:none!important}
-.side-slider .c3d.thick picture{transform:none!important;backface-visibility:visible}
+.side-slider .c3d.thick .ed{display:none!important}
+.side-slider .c3d.thick picture{transform:translateZ(.3px)!important;backface-visibility:hidden}
+.side-slider .c3d.thick .back{transform:rotateY(180deg) translateZ(.3px)!important}
 .side-slider .card-thumb img,.side-slider .c3d img{border-radius:0!important}
