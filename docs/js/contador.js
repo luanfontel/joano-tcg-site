@@ -31,6 +31,7 @@
     if (was < S.goal && nv >= S.goal) win(i);
   }
   function win(i) {
+    stopClock();
     $('#ct-win-t').textContent = 'Jogador ' + (i + 1) + ' venceu!'; $('#ct-win-s').textContent = 'Chegou a ' + S.goal + ' pontos'; $('#ct-win').hidden = false; buzz([40, 60, 40]);
   }
   root.addEventListener('click', function (e) {
@@ -42,8 +43,8 @@
     if (t === 'clearlog') { S.rolls = []; save(); renderLog(); }
     if (t === 'fs') { fullscreen(); $('#ct-menu').hidden = true; }
     if (t === 'undo') { if (S.hist.length) { S.p = S.hist.pop(); paint(); } $('#ct-menu').hidden = true; }
-    if (t === 'reset') { if (confirm('Zerar o placar dos dois jogadores?')) { S.hist.push(S.p.slice()); S.p = [0, 0]; S.rolls = []; paint(); $('#ct-menu').hidden = true; $('#ct-win').hidden = true; } }
-    if (t === 'newgame') { S.p = [0, 0]; S.hist = []; S.rolls = []; paint(); $('#ct-win').hidden = true; }
+    if (t === 'reset') { if (confirm('Zerar o placar dos dois jogadores?')) { S.hist.push(S.p.slice()); S.p = [0, 0]; S.rolls = []; stopClock(); paint(); $('#ct-menu').hidden = true; $('#ct-win').hidden = true; } }
+    if (t === 'newgame') { S.p = [0, 0]; S.hist = []; S.rolls = []; stopClock(); paint(); $('#ct-win').hidden = true; }
         if (t === 'roll') roll();
     if (a.dataset.goal) { S.goal = +a.dataset.goal; paint(); }
   });
@@ -64,9 +65,22 @@
     $$('.ct-ab li').forEach(function (l) { l.classList.toggle('hit', +l.dataset.n === n); });
     $$('.ct-r').forEach(function (r) { r.innerHTML = 'Caiu <b>' + n + '</b> · ' + ATTR[n][1]; r.classList.add('show'); }); buzz([30, 40, 30]);
   }
+  /* cronômetro do turno: 30s a partir do momento em que o dado mostra o atributo */
+  var TURNO = 30, clock = null, fim = 0;
+  $$('.ct-p').forEach(function (s) {
+    s.insertAdjacentHTML('beforeend', '<div class="ct-time" role="timer" hidden><b></b><i><u></u></i></div><button type="button" class="ct-alarm" hidden><b>Tempo esgotado!</b><small>toque para fechar</small></button>');
+    $('.ct-alarm', s).addEventListener('click', stopClock);
+  });
+  function stopClock() { clearInterval(clock); clock = null; $$('.ct-time, .ct-alarm').forEach(function (e) { e.hidden = true; }); }
+  function tick() {
+    var ms = fim - Date.now();
+    if (ms <= 0) { stopClock(); $$('.ct-alarm').forEach(function (e) { e.hidden = false; }); buzz([400, 150, 400, 150, 600]); return; }
+    $$('.ct-time').forEach(function (e) { $('b', e).textContent = Math.ceil(ms / 1000) + 's'; $('u', e).style.width = (ms / TURNO / 10) + '%'; e.classList.toggle('low', ms <= 10000); });
+  }
+  function startClock() { stopClock(); fim = Date.now() + TURNO * 1000; $$('.ct-time').forEach(function (e) { e.hidden = false; }); tick(); clock = setInterval(tick, 200); }
   var lastHit = 0;
   function roll() {
-    if (rolling) return; rolling = true;
+    if (rolling) return; rolling = true; stopClock();
     var res = $('#ct-fres'); $$('.ct-r').forEach(function (r) { r.classList.remove('show'); }); $$('.ct-ab li').forEach(function (l) { l.classList.remove('hit'); });
     $('#ct-fly').classList.add('on');
     var iv = setInterval(function () { buzz(8); }, 150);
@@ -75,7 +89,7 @@
       d.clear(); return d.roll('1d6').then(pick);
     }).then(function (n) {
       clearInterval(iv); if (!(n >= 1 && n <= 6)) n = 1 + Math.floor(Math.random() * 6);
-      light(n);
+      light(n); startClock();
       setTimeout(function () { if (box) box.clear(); $('#ct-fly').classList.remove('on'); res.classList.remove('show'); rolling = false; }, 2600);
     });
   }
