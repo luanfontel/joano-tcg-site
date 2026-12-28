@@ -94,7 +94,7 @@
     return '<span class="cp-org">' + (f ? '<img src="' + f + '" alt="" width="20" height="20" loading="lazy">' : '') + 'ORGANIZADOR ' + esc(t.organizador) + '</span>';
   }
   function metaOk(t, ig) {
-    var pe = t.local_tipo === 'evento' ? '🎪' : '📍', co = COORD[ig];
+    var pe = '📍', co = COORD[ig];
     var pin = co ? '<a class="cp-pin" href="https://www.google.com/maps/dir/?api=1&destination=' + co[0] + ',' + co[1] + '" target="_blank" rel="noopener" aria-label="Como chegar em ' + esc(t.local_nome) + '" title="Como chegar">' + pe + '</a>' : '<span class="cp-pin" aria-hidden="true">' + pe + '</span>';
     var local = ig ? '<a class="cp-igl" href="https://www.instagram.com/' + ig + '/" target="_blank" rel="noopener">' + IGSVG + '@' + esc(ig) + '</a>' : '<span class="cp-igl plain">' + esc(t.local_nome) + '</span>';
     return '<div class="cp-meta">' + pin + local + (t.inicio ? '<span class="cp-mi cp-dt">📅 ' + fmt(t.inicio) + '</span>' : '') + (t.jogadores ? '<span class="cp-mi">' + t.jogadores + ' JOGADORES</span>' : '') + '</div>';
