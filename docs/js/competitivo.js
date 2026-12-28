@@ -50,7 +50,7 @@
     var tot = st.withDeck || 1;
     return box('📊 Uso de cartas', 'Baseado em torneios aprovados', '<div class="cp-two"><div><h4>Mais usadas nos decks campeões</h4>' + bars(st.used, n, false, function (x) { return Math.round(x.n / tot * 100) + '%'; }) + '</div><div><h4>Mais banidas</h4>' + bars(st.ban, n, true, function (x) { return x.n + 'x'; }) + '</div></div>');
   }
-  var IG = [['hit legends', 'hitlegendsbelem'], ['hey! hero', 'heyheropokestore'], ['hey hero', 'heyheropokestore'], ['supra', 'supracards_'], ['imperium', 'imperiumcard.games'], ['ver-o-brick', 'verobrick'], ['corujão', 'corujao.geek'], ['corujao', 'corujao.geek']];
+  var IG = [['hit legends', 'hitlegendsbelem'], ['hey! hero', 'heyheropokestore'], ['hey hero', 'heyheropokestore'], ['supra', 'supracards_'], ['imperium', 'imperiumcard.games'], ['ver-o-brick', 'verobrick'], ['corujão', 'corujao.geek'], ['corujao', 'corujao.geek'], ['pokéroom', 'pokeroompa'], ['pokeroom', 'pokeroompa']];
   var COORD = { 'hitlegendsbelem': [-1.4549349, -48.4873763], 'heyheropokestore': [-1.4291032, -48.4707157], 'verobrick': [-1.4475285, -48.4662336], 'supracards_': [-1.4022386, -48.4493434], 'imperiumcard.games': [-1.4461525, -48.4870308], 'corujao.geek': [-1.4581865, -48.489231] };
   function igOf(nome) { var n = norm(nome); for (var i = 0; i < IG.length; i++) if (n.indexOf(IG[i][0]) >= 0) return IG[i][1]; return ''; }
   var IGSVG = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>';
@@ -61,15 +61,16 @@
     rows.sort(function (a, b) { return (a.c.tipo === 'Efeito') - (b.c.tipo === 'Efeito') || b.q - a.q; });
     var total = rows.reduce(function (n, x) { return n + x.q; }, 0);
     if (!rows.length) return null;
-    return { total: total, html: '<ul class="cp-us">' + rows.map(function (x) {
+    return { total: total, html: '<ul class="cp-us" style="--n:' + rows.length + '">' + rows.map(function (x) {
       var f = FACE2[x.a] || [50, 20], ef = x.c.tipo === 'Efeito';
       return '<li title="' + esc(x.c.nome) + ' ×' + x.q + '"><span class="cp-uc"><i class="cp-uf' + (ef ? ' ef' : '') + '" style="--fx:' + f[0] + ';--fy:' + f[1] + '"><img src="' + cardImg(x.a) + '" alt="' + esc(x.c.nome) + '" loading="lazy" width="256" height="456"></i></span><b class="cp-qt">×' + x.q + '</b><small>' + esc(x.c.nome) + '</small></li>';
     }).join('') + '</ul>' };
   }
   function usedBubbles(t) {
-    if (t.decks) return multiDecks(t.decks);
-    var u = bubbles(t.deck && t.deck.deck_cards);
-    return u ? '<p class="cp-lab">🃏 Cartas usadas · ' + u.total + ' cartas no deck</p>' + u.html : '';
+    if (t.decks && t.decks.length > 1) return multiDecks(t.decks);
+    var one = t.decks && t.decks[0], u = bubbles((one || t.deck || {}).deck_cards);
+    return (u ? '<p class="cp-lab">🃏 Cartas usadas · ' + u.total + ' cartas no deck</p>' + u.html : '') +
+      (one ? '<p class="cp-deckbtn"><a class="btn btn-red btn-sm" href="decks.html#deck=' + esc(one.id) + '">Ver deck campeão</a></p>' : '');
   }
   function multiDecks(decks) {
     var list = decks.map(function (d) { return bubbles(d.deck_cards); });

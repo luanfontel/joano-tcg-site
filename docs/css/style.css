@@ -3276,7 +3276,7 @@ a.cp-pin{text-decoration:none;transition:transform .15s,box-shadow .15s}a.cp-pin
   .cp-abw .cp-mi{font-size:27px;gap:12px}.cp-abw .cp-dt{font-size:27px}
   .cp-abw .cp-lab{position:absolute;left:0;top:236px;margin:0;font-size:22px;letter-spacing:.2em;white-space:nowrap}
   .cp-abw .cp-us{position:absolute;left:0;top:272px;margin:0;padding:0;gap:0;flex-wrap:nowrap!important;overflow:visible!important;width:1540px}
-  .cp-abw .cp-us li{width:112.7px;font-size:15px;line-height:1.35;flex:0 0 auto}
+  .cp-abw .cp-us li{width:min(112.7px,calc(1540px / var(--n,13)));font-size:15px;line-height:1.35;flex:0 0 auto}
   .cp-abw .cp-uc{width:86px;height:86px;border-width:3px;margin:0 auto 14px}
   .cp-abw .cp-qt{left:60px;top:58px;min-width:42px;height:32px;font-size:21px;line-height:26px;border-width:3px;padding:0 6px}
   .cp-abw .cp-deckbtn{position:absolute;left:0;top:418px;margin:0!important}
