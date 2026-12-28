@@ -115,7 +115,7 @@ window.bansHtml = function (names, faceOf) {
 window.TORNEIOS_MULTIDECK = [
   { id: 'pokeroom-2026-12-27', nome: 'Torneio Joano na Pokéroom', local_tipo: 'evento', local_nome: 'Pokéroom', inicio: '2026-12-27', campeao_nome: 'Rafael Oliveira', foto: 'assets/jogadores/rafael-oliveira.jpg',
     decks: [
-      { id: 'rafael-esquadrao-valor-2', nome: 'Esquadrão Valor 2', cartas: 'arena-torre-de-ophitar:1 besta-de-feno:1 furao-da-meia-noite:2 mirian-carta-v2:1 carta-varez-v2:1 toon-varez:1 mauricio-carta-v2:2 dih-carta-v2:1 carta-ryzu-v2:2 esquilograma-carta-v2:1 carta-faella-v2:1 seu-ferreira:1 ultimo-suspiro-do-heroi:3 escudo-etheri-v2:2' }
+      { id: 'rafael-esquadrao-valor-2', nome: 'Esquadrão Valor 2', cartas: 'arena-torre-de-ophitar:1 besta-de-feno:1 furao-da-meia-noite:2 mirian-carta-v2:1 carta-varez-v2:2 mauricio-carta-v2:2 dih-carta-v2:1 carta-ryzu-v2:2 esquilograma-carta-v2:1 carta-faella-v2:1 seu-ferreira:1 ultimo-suspiro-do-heroi:3 escudo-etheri-v2:2' }
     ] },
   { id: 'multi-hit-2026-12-21', nome: 'Desafio Final de Joano', local_tipo: 'loja', local_nome: 'Hit Legends', inicio: '2026-12-21', campeao_nome: 'Pedro', foto: 'assets/jogadores/pedro.jpg',
     decks: [
